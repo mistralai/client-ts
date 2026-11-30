@@ -1483,38 +1483,16 @@ Now required on an existing beta model (10):
 - Added enum values `maxMessages` and `steered` to response `reason` in `sdk.responses.create()`.
 - Added enum values `fast` and `ultrafast` to response `serviceTier` in `sdk.responses.create()`.
 - Removed field `name` from response `[].data.union(response.function_call_arguments.done)` in `sdk.responses.create()`.
-- Changed field `filler` in `sdk.audio.agents.listVersions()` and `sdk.audio.agents.list()`.
-- Changed field `filler` in `sdk.audio.agents.listVersions()` and `sdk.audio.agents.list()`.
-- Changed field `filler` in `sdk.audio.agents.listVersions()` and `sdk.audio.agents.list()`.
-- Changed field `filler` in `sdk.audio.agents.listVersions()` and `sdk.audio.agents.list()`.
-- Changed field `filler` in `sdk.audio.agents.listVersions()` and `sdk.audio.agents.list()`.
-- Changed field `filler` in `sdk.audio.agents.listVersions()` and `sdk.audio.agents.list()`.
-- Changed field `filler` in `sdk.audio.agents.update()`.
-- Changed field `filler` in `sdk.audio.agents.update()`.
-- Changed field `filler` in `sdk.audio.agents.update()`.
-- Changed field `filler` in `sdk.audio.agents.update()`.
-- Changed field `filler` in `sdk.audio.agents.update()`.
-- Changed field `filler` in `sdk.audio.agents.update()`.
-- Changed field `filler` in `sdk.audio.agents.update()`, `sdk.audio.agents.get()`, and `sdk.audio.agents.create()`.
-- Changed field `filler` in `sdk.audio.agents.update()`, `sdk.audio.agents.get()`, and `sdk.audio.agents.create()`.
-- Changed field `filler` in `sdk.audio.agents.update()`, `sdk.audio.agents.get()`, and `sdk.audio.agents.create()`.
-- Changed field `filler` in `sdk.audio.agents.update()`, `sdk.audio.agents.get()`, and `sdk.audio.agents.create()`.
-- Changed field `filler` in `sdk.audio.agents.update()`, `sdk.audio.agents.get()`, and `sdk.audio.agents.create()`.
-- Changed field `filler` in `sdk.audio.agents.update()`, `sdk.audio.agents.get()`, and `sdk.audio.agents.create()`.
+- Tool `filler` in `sdk.audio.agents.*` and `sdk.audio.sessions.create()` is now a union of `StaticToolFiller` and the new `GeneratedToolFiller`, discriminated by `type`. Set `type: "static"` on static fillers passed to these methods. The `extra/voice-agents` helpers still accept `{ text }`.
 - Changed field `tools[]` in `sdk.audio.agents.update()`.
-- Changed field `filler` in `sdk.audio.agents.create()`.
-- Changed field `filler` in `sdk.audio.agents.create()`.
-- Changed field `filler` in `sdk.audio.agents.create()`.
-- Changed field `filler` in `sdk.audio.agents.create()`.
-- Changed field `filler` in `sdk.audio.agents.create()`.
-- Changed field `filler` in `sdk.audio.agents.create()`.
-- Changed field `filler` in `sdk.audio.sessions.create()`.
-- Changed field `filler` in `sdk.audio.sessions.create()`.
-- Changed field `filler` in `sdk.audio.sessions.create()`.
-- Changed field `filler` in `sdk.audio.sessions.create()`.
-- Changed field `filler` in `sdk.audio.sessions.create()`.
-- Changed field `filler` in `sdk.audio.sessions.create()`.
-- Changed field `filler` in `sdk.audio.sessions.create()`.
+
+#### Behaviour changes
+
+- `sdk.workflows.deployments.listDeployments()` returns at most 100 deployments per page when `limit` is omitted. Follow `nextCursor` for more.
+- `sdk.workflows.runs.listRuns()` now defaults `includeInternal` to `false`.
+- `sdk.workflows.executeWorkflow()` and `sdk.workflows.executeWorkflowRegistration()` now default to a 630 s timeout.
+- A `ToolCall` without an `id` no longer sends `id: "null"`; the field is omitted.
+- Client-side voice agent session updates are removed (`VoiceAgentSession.update()`, `sendSessionUpdate()`, the `session_updated` event). Update a running session from your server with `sdk.audio.sessions.update()`.
 
 #### Beta API changes
 
