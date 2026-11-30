@@ -17,7 +17,7 @@ Files API
 
 Upload a file that can be used across various endpoints.
 
-The size of individual files can be a maximum of 512 MB. The Fine-tuning API only supports .jsonl files.
+The size of individual files can be a maximum of 512 MB.
 
 Please contact us if you need to increase these storage limits.
 
@@ -34,6 +34,7 @@ const mistral = new Mistral({
 
 async function run() {
   const result = await mistral.files.upload({
+    purpose: "batch",
     file: await openAsBlob("example.file"),
   });
 
@@ -60,6 +61,7 @@ const mistral = new MistralCore({
 
 async function run() {
   const res = await filesUpload(mistral, {
+    purpose: "batch",
     file: await openAsBlob("example.file"),
   });
   if (res.ok) {

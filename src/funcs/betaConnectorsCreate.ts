@@ -40,6 +40,7 @@ export function betaConnectorsCreate(
 ): APIPromise<
   Result<
     components.Connector,
+    | errors.ConnectorErrorResponse
     | errors.HTTPValidationError
     | MistralError
     | ResponseValidationError
@@ -66,6 +67,7 @@ async function $do(
   [
     Result<
       components.Connector,
+      | errors.ConnectorErrorResponse
       | errors.HTTPValidationError
       | MistralError
       | ResponseValidationError
@@ -149,6 +151,7 @@ async function $do(
 
   const [result] = await M.match<
     components.Connector,
+    | errors.ConnectorErrorResponse
     | errors.HTTPValidationError
     | MistralError
     | ResponseValidationError
@@ -160,6 +163,7 @@ async function $do(
     | SDKValidationError
   >(
     M.json(201, components.Connector$inboundSchema),
+    M.jsonErr(400, errors.ConnectorErrorResponse$inboundSchema),
     M.jsonErr(422, errors.HTTPValidationError$inboundSchema),
     M.fail("4XX"),
     M.fail("5XX"),

@@ -20,17 +20,20 @@ import type {
   CustomConnector,
   DocumentLibraryTool,
   FunctionTool,
+  GeneratedToolFiller,
   HangUpTool,
   StaticToolFiller,
   TransferCallTool,
   WebSearchTool,
 } from "../../models/components/index.js";
+import { isUnknown } from "../../types/discriminatedUnion.js";
 import { VoiceAgentConfigurationError, VoiceAgentError } from "./errors.js";
 
 export type {
   CustomConnector,
   DocumentLibraryTool,
   FunctionTool,
+  GeneratedToolFiller,
   HangUpTool,
   PhoneDestination,
   SipDestination,
@@ -49,6 +52,10 @@ export type Declaration =
   | TransferCallTool
   | HangUpTool;
 export type AudioTool = AudioSessionCreateRequestTool;
+/** A static filler may omit `type`: the API defaults it to `static`. */
+export type ToolFiller =
+  | GeneratedToolFiller
+  | (Omit<StaticToolFiller, "type"> & { type?: "static" | undefined });
 export type WireTool = AudioSessionCreateRequestTool$Outbound;
 export const toolInboundSchema = {
   parse(value: unknown): AudioTool {
@@ -64,9 +71,26 @@ export const toolInboundSchema = {
 
 const TIMEOUT_MS_MAX = 4294967295;
 
+function withFillerType(
+  filler: ToolFiller,
+): StaticToolFiller | GeneratedToolFiller {
+  return filler.type === "generated"
+    ? filler
+    : { ...filler, type: "static" };
+}
+
 function unsupportedToolType(kind: unknown): VoiceAgentConfigurationError {
   return new VoiceAgentConfigurationError(
     `Unsupported voice tool type: ${JSON.stringify(kind) ?? String(kind)}`,
+  );
+}
+
+function unsupportedFillerType(
+  declaration: object,
+): VoiceAgentConfigurationError {
+  const kind = (declaration as { filler?: { type?: unknown } }).filler?.type;
+  return new VoiceAgentConfigurationError(
+    `Unsupported voice tool filler type: ${JSON.stringify(kind) ?? String(kind)}`,
   );
 }
 
@@ -106,15 +130,17 @@ function parseDeclaration(value: { type?: unknown }): AudioTool {
       return VoiceAgentDocumentLibraryTool$inboundSchema.parse(value);
     case "connector":
       return VoiceAgentCustomConnector$inboundSchema.parse(value);
-    case "function":
+    case "function": {
       // Only the request variant is generated inbound-less, and codegen makes
       // the response variant's discriminator optional. The two function
-      // payloads are structurally identical, so parse as the response variant
-      // and pin the discriminator this branch has already selected.
-      return {
-        ...VoiceAgentFunctionTool$inboundSchema.parse(value),
-        type: "function",
-      };
+      // payloads are structurally identical, except that the response
+      // variant's filler union also admits unknown filler types, which a
+      // request cannot send. Parse as the response variant, reject an unknown
+      // filler, and pin the discriminator this branch has already selected.
+      const tool = VoiceAgentFunctionTool$inboundSchema.parse(value);
+      if (isUnknown<"type">(tool.filler)) throw unsupportedFillerType(value);
+      return { ...tool, filler: tool.filler, type: "function" };
+    }
     case "transfer_call":
       return TransferCallTool$inboundSchema.parse(value);
     case "hang_up":
@@ -196,7 +222,7 @@ export function toAudioTool(input: Tool | FunctionHandler): AudioTool {
 export class VoiceAgentTool {
   constructor(
     readonly tool: Declaration | AudioTool,
-    readonly options: { filler?: StaticToolFiller; timeoutMs?: number } = {},
+    readonly options: { filler?: ToolFiller; timeoutMs?: number } = {},
   ) {}
   toWire(): WireTool {
     const tool = serializeDeclaration(this.tool);
@@ -217,7 +243,7 @@ export class VoiceAgentTool {
     }
     return wireToolSchema.parse({
       ...tool,
-      ...(filler === undefined ? {} : { filler }),
+      ...(filler === undefined ? {} : { filler: withFillerType(filler) }),
       ...(timeoutMs === undefined ? {} : { timeout_ms: timeoutMs }),
     });
   }
@@ -236,7 +262,7 @@ export interface FunctionToolDef<S extends z.ZodType> {
   description?: string;
   parameters: S;
   timeoutMs?: number;
-  filler?: StaticToolFiller;
+  filler?: ToolFiller;
   handler: (args: z.infer<S>) => unknown | Promise<unknown>;
 }
 export class FunctionHandler {
@@ -249,7 +275,7 @@ export class FunctionHandler {
       | {
           name: string;
           declaration: FunctionTool;
-          filler?: StaticToolFiller;
+          filler?: ToolFiller;
           timeoutMs?: number;
           invoke: (args: unknown) => Promise<unknown>;
           handler?: (args: never) => unknown;

@@ -15,6 +15,7 @@ import {
   DatasetImportResult,
   DatasetImportResult$inboundSchema,
 } from "./datasetimportresult.js";
+import { PrincipalType, PrincipalType$inboundSchema } from "./principaltype.js";
 
 export type DatasetImportTask = {
   id: string;
@@ -22,6 +23,7 @@ export type DatasetImportTask = {
   updatedAt: Date;
   deletedAt: Date | null;
   creatorId: string;
+  creatorType?: PrincipalType | undefined;
   datasetId: string;
   workspaceId: string;
   status: BaseTaskStatus;
@@ -42,6 +44,7 @@ export const DatasetImportTask$inboundSchema: z.ZodType<
     z.iso.datetime({ offset: true }).transform(v => new Date(v)),
   ),
   creator_id: z.string(),
+  creator_type: PrincipalType$inboundSchema.optional(),
   dataset_id: z.string(),
   workspace_id: z.string(),
   status: BaseTaskStatus$inboundSchema,
@@ -54,6 +57,7 @@ export const DatasetImportTask$inboundSchema: z.ZodType<
     "updated_at": "updatedAt",
     "deleted_at": "deletedAt",
     "creator_id": "creatorId",
+    "creator_type": "creatorType",
     "dataset_id": "datasetId",
     "workspace_id": "workspaceId",
   });

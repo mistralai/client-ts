@@ -18,7 +18,6 @@ export type {
   UnhandledToolEvent,
   UnknownVoiceAgentEvent,
   VoiceAgentErrorEvent,
-  VoiceAgentSessionUpdatedEvent,
   VoiceAgentStateChangedEvent,
   VoiceAgentToolCallEndedEvent,
   VoiceAgentToolCallStartedEvent,
@@ -28,7 +27,6 @@ export type {
 } from "./events.js";
 export {
   VoiceAgentSession,
-  type SessionUpdateRequest,
   type VoiceAgentSessionOptions,
 } from "./session.js";
 export {
@@ -43,12 +41,14 @@ export {
   type FunctionHandlers,
   type FunctionTool,
   type FunctionToolDef,
+  type GeneratedToolFiller,
   type HangUpTool,
   type PhoneDestination,
   type SipDestination,
   type StaticToolFiller,
   type Tool,
   type ToolConfiguration,
+  type ToolFiller,
   type TransferCallTool,
   type TransferTarget,
   type WebSearchTool,

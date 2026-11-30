@@ -46,7 +46,9 @@ export const Code = {
   ServerError: "server_error",
   RateLimitExceeded: "rate_limit_exceeded",
   InvalidPrompt: "invalid_prompt",
+  DataResidencyMismatch: "data_residency_mismatch",
   BioPolicy: "bio_policy",
+  MisalignmentPolicyViolation: "misalignment_policy_violation",
   VectorStoreTimeout: "vector_store_timeout",
   InvalidImage: "invalid_image",
   InvalidImageFormat: "invalid_image_format",
@@ -65,20 +67,48 @@ export const Code = {
 } as const;
 export type Code = ClosedEnum<typeof Code>;
 
-export type ResponsesError = {
-  code: Code;
+export type ResponsesMisalignmentSteer = {
   message: string;
   [additionalProperties: string]: unknown;
 };
 
-export const Reason = {
-  MaxOutputTokens: "max_output_tokens",
-  ContentFilter: "content_filter",
+export type ResponsesMisalignment = {
+  detailedExplanation: string | null;
+  errorType: string | null;
+  reviewTarget: string | null;
+  steer?: ResponsesMisalignmentSteer | null | undefined;
+  [additionalProperties: string]: unknown;
+};
+
+export const ResponsesErrorReason = {
+  InvalidOutputFormat: "invalid_output_format",
+  GenerationFailed: "generation_failed",
+  MissingFinishReason: "missing_finish_reason",
 } as const;
-export type Reason = ClosedEnum<typeof Reason>;
+export type ResponsesErrorReason = ClosedEnum<typeof ResponsesErrorReason>;
+
+export type ResponsesError = {
+  code: Code;
+  message: string;
+  misalignment?: ResponsesMisalignment | null | undefined;
+  param: string | null;
+  type: string | null;
+  reason: ResponsesErrorReason;
+  [additionalProperties: string]: unknown;
+};
+
+export const ResponsesIncompleteDetailsReason = {
+  MaxOutputTokens: "max_output_tokens",
+  MaxMessages: "max_messages",
+  ContentFilter: "content_filter",
+  Steered: "steered",
+} as const;
+export type ResponsesIncompleteDetailsReason = ClosedEnum<
+  typeof ResponsesIncompleteDetailsReason
+>;
 
 export type ResponsesIncompleteDetails = {
-  reason: Reason | null;
+  reason: ResponsesIncompleteDetailsReason | null;
   [additionalProperties: string]: unknown;
 };
 
@@ -133,6 +163,8 @@ export const ServiceTier = {
   Flex: "flex",
   Scale: "scale",
   Priority: "priority",
+  Fast: "fast",
+  Ultrafast: "ultrafast",
 } as const;
 export type ServiceTier = ClosedEnum<typeof ServiceTier>;
 
@@ -252,10 +284,66 @@ export type CreateResponseResponse = {
 export const Code$inboundSchema: z.ZodEnum<typeof Code> = z.enum(Code);
 
 /** @internal */
+export const ResponsesMisalignmentSteer$inboundSchema: z.ZodType<
+  ResponsesMisalignmentSteer,
+  unknown
+> = z.object({
+  message: z.string(),
+}).catchall(z.any());
+
+export function responsesMisalignmentSteerFromJSON(
+  jsonString: string,
+): SafeParseResult<ResponsesMisalignmentSteer, SDKValidationError> {
+  return safeParse(
+    jsonString,
+    (x) => ResponsesMisalignmentSteer$inboundSchema.parse(JSON.parse(x)),
+    `Failed to parse 'ResponsesMisalignmentSteer' from JSON`,
+  );
+}
+
+/** @internal */
+export const ResponsesMisalignment$inboundSchema: z.ZodType<
+  ResponsesMisalignment,
+  unknown
+> = z.object({
+  detailed_explanation: z.nullable(z.string()).default(null),
+  error_type: z.nullable(z.string()).default(null),
+  review_target: z.nullable(z.string()).default(null),
+  steer: z.nullable(z.lazy(() => ResponsesMisalignmentSteer$inboundSchema))
+    .optional(),
+}).catchall(z.any()).transform((v) => {
+  return remap$(v, {
+    "detailed_explanation": "detailedExplanation",
+    "error_type": "errorType",
+    "review_target": "reviewTarget",
+  });
+});
+
+export function responsesMisalignmentFromJSON(
+  jsonString: string,
+): SafeParseResult<ResponsesMisalignment, SDKValidationError> {
+  return safeParse(
+    jsonString,
+    (x) => ResponsesMisalignment$inboundSchema.parse(JSON.parse(x)),
+    `Failed to parse 'ResponsesMisalignment' from JSON`,
+  );
+}
+
+/** @internal */
+export const ResponsesErrorReason$inboundSchema: z.ZodEnum<
+  typeof ResponsesErrorReason
+> = z.enum(ResponsesErrorReason);
+
+/** @internal */
 export const ResponsesError$inboundSchema: z.ZodType<ResponsesError, unknown> =
   z.object({
     code: Code$inboundSchema,
     message: z.string(),
+    misalignment: z.nullable(z.lazy(() => ResponsesMisalignment$inboundSchema))
+      .optional(),
+    param: z.nullable(z.string()).default(null),
+    type: z.nullable(z.string()).default(null),
+    reason: ResponsesErrorReason$inboundSchema,
   }).catchall(z.any());
 
 export function responsesErrorFromJSON(
@@ -269,14 +357,18 @@ export function responsesErrorFromJSON(
 }
 
 /** @internal */
-export const Reason$inboundSchema: z.ZodEnum<typeof Reason> = z.enum(Reason);
+export const ResponsesIncompleteDetailsReason$inboundSchema: z.ZodEnum<
+  typeof ResponsesIncompleteDetailsReason
+> = z.enum(ResponsesIncompleteDetailsReason);
 
 /** @internal */
 export const ResponsesIncompleteDetails$inboundSchema: z.ZodType<
   ResponsesIncompleteDetails,
   unknown
 > = z.object({
-  reason: z.nullable(Reason$inboundSchema).default(null),
+  reason: z.nullable(ResponsesIncompleteDetailsReason$inboundSchema).default(
+    null,
+  ),
 }).catchall(z.any());
 
 export function responsesIncompleteDetailsFromJSON(

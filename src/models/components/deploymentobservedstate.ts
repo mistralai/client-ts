@@ -21,6 +21,7 @@ export type DeploymentObservedState = {
   lastSeen?: Date | null | undefined;
   deployedRevision?: string | null | undefined;
   generation?: number | null | undefined;
+  lastPhaseChangedAt?: Date | null | undefined;
   buildState?: DeploymentBuildState | null | undefined;
 };
 
@@ -39,6 +40,9 @@ export const DeploymentObservedState$inboundSchema: z.ZodType<
   ).optional(),
   deployed_revision: z.nullable(z.string()).optional(),
   generation: z.nullable(z.int()).optional(),
+  last_phase_changed_at: z.nullable(
+    z.iso.datetime({ offset: true }).transform(v => new Date(v)),
+  ).optional(),
   build_state: z.nullable(DeploymentBuildState$inboundSchema).optional(),
 }).transform((v) => {
   return remap$(v, {
@@ -46,6 +50,7 @@ export const DeploymentObservedState$inboundSchema: z.ZodType<
     "ready_replicas": "readyReplicas",
     "last_seen": "lastSeen",
     "deployed_revision": "deployedRevision",
+    "last_phase_changed_at": "lastPhaseChangedAt",
     "build_state": "buildState",
   });
 });

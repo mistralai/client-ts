@@ -8,6 +8,11 @@ import { safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 import {
+  IPAPhoneme,
+  IPAPhoneme$inboundSchema,
+  IPAPhoneme$outboundSchema,
+} from "./ipaphoneme.js";
+import {
   RealtimeSpeechStreamingMode,
   RealtimeSpeechStreamingMode$inboundSchema,
   RealtimeSpeechStreamingMode$outboundSchema,
@@ -26,6 +31,7 @@ export type RealtimeSpeechSession = {
   streamingMode: RealtimeSpeechStreamingMode;
   responseFormat: SpeechOutputFormat;
   expressiveness: number;
+  phonemeHints?: { [k: string]: Array<IPAPhoneme> } | null | undefined;
 };
 
 /** @internal */
@@ -40,12 +46,16 @@ export const RealtimeSpeechSession$inboundSchema: z.ZodType<
   streaming_mode: RealtimeSpeechStreamingMode$inboundSchema,
   response_format: SpeechOutputFormat$inboundSchema,
   expressiveness: z.number(),
+  phoneme_hints: z.nullable(
+    z.record(z.string(), z.array(IPAPhoneme$inboundSchema)),
+  ).optional(),
 }).transform((v) => {
   return remap$(v, {
     "request_id": "requestId",
     "is_ref_audio": "isRefAudio",
     "streaming_mode": "streamingMode",
     "response_format": "responseFormat",
+    "phoneme_hints": "phonemeHints",
   });
 });
 /** @internal */
@@ -57,6 +67,7 @@ export type RealtimeSpeechSession$Outbound = {
   streaming_mode: string;
   response_format: string;
   expressiveness: number;
+  phoneme_hints?: { [k: string]: Array<string> } | null | undefined;
 };
 
 /** @internal */
@@ -71,12 +82,16 @@ export const RealtimeSpeechSession$outboundSchema: z.ZodType<
   streamingMode: RealtimeSpeechStreamingMode$outboundSchema,
   responseFormat: SpeechOutputFormat$outboundSchema,
   expressiveness: z.number(),
+  phonemeHints: z.nullable(
+    z.record(z.string(), z.array(IPAPhoneme$outboundSchema)),
+  ).optional(),
 }).transform((v) => {
   return remap$(v, {
     requestId: "request_id",
     isRefAudio: "is_ref_audio",
     streamingMode: "streaming_mode",
     responseFormat: "response_format",
+    phonemeHints: "phoneme_hints",
   });
 });
 

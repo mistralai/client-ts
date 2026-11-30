@@ -4,6 +4,7 @@ import { SDK_METADATA } from "../../lib/config.js";
 import { ClientSDK } from "../../lib/sdks.js";
 import { extractSecurity, resolveGlobalSecurity } from "../../lib/security.js";
 import { bearerHeader, readServiceAccountToken } from "../../hooks/service_account_auth.js";
+import type { IPAPhoneme } from "../../models/components/ipaphoneme.js";
 import {
   RealtimeSpeechError$inboundSchema,
   type RealtimeSpeechError,
@@ -58,6 +59,8 @@ export type RealtimeSpeechSessionOptions = {
   responseFormat?: SpeechOutputFormat | undefined;
   streamingMode?: RealtimeSpeechStreamingMode | undefined;
   expressiveness?: number | undefined;
+  /** Replaces the session's hints; an empty object clears them. */
+  phonemeHints?: Record<string, IPAPhoneme[]> | undefined;
 };
 
 export type RealtimeSpeechConnectOptions = Readonly<
@@ -254,6 +257,7 @@ export class RealtimeSpeechConnection implements AsyncIterable<RealtimeSpeechEve
       responseFormat: options.responseFormat,
       streamingMode: options.streamingMode,
       expressiveness: options.expressiveness,
+      phonemeHints: options.phonemeHints,
     };
     if (Object.values(fields).every((value) => value == null)) {
       throw new Error("At least one session field must be provided");
@@ -388,6 +392,7 @@ export class RealtimeSpeech extends ClientSDK {
         responseFormat: options.responseFormat,
         streamingMode: options.streamingMode,
         expressiveness: options.expressiveness,
+        phonemeHints: options.phonemeHints,
       };
       if (Object.values(sessionOptions).some((value) => value != null)) {
         await connection.updateSession(sessionOptions);

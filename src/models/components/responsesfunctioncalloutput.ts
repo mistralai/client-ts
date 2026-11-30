@@ -59,7 +59,6 @@ export type ResponsesFunctionCallOutputStatus = ClosedEnum<
 >;
 
 export type ResponsesFunctionCallOutput = {
-  callId: string;
   output:
     | string
     | Array<
@@ -69,11 +68,14 @@ export type ResponsesFunctionCallOutput = {
     >;
   type: "function_call_output";
   id?: string | null | undefined;
+  callId: string;
   caller?:
     | ResponsesFunctionCallOutputCallerDirect
     | ResponsesFunctionCallOutputCallerProgram
     | null
     | undefined;
+  name?: string | null | undefined;
+  namespace?: string | null | undefined;
   status?: ResponsesFunctionCallOutputStatus | null | undefined;
   [additionalProperties: string]: unknown;
 };
@@ -169,7 +171,6 @@ export const ResponsesFunctionCallOutputStatus$outboundSchema: z.ZodEnum<
 
 /** @internal */
 export type ResponsesFunctionCallOutput$Outbound = {
-  call_id: string;
   output:
     | string
     | Array<
@@ -179,11 +180,14 @@ export type ResponsesFunctionCallOutput$Outbound = {
     >;
   type: "function_call_output";
   id?: string | null | undefined;
+  call_id: string;
   caller?:
     | ResponsesFunctionCallOutputCallerDirect$Outbound
     | ResponsesFunctionCallOutputCallerProgram$Outbound
     | null
     | undefined;
+  name?: string | null | undefined;
+  namespace?: string | null | undefined;
   status?: string | null | undefined;
   [additionalProperties: string]: unknown;
 };
@@ -193,7 +197,6 @@ export const ResponsesFunctionCallOutput$outboundSchema: z.ZodType<
   ResponsesFunctionCallOutput$Outbound,
   ResponsesFunctionCallOutput
 > = z.object({
-  callId: z.string(),
   output: smartUnion([
     z.string(),
     z.array(
@@ -206,12 +209,15 @@ export const ResponsesFunctionCallOutput$outboundSchema: z.ZodType<
   ]),
   type: z.literal("function_call_output"),
   id: z.nullable(z.string()).optional(),
+  callId: z.string(),
   caller: z.nullable(
     z.union([
       ResponsesFunctionCallOutputCallerDirect$outboundSchema,
       ResponsesFunctionCallOutputCallerProgram$outboundSchema,
     ]),
   ).optional(),
+  name: z.nullable(z.string()).optional(),
+  namespace: z.nullable(z.string()).optional(),
   status: z.nullable(ResponsesFunctionCallOutputStatus$outboundSchema)
     .optional(),
 }).catchall(z.any()).transform((v) => {

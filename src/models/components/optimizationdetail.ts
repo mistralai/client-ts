@@ -11,6 +11,7 @@ import {
   OptimizationReference,
   OptimizationReference$inboundSchema,
 } from "./optimizationreference.js";
+import { PrincipalType, PrincipalType$inboundSchema } from "./principaltype.js";
 
 export type OptimizationDetail = {
   id: string;
@@ -18,6 +19,7 @@ export type OptimizationDetail = {
   updatedAt: Date;
   deletedAt: Date | null;
   creatorId: string;
+  creatorType?: PrincipalType | undefined;
   projectId: string;
   evaluationId?: string | null | undefined;
   name: string;
@@ -30,6 +32,7 @@ export type OptimizationDetail = {
   workflowExecutionId?: string | null | undefined;
   workflowRunId?: string | null | undefined;
   objectiveSpec?: { [k: string]: any } | null | undefined;
+  config?: { [k: string]: any } | null | undefined;
   outcome?: { [k: string]: any } | null | undefined;
   evaluation?: OptimizationReference | null | undefined;
   project?: OptimizationReference | null | undefined;
@@ -47,6 +50,7 @@ export const OptimizationDetail$inboundSchema: z.ZodType<
     z.iso.datetime({ offset: true }).transform(v => new Date(v)),
   ),
   creator_id: z.string(),
+  creator_type: PrincipalType$inboundSchema.optional(),
   project_id: z.string(),
   evaluation_id: z.nullable(z.string()).optional(),
   name: z.string(),
@@ -59,6 +63,7 @@ export const OptimizationDetail$inboundSchema: z.ZodType<
   workflow_execution_id: z.nullable(z.string()).optional(),
   workflow_run_id: z.nullable(z.string()).optional(),
   objective_spec: z.nullable(z.record(z.string(), z.any())).optional(),
+  config: z.nullable(z.record(z.string(), z.any())).optional(),
   outcome: z.nullable(z.record(z.string(), z.any())).optional(),
   evaluation: z.nullable(OptimizationReference$inboundSchema).optional(),
   project: z.nullable(OptimizationReference$inboundSchema).optional(),
@@ -68,6 +73,7 @@ export const OptimizationDetail$inboundSchema: z.ZodType<
     "updated_at": "updatedAt",
     "deleted_at": "deletedAt",
     "creator_id": "creatorId",
+    "creator_type": "creatorType",
     "project_id": "projectId",
     "evaluation_id": "evaluationId",
     "workflow_execution_id": "workflowExecutionId",

@@ -6,6 +6,7 @@
 import { StaticToolFiller } from "@mistralai/mistralai/models/components";
 
 let value: StaticToolFiller = {
+  type: "static",
   text: "<value>",
 };
 ```
@@ -14,5 +15,5 @@ let value: StaticToolFiller = {
 
 | Field              | Type               | Required           | Description        |
 | ------------------ | ------------------ | ------------------ | ------------------ |
-| `type`             | *"static"*         | :heavy_minus_sign: | N/A                |
+| `type`             | *"static"*         | :heavy_check_mark: | N/A                |
 | `text`             | *string*           | :heavy_check_mark: | N/A                |

@@ -35,7 +35,7 @@ typescript:
   additionalDependencies:
     dependencies: {}
     devDependencies:
-      oxlint: 1.78.0
+      oxlint: 1.94.0
     peerDependencies: {}
   additionalPackageJSON:
     description: TypeScript client library for Mistral AI on Azure

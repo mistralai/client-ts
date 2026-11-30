@@ -72,42 +72,42 @@ import {
 } from "./responsestextdoneevent.js";
 
 export type ResponsesStreamFrameData =
-  | ResponsesCreatedEvent
-  | ResponsesInProgressEvent
-  | ResponsesCompletedEvent
-  | ResponsesIncompleteEvent
-  | ResponsesFailedEvent
   | ResponsesErrorEvent
-  | ResponsesOutputItemAddedEvent
-  | ResponsesOutputItemDoneEvent
+  | ResponsesCompletedEvent
   | ResponsesContentPartAddedEvent
   | ResponsesContentPartDoneEvent
+  | ResponsesCreatedEvent
+  | ResponsesFailedEvent
+  | ResponsesFunctionCallArgumentsDeltaEvent
+  | ResponsesFunctionCallArgumentsDoneEvent
+  | ResponsesInProgressEvent
+  | ResponsesIncompleteEvent
+  | ResponsesOutputItemAddedEvent
+  | ResponsesOutputItemDoneEvent
   | ResponsesTextDeltaEvent
   | ResponsesTextDoneEvent
   | ResponsesReasoningTextDeltaEvent
-  | ResponsesReasoningTextDoneEvent
-  | ResponsesFunctionCallArgumentsDeltaEvent
-  | ResponsesFunctionCallArgumentsDoneEvent;
+  | ResponsesReasoningTextDoneEvent;
 
 export type ResponsesStreamFrame = {
   event: string;
   data:
-    | ResponsesCreatedEvent
-    | ResponsesInProgressEvent
-    | ResponsesCompletedEvent
-    | ResponsesIncompleteEvent
-    | ResponsesFailedEvent
     | ResponsesErrorEvent
-    | ResponsesOutputItemAddedEvent
-    | ResponsesOutputItemDoneEvent
+    | ResponsesCompletedEvent
     | ResponsesContentPartAddedEvent
     | ResponsesContentPartDoneEvent
+    | ResponsesCreatedEvent
+    | ResponsesFailedEvent
+    | ResponsesFunctionCallArgumentsDeltaEvent
+    | ResponsesFunctionCallArgumentsDoneEvent
+    | ResponsesInProgressEvent
+    | ResponsesIncompleteEvent
+    | ResponsesOutputItemAddedEvent
+    | ResponsesOutputItemDoneEvent
     | ResponsesTextDeltaEvent
     | ResponsesTextDoneEvent
     | ResponsesReasoningTextDeltaEvent
-    | ResponsesReasoningTextDoneEvent
-    | ResponsesFunctionCallArgumentsDeltaEvent
-    | ResponsesFunctionCallArgumentsDoneEvent;
+    | ResponsesReasoningTextDoneEvent;
 };
 
 /** @internal */
@@ -115,22 +115,22 @@ export const ResponsesStreamFrameData$inboundSchema: z.ZodType<
   ResponsesStreamFrameData,
   unknown
 > = z.union([
-  ResponsesCreatedEvent$inboundSchema,
-  ResponsesInProgressEvent$inboundSchema,
-  ResponsesCompletedEvent$inboundSchema,
-  ResponsesIncompleteEvent$inboundSchema,
-  ResponsesFailedEvent$inboundSchema,
   ResponsesErrorEvent$inboundSchema,
-  ResponsesOutputItemAddedEvent$inboundSchema,
-  ResponsesOutputItemDoneEvent$inboundSchema,
+  ResponsesCompletedEvent$inboundSchema,
   ResponsesContentPartAddedEvent$inboundSchema,
   ResponsesContentPartDoneEvent$inboundSchema,
+  ResponsesCreatedEvent$inboundSchema,
+  ResponsesFailedEvent$inboundSchema,
+  ResponsesFunctionCallArgumentsDeltaEvent$inboundSchema,
+  ResponsesFunctionCallArgumentsDoneEvent$inboundSchema,
+  ResponsesInProgressEvent$inboundSchema,
+  ResponsesIncompleteEvent$inboundSchema,
+  ResponsesOutputItemAddedEvent$inboundSchema,
+  ResponsesOutputItemDoneEvent$inboundSchema,
   ResponsesTextDeltaEvent$inboundSchema,
   ResponsesTextDoneEvent$inboundSchema,
   ResponsesReasoningTextDeltaEvent$inboundSchema,
   ResponsesReasoningTextDoneEvent$inboundSchema,
-  ResponsesFunctionCallArgumentsDeltaEvent$inboundSchema,
-  ResponsesFunctionCallArgumentsDoneEvent$inboundSchema,
 ]);
 
 export function responsesStreamFrameDataFromJSON(
@@ -163,22 +163,22 @@ export const ResponsesStreamFrame$inboundSchema: z.ZodType<
     }
   }).pipe(
     z.union([
-      ResponsesCreatedEvent$inboundSchema,
-      ResponsesInProgressEvent$inboundSchema,
-      ResponsesCompletedEvent$inboundSchema,
-      ResponsesIncompleteEvent$inboundSchema,
-      ResponsesFailedEvent$inboundSchema,
       ResponsesErrorEvent$inboundSchema,
-      ResponsesOutputItemAddedEvent$inboundSchema,
-      ResponsesOutputItemDoneEvent$inboundSchema,
+      ResponsesCompletedEvent$inboundSchema,
       ResponsesContentPartAddedEvent$inboundSchema,
       ResponsesContentPartDoneEvent$inboundSchema,
+      ResponsesCreatedEvent$inboundSchema,
+      ResponsesFailedEvent$inboundSchema,
+      ResponsesFunctionCallArgumentsDeltaEvent$inboundSchema,
+      ResponsesFunctionCallArgumentsDoneEvent$inboundSchema,
+      ResponsesInProgressEvent$inboundSchema,
+      ResponsesIncompleteEvent$inboundSchema,
+      ResponsesOutputItemAddedEvent$inboundSchema,
+      ResponsesOutputItemDoneEvent$inboundSchema,
       ResponsesTextDeltaEvent$inboundSchema,
       ResponsesTextDoneEvent$inboundSchema,
       ResponsesReasoningTextDeltaEvent$inboundSchema,
       ResponsesReasoningTextDoneEvent$inboundSchema,
-      ResponsesFunctionCallArgumentsDeltaEvent$inboundSchema,
-      ResponsesFunctionCallArgumentsDoneEvent$inboundSchema,
     ]),
   ),
 });

@@ -12,62 +12,39 @@ import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 import {
   AudioLLMConfig,
   AudioLLMConfig$inboundSchema,
-  AudioLLMConfig$Outbound,
-  AudioLLMConfig$outboundSchema,
 } from "./audiollmconfig.js";
 import {
   AudioSTTConfig,
   AudioSTTConfig$inboundSchema,
-  AudioSTTConfig$Outbound,
-  AudioSTTConfig$outboundSchema,
 } from "./audiosttconfig.js";
 import {
   AudioTTSConfig,
   AudioTTSConfig$inboundSchema,
-  AudioTTSConfig$Outbound,
-  AudioTTSConfig$outboundSchema,
 } from "./audiottsconfig.js";
 import {
   AudioTurnConfig,
   AudioTurnConfig$inboundSchema,
-  AudioTurnConfig$Outbound,
-  AudioTurnConfig$outboundSchema,
 } from "./audioturnconfig.js";
-import {
-  HangUpTool,
-  HangUpTool$inboundSchema,
-  HangUpTool$Outbound,
-  HangUpTool$outboundSchema,
-} from "./hanguptool.js";
+import { HangUpTool, HangUpTool$inboundSchema } from "./hanguptool.js";
 import {
   TransferCallTool,
   TransferCallTool$inboundSchema,
-  TransferCallTool$Outbound,
-  TransferCallTool$outboundSchema,
 } from "./transfercalltool.js";
 import {
   VoiceAgentCustomConnector,
   VoiceAgentCustomConnector$inboundSchema,
-  VoiceAgentCustomConnector$Outbound,
-  VoiceAgentCustomConnector$outboundSchema,
 } from "./voiceagentcustomconnector.js";
 import {
   VoiceAgentDocumentLibraryTool,
   VoiceAgentDocumentLibraryTool$inboundSchema,
-  VoiceAgentDocumentLibraryTool$Outbound,
-  VoiceAgentDocumentLibraryTool$outboundSchema,
 } from "./voiceagentdocumentlibrarytool.js";
 import {
   VoiceAgentFunctionTool,
   VoiceAgentFunctionTool$inboundSchema,
-  VoiceAgentFunctionTool$Outbound,
-  VoiceAgentFunctionTool$outboundSchema,
 } from "./voiceagentfunctiontool.js";
 import {
   VoiceAgentWebSearchTool,
   VoiceAgentWebSearchTool$inboundSchema,
-  VoiceAgentWebSearchTool$Outbound,
-  VoiceAgentWebSearchTool$outboundSchema,
 } from "./voiceagentwebsearchtool.js";
 
 export type AudioAgentConfigurationResponseConfigTool =
@@ -114,41 +91,7 @@ export const AudioAgentConfigurationResponseConfigTool$inboundSchema: z.ZodType<
   transfer_call: TransferCallTool$inboundSchema,
   web_search: VoiceAgentWebSearchTool$inboundSchema,
 });
-/** @internal */
-export type AudioAgentConfigurationResponseConfigTool$Outbound =
-  | VoiceAgentCustomConnector$Outbound
-  | VoiceAgentDocumentLibraryTool$Outbound
-  | (VoiceAgentFunctionTool$Outbound & { type: "function" })
-  | HangUpTool$Outbound
-  | TransferCallTool$Outbound
-  | VoiceAgentWebSearchTool$Outbound;
 
-/** @internal */
-export const AudioAgentConfigurationResponseConfigTool$outboundSchema:
-  z.ZodType<
-    AudioAgentConfigurationResponseConfigTool$Outbound,
-    AudioAgentConfigurationResponseConfigTool
-  > = z.union([
-    VoiceAgentCustomConnector$outboundSchema,
-    VoiceAgentDocumentLibraryTool$outboundSchema,
-    VoiceAgentFunctionTool$outboundSchema.and(
-      z.object({ type: z.literal("function") }),
-    ),
-    HangUpTool$outboundSchema,
-    TransferCallTool$outboundSchema,
-    VoiceAgentWebSearchTool$outboundSchema,
-  ]);
-
-export function audioAgentConfigurationResponseConfigToolToJSON(
-  audioAgentConfigurationResponseConfigTool:
-    AudioAgentConfigurationResponseConfigTool,
-): string {
-  return JSON.stringify(
-    AudioAgentConfigurationResponseConfigTool$outboundSchema.parse(
-      audioAgentConfigurationResponseConfigTool,
-    ),
-  );
-}
 export function audioAgentConfigurationResponseConfigToolFromJSON(
   jsonString: string,
 ): SafeParseResult<
@@ -191,67 +134,7 @@ export const AudioAgentConfigurationResponseConfig$inboundSchema: z.ZodType<
     "welcome_message": "welcomeMessage",
   });
 });
-/** @internal */
-export type AudioAgentConfigurationResponseConfig$Outbound = {
-  llm: AudioLLMConfig$Outbound;
-  tts: AudioTTSConfig$Outbound;
-  stt: AudioSTTConfig$Outbound;
-  turn: AudioTurnConfig$Outbound;
-  instructions?: string | null | undefined;
-  tools?:
-    | Array<
-      | VoiceAgentCustomConnector$Outbound
-      | VoiceAgentDocumentLibraryTool$Outbound
-      | (VoiceAgentFunctionTool$Outbound & { type: "function" })
-      | HangUpTool$Outbound
-      | TransferCallTool$Outbound
-      | VoiceAgentWebSearchTool$Outbound
-    >
-    | null
-    | undefined;
-  welcome_message?: string | null | undefined;
-};
 
-/** @internal */
-export const AudioAgentConfigurationResponseConfig$outboundSchema: z.ZodType<
-  AudioAgentConfigurationResponseConfig$Outbound,
-  AudioAgentConfigurationResponseConfig
-> = z.object({
-  llm: AudioLLMConfig$outboundSchema,
-  tts: AudioTTSConfig$outboundSchema,
-  stt: AudioSTTConfig$outboundSchema,
-  turn: AudioTurnConfig$outboundSchema,
-  instructions: z.nullable(z.string()).optional(),
-  tools: z.nullable(
-    z.array(
-      z.union([
-        VoiceAgentCustomConnector$outboundSchema,
-        VoiceAgentDocumentLibraryTool$outboundSchema,
-        VoiceAgentFunctionTool$outboundSchema.and(
-          z.object({ type: z.literal("function") }),
-        ),
-        HangUpTool$outboundSchema,
-        TransferCallTool$outboundSchema,
-        VoiceAgentWebSearchTool$outboundSchema,
-      ]),
-    ),
-  ).optional(),
-  welcomeMessage: z.nullable(z.string()).optional(),
-}).transform((v) => {
-  return remap$(v, {
-    welcomeMessage: "welcome_message",
-  });
-});
-
-export function audioAgentConfigurationResponseConfigToJSON(
-  audioAgentConfigurationResponseConfig: AudioAgentConfigurationResponseConfig,
-): string {
-  return JSON.stringify(
-    AudioAgentConfigurationResponseConfig$outboundSchema.parse(
-      audioAgentConfigurationResponseConfig,
-    ),
-  );
-}
 export function audioAgentConfigurationResponseConfigFromJSON(
   jsonString: string,
 ): SafeParseResult<AudioAgentConfigurationResponseConfig, SDKValidationError> {

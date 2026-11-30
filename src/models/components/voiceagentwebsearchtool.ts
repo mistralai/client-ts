@@ -5,8 +5,16 @@
 import * as z from "zod/v4";
 import { remap as remap$ } from "../../lib/primitives.js";
 import { safeParse } from "../../lib/schemas.js";
+import * as discriminatedUnionTypes from "../../types/discriminatedUnion.js";
+import { discriminatedUnion } from "../../types/discriminatedUnion.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
+import {
+  GeneratedToolFiller,
+  GeneratedToolFiller$inboundSchema,
+  GeneratedToolFiller$Outbound,
+  GeneratedToolFiller$outboundSchema,
+} from "./generatedtoolfiller.js";
 import {
   StaticToolFiller,
   StaticToolFiller$inboundSchema,
@@ -20,11 +28,62 @@ import {
   ToolConfiguration$outboundSchema,
 } from "./toolconfiguration.js";
 
+export type VoiceAgentWebSearchToolFiller =
+  | GeneratedToolFiller
+  | StaticToolFiller
+  | discriminatedUnionTypes.Unknown<"type">;
+
 export type VoiceAgentWebSearchTool = {
   toolConfiguration?: ToolConfiguration | null | undefined;
   type: "web_search";
-  filler?: StaticToolFiller | null | undefined;
+  filler?:
+    | GeneratedToolFiller
+    | StaticToolFiller
+    | discriminatedUnionTypes.Unknown<"type">
+    | null
+    | undefined;
 };
+
+/** @internal */
+export const VoiceAgentWebSearchToolFiller$inboundSchema: z.ZodType<
+  VoiceAgentWebSearchToolFiller,
+  unknown
+> = discriminatedUnion("type", {
+  generated: GeneratedToolFiller$inboundSchema,
+  static: StaticToolFiller$inboundSchema,
+});
+/** @internal */
+export type VoiceAgentWebSearchToolFiller$Outbound =
+  | GeneratedToolFiller$Outbound
+  | StaticToolFiller$Outbound;
+
+/** @internal */
+export const VoiceAgentWebSearchToolFiller$outboundSchema: z.ZodType<
+  VoiceAgentWebSearchToolFiller$Outbound,
+  VoiceAgentWebSearchToolFiller
+> = z.union([
+  GeneratedToolFiller$outboundSchema,
+  StaticToolFiller$outboundSchema,
+]);
+
+export function voiceAgentWebSearchToolFillerToJSON(
+  voiceAgentWebSearchToolFiller: VoiceAgentWebSearchToolFiller,
+): string {
+  return JSON.stringify(
+    VoiceAgentWebSearchToolFiller$outboundSchema.parse(
+      voiceAgentWebSearchToolFiller,
+    ),
+  );
+}
+export function voiceAgentWebSearchToolFillerFromJSON(
+  jsonString: string,
+): SafeParseResult<VoiceAgentWebSearchToolFiller, SDKValidationError> {
+  return safeParse(
+    jsonString,
+    (x) => VoiceAgentWebSearchToolFiller$inboundSchema.parse(JSON.parse(x)),
+    `Failed to parse 'VoiceAgentWebSearchToolFiller' from JSON`,
+  );
+}
 
 /** @internal */
 export const VoiceAgentWebSearchTool$inboundSchema: z.ZodType<
@@ -33,7 +92,12 @@ export const VoiceAgentWebSearchTool$inboundSchema: z.ZodType<
 > = z.object({
   tool_configuration: z.nullable(ToolConfiguration$inboundSchema).optional(),
   type: z.literal("web_search"),
-  filler: z.nullable(StaticToolFiller$inboundSchema).optional(),
+  filler: z.nullable(
+    discriminatedUnion("type", {
+      generated: GeneratedToolFiller$inboundSchema,
+      static: StaticToolFiller$inboundSchema,
+    }),
+  ).optional(),
 }).transform((v) => {
   return remap$(v, {
     "tool_configuration": "toolConfiguration",
@@ -43,7 +107,11 @@ export const VoiceAgentWebSearchTool$inboundSchema: z.ZodType<
 export type VoiceAgentWebSearchTool$Outbound = {
   tool_configuration?: ToolConfiguration$Outbound | null | undefined;
   type: "web_search";
-  filler?: StaticToolFiller$Outbound | null | undefined;
+  filler?:
+    | GeneratedToolFiller$Outbound
+    | StaticToolFiller$Outbound
+    | null
+    | undefined;
 };
 
 /** @internal */
@@ -53,7 +121,12 @@ export const VoiceAgentWebSearchTool$outboundSchema: z.ZodType<
 > = z.object({
   toolConfiguration: z.nullable(ToolConfiguration$outboundSchema).optional(),
   type: z.literal("web_search"),
-  filler: z.nullable(StaticToolFiller$outboundSchema).optional(),
+  filler: z.nullable(
+    z.union([
+      GeneratedToolFiller$outboundSchema,
+      StaticToolFiller$outboundSchema,
+    ]),
+  ).optional(),
 }).transform((v) => {
   return remap$(v, {
     toolConfiguration: "tool_configuration",

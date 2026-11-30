@@ -22,7 +22,32 @@ export const EvaluationNumericResultSpec$inboundSchema: z.ZodType<
   min: z.number(),
   max: z.number(),
 });
+/** @internal */
+export type EvaluationNumericResultSpec$Outbound = {
+  type: "numeric";
+  min: number;
+  max: number;
+};
 
+/** @internal */
+export const EvaluationNumericResultSpec$outboundSchema: z.ZodType<
+  EvaluationNumericResultSpec$Outbound,
+  EvaluationNumericResultSpec
+> = z.object({
+  type: z.literal("numeric"),
+  min: z.number(),
+  max: z.number(),
+});
+
+export function evaluationNumericResultSpecToJSON(
+  evaluationNumericResultSpec: EvaluationNumericResultSpec,
+): string {
+  return JSON.stringify(
+    EvaluationNumericResultSpec$outboundSchema.parse(
+      evaluationNumericResultSpec,
+    ),
+  );
+}
 export function evaluationNumericResultSpecFromJSON(
   jsonString: string,
 ): SafeParseResult<EvaluationNumericResultSpec, SDKValidationError> {

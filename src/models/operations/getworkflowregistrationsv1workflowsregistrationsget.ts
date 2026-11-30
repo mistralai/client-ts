@@ -43,6 +43,10 @@ export type GetWorkflowRegistrationsV1WorkflowsRegistrationsGetRequest = {
    */
   availableInChatAssistant?: boolean | null | undefined;
   /**
+   * Exclude registrations of workflows tagged with any of the listed tags.
+   */
+  excludeTags?: Array<string> | null | undefined;
+  /**
    * The maximum number of workflows versions to return
    */
   limit?: number | undefined;
@@ -64,6 +68,7 @@ export type GetWorkflowRegistrationsV1WorkflowsRegistrationsGetRequest$Outbound 
     archived?: boolean | null | undefined;
     with_workflow: boolean;
     available_in_chat_assistant?: boolean | null | undefined;
+    exclude_tags?: Array<string> | null | undefined;
     limit: number;
     cursor?: string | null | undefined;
   };
@@ -83,6 +88,7 @@ export const GetWorkflowRegistrationsV1WorkflowsRegistrationsGetRequest$outbound
     archived: z.nullable(z.boolean()).optional(),
     withWorkflow: z.boolean().default(false),
     availableInChatAssistant: z.nullable(z.boolean()).optional(),
+    excludeTags: z.nullable(z.array(z.string())).optional(),
     limit: z.int().default(50),
     cursor: z.nullable(z.string()).optional(),
   }).transform((v) => {
@@ -95,6 +101,7 @@ export const GetWorkflowRegistrationsV1WorkflowsRegistrationsGetRequest$outbound
       workflowSearch: "workflow_search",
       withWorkflow: "with_workflow",
       availableInChatAssistant: "available_in_chat_assistant",
+      excludeTags: "exclude_tags",
     });
   });
 

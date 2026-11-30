@@ -24,6 +24,7 @@ export type ModelCapabilities = {
   ocr: boolean;
   classification: boolean;
   moderation: boolean;
+  embedding: boolean;
   audio: boolean;
   audioTranscription: boolean;
   audioTranscriptionRealtime: boolean;
@@ -45,6 +46,7 @@ export const ModelCapabilities$inboundSchema: z.ZodType<
   ocr: z.boolean().default(false),
   classification: z.boolean().default(false),
   moderation: z.boolean().default(false),
+  embedding: z.boolean().default(false),
   audio: z.boolean().default(false),
   audio_transcription: z.boolean().default(false),
   audio_transcription_realtime: z.boolean().default(false),

@@ -1,18 +1,13 @@
 import * as z from "zod/v4";
 
-import type { AudioTurnConfig$Outbound } from "../../../models/components/index.js";
-import { VoiceAgentConnectionError } from "../errors.js";
 import type {
   TransportDisconnectReason,
   VoiceEvent,
   VoiceEventName,
 } from "../events.js";
-import type { FunctionHandler, WireTool } from "../tools.js";
 import { errorMessage } from "../utils.js";
 
 export const FUNCTION_TOOL_RPC_METHOD = "mistral.function_tool";
-export const SESSION_UPDATE_RPC_METHOD = "mistral.session_update";
-export const AGENT_JOIN_TIMEOUT_MS = 30_000;
 
 export const FUNCTION_TOOL_INVALID_PAYLOAD_CODE = 2400;
 export const FUNCTION_TOOL_NO_HANDLER_CODE = 2404;
@@ -109,12 +104,6 @@ export function malformedFunctionCallMessage(error: unknown): string {
   return `Malformed function call payload: ${detail}`;
 }
 
-export interface SessionUpdatePayload {
-  instructions?: string;
-  tools?: WireTool[];
-  turn?: AudioTurnConfig$Outbound;
-}
-
 export type EventCallback = (
   event: VoiceEventName,
   payload: VoiceEvent,
@@ -126,29 +115,5 @@ export interface VoiceTransport {
   waitForAgent?(): Promise<void>;
   sendAudio(audio: Uint8Array): Promise<void>;
   setInputEnabled(enabled: boolean): Promise<void>;
-  sendSessionUpdate(payload: SessionUpdatePayload): Promise<string>;
-  _addFunctionHandlers(tools: FunctionHandler[]): void;
   close(): Promise<void>;
-}
-
-export async function waitForAgentWithTimeout(
-  agentPresent: Promise<void>,
-): Promise<void> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(
-      () =>
-        reject(
-          new VoiceAgentConnectionError(
-            `Agent did not join within ${AGENT_JOIN_TIMEOUT_MS / 1000}s`,
-          ),
-        ),
-      AGENT_JOIN_TIMEOUT_MS,
-    );
-  });
-  try {
-    await Promise.race([agentPresent, timeout]);
-  } finally {
-    clearTimeout(timer);
-  }
 }

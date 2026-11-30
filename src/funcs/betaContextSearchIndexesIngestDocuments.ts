@@ -31,7 +31,7 @@ import { Result } from "../types/fp.js";
  * Ingest documents into a managed index
  *
  * @remarks
- * Validates and persists documents. Always returns 200; each document is reported as accepted or rejected in the response body.
+ * Validates and persists documents. Returns 200 with each document reported as accepted or rejected in the response body, or 403 once the index holds its limit of chunks.
  */
 export function betaContextSearchIndexesIngestDocuments(
   client: MistralCore,
@@ -177,8 +177,8 @@ async function $do(
   >(
     M.json(200, components.IngestDocumentsResponse$inboundSchema),
     M.jsonErr(422, errors.HTTPValidationError$inboundSchema),
-    M.fail([404, 409, "4XX"]),
-    M.fail("5XX"),
+    M.fail([403, 404, 409, "4XX"]),
+    M.fail([503, "5XX"]),
   )(response, req, { extraFields: responseFields });
   if (!result.ok) {
     return [result, { status: "complete", request: req, response }];

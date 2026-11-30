@@ -31,6 +31,7 @@ const mistral = new MistralCore({
 
 async function run() {
   const res = await filesUpload(mistral, {
+    purpose: "batch",
     file: await openAsBlob("example.file"),
   });
   if (res.ok) {

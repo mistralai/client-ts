@@ -4,6 +4,9 @@
 
 import * as z from "zod/v4";
 import { remap as remap$ } from "../../lib/primitives.js";
+import { smartUnion } from "../../types/smartUnion.js";
+
+export type WorkflowExecutionRequestCallContext = boolean | number | string;
 
 export type WorkflowExecutionRequest = {
   /**
@@ -36,6 +39,10 @@ export type WorkflowExecutionRequest = {
    */
   extensions?: { [k: string]: any } | null | undefined;
   /**
+   * Cleartext technical values (ids, flags) for the code this call runs, read with `get_call_context()`. Not covered by payload encryption: never put customer content here.
+   */
+  callContext?: { [k: string]: boolean | number | string } | null | undefined;
+  /**
    * Deprecated. Use deployment_name instead.
    *
    * @deprecated field: This will be removed in a future release, please migrate away from it as soon as possible.
@@ -48,6 +55,28 @@ export type WorkflowExecutionRequest = {
 };
 
 /** @internal */
+export type WorkflowExecutionRequestCallContext$Outbound =
+  | boolean
+  | number
+  | string;
+
+/** @internal */
+export const WorkflowExecutionRequestCallContext$outboundSchema: z.ZodType<
+  WorkflowExecutionRequestCallContext$Outbound,
+  WorkflowExecutionRequestCallContext
+> = smartUnion([z.boolean(), z.int(), z.string()]);
+
+export function workflowExecutionRequestCallContextToJSON(
+  workflowExecutionRequestCallContext: WorkflowExecutionRequestCallContext,
+): string {
+  return JSON.stringify(
+    WorkflowExecutionRequestCallContext$outboundSchema.parse(
+      workflowExecutionRequestCallContext,
+    ),
+  );
+}
+
+/** @internal */
 export type WorkflowExecutionRequest$Outbound = {
   execution_id?: string | null | undefined;
   input?: any | null | undefined;
@@ -57,6 +86,7 @@ export type WorkflowExecutionRequest$Outbound = {
   force_new_trace: boolean;
   traceparent?: string | null | undefined;
   extensions?: { [k: string]: any } | null | undefined;
+  call_context?: { [k: string]: boolean | number | string } | null | undefined;
   task_queue?: string | null | undefined;
   deployment_name?: string | null | undefined;
 };
@@ -75,6 +105,9 @@ export const WorkflowExecutionRequest$outboundSchema: z.ZodType<
   forceNewTrace: z.boolean().default(false),
   traceparent: z.nullable(z.string()).optional(),
   extensions: z.nullable(z.record(z.string(), z.any())).optional(),
+  callContext: z.nullable(
+    z.record(z.string(), smartUnion([z.boolean(), z.int(), z.string()])),
+  ).optional(),
   taskQueue: z.nullable(z.string()).optional(),
   deploymentName: z.nullable(z.string()).optional(),
 }).transform((v) => {
@@ -84,6 +117,7 @@ export const WorkflowExecutionRequest$outboundSchema: z.ZodType<
     timeoutSeconds: "timeout_seconds",
     customTracingAttributes: "custom_tracing_attributes",
     forceNewTrace: "force_new_trace",
+    callContext: "call_context",
     taskQueue: "task_queue",
     deploymentName: "deployment_name",
   });

@@ -8,6 +8,11 @@ import { safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 import {
+  IPAPhoneme,
+  IPAPhoneme$inboundSchema,
+  IPAPhoneme$outboundSchema,
+} from "./ipaphoneme.js";
+import {
   RealtimeSpeechStreamingMode,
   RealtimeSpeechStreamingMode$inboundSchema,
   RealtimeSpeechStreamingMode$outboundSchema,
@@ -39,6 +44,10 @@ export type RealtimeSpeechSessionUpdatePayload = {
    * Higher values make the delivery more expressive. Minimum 1.0.
    */
   expressiveness?: number | null | undefined;
+  /**
+   * Pronunciation hints mapping a (case-sensitive) word to its ordered list of IPA phones. Replaces the current hints; an empty object clears them.
+   */
+  phonemeHints?: { [k: string]: Array<IPAPhoneme> } | null | undefined;
 };
 
 /** @internal */
@@ -52,11 +61,15 @@ export const RealtimeSpeechSessionUpdatePayload$inboundSchema: z.ZodType<
     .optional(),
   response_format: z.nullable(SpeechOutputFormat$inboundSchema).optional(),
   expressiveness: z.nullable(z.number()).optional(),
+  phoneme_hints: z.nullable(
+    z.record(z.string(), z.array(IPAPhoneme$inboundSchema)),
+  ).optional(),
 }).transform((v) => {
   return remap$(v, {
     "ref_audio": "refAudio",
     "streaming_mode": "streamingMode",
     "response_format": "responseFormat",
+    "phoneme_hints": "phonemeHints",
   });
 });
 /** @internal */
@@ -66,6 +79,7 @@ export type RealtimeSpeechSessionUpdatePayload$Outbound = {
   streaming_mode?: string | null | undefined;
   response_format?: string | null | undefined;
   expressiveness?: number | null | undefined;
+  phoneme_hints?: { [k: string]: Array<string> } | null | undefined;
 };
 
 /** @internal */
@@ -79,11 +93,15 @@ export const RealtimeSpeechSessionUpdatePayload$outboundSchema: z.ZodType<
     .optional(),
   responseFormat: z.nullable(SpeechOutputFormat$outboundSchema).optional(),
   expressiveness: z.nullable(z.number()).optional(),
+  phonemeHints: z.nullable(
+    z.record(z.string(), z.array(IPAPhoneme$outboundSchema)),
+  ).optional(),
 }).transform((v) => {
   return remap$(v, {
     refAudio: "ref_audio",
     streamingMode: "streaming_mode",
     responseFormat: "response_format",
+    phonemeHints: "phoneme_hints",
   });
 });
 

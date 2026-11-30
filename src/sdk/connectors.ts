@@ -39,6 +39,7 @@ export class Connectors extends ClientSDK {
   /**
    * Open an official MCP client through the Connectors Gateway.
    *
+   * Requests use the parent SDK's configured HTTP client, or its API key by default.
    * Close the returned client with `await client.close()` when it is no longer needed.
    *
    * Failures authored by the Connectors Gateway itself (unknown connector,
@@ -64,6 +65,7 @@ export class Connectors extends ClientSDK {
    * Connectors Gateway.
    *
    * Request paths are resolved relative to the connector's configured upstream URL.
+   * Requests use the parent SDK's configured HTTP client, or its API key by default.
    *
    * Requests made with the returned function reject with
    * `ConnectorsGatewayError`, exported from `@mistralai/mistralai/extra/connectors`,
@@ -73,7 +75,10 @@ export class Connectors extends ClientSDK {
    * @param connectorIdOrName - Connector ID or unique name.
    * @param credentialsName - Optional named credentials to use for the connector.
    */
-  httpClient(connectorIdOrName: string, credentialsName?: string): Fetcher {
+  httpClient(
+    connectorIdOrName: string,
+    credentialsName?: string,
+  ): Fetcher {
     return createHTTPClient(this, connectorIdOrName, credentialsName);
   }
   // #endregion sdk-class-body
@@ -356,7 +361,7 @@ export class Connectors extends ClientSDK {
    * Create consumer credentials for a connector.
    *
    * @remarks
-   * Create consumer credentials for a given connector and consumer scope (organization, workspace, user)
+   * Create consumer credentials for a given connector and consumer scope (workspace, user)
    */
   async createCredentials(
     request: operations.ConnectorCreateCredentialsV1Request,

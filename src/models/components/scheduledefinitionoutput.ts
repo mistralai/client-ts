@@ -95,6 +95,10 @@ export type ScheduleDefinitionOutput = {
    */
   deploymentName?: string | null | undefined;
   /**
+   * ID of the user who created the schedule.
+   */
+  userId?: string | null | undefined;
+  /**
    * Whether the schedule is currently paused.
    */
   paused: boolean;
@@ -135,6 +139,7 @@ export const ScheduleDefinitionOutput$inboundSchema: z.ZodType<
   remaining_executions: z.nullable(z.int()).optional(),
   workflow_name: z.string(),
   deployment_name: z.nullable(z.string()).optional(),
+  user_id: z.nullable(z.string()).optional(),
   paused: z.boolean(),
   note: z.nullable(z.string()).optional(),
   future_executions: z.array(ScheduleFutureExecution$inboundSchema).optional(),
@@ -149,6 +154,7 @@ export const ScheduleDefinitionOutput$inboundSchema: z.ZodType<
     "remaining_executions": "remainingExecutions",
     "workflow_name": "workflowName",
     "deployment_name": "deploymentName",
+    "user_id": "userId",
     "future_executions": "futureExecutions",
     "recent_executions": "recentExecutions",
   });

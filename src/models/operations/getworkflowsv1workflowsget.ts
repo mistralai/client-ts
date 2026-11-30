@@ -78,6 +78,10 @@ export type GetWorkflowsV1WorkflowsGetRequest = {
    */
   tags?: Array<string> | null | undefined;
   /**
+   * Exclude workflows tagged with any of the listed tags.
+   */
+  excludeTags?: Array<string> | null | undefined;
+  /**
    * Field to sort by
    */
   sortBy?: "display_name" | null | undefined;
@@ -150,6 +154,7 @@ export type GetWorkflowsV1WorkflowsGetRequest$Outbound = {
   deployment_status?: string | null | undefined;
   archived?: boolean | null | undefined;
   tags?: Array<string> | null | undefined;
+  exclude_tags?: Array<string> | null | undefined;
   sort_by?: "display_name" | null | undefined;
   order: string;
   cursor?: string | null | undefined;
@@ -175,6 +180,7 @@ export const GetWorkflowsV1WorkflowsGetRequest$outboundSchema: z.ZodType<
   deploymentStatus: z.nullable(DeploymentStatus$outboundSchema).optional(),
   archived: z.nullable(z.boolean()).optional(),
   tags: z.nullable(z.array(z.string())).optional(),
+  excludeTags: z.nullable(z.array(z.string())).optional(),
   sortBy: z.nullable(z.literal("display_name")).optional(),
   order: GetWorkflowsV1WorkflowsGetOrder$outboundSchema.default("asc"),
   cursor: z.nullable(z.string()).optional(),
@@ -187,6 +193,7 @@ export const GetWorkflowsV1WorkflowsGetRequest$outboundSchema: z.ZodType<
     availableInChatAssistant: "available_in_chat_assistant",
     deploymentName: "deployment_name",
     deploymentStatus: "deployment_status",
+    excludeTags: "exclude_tags",
     sortBy: "sort_by",
     activeOnly: "active_only",
   });

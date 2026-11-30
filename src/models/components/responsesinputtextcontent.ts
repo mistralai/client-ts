@@ -4,9 +4,19 @@
 
 import * as z from "zod/v4";
 import { remap as remap$ } from "../../lib/primitives.js";
+import { ClosedEnum } from "../../types/enums.js";
+
+export const ResponsesInputTextContentTtl = {
+  Thirtym: "30m",
+  Twelveh: "12h",
+} as const;
+export type ResponsesInputTextContentTtl = ClosedEnum<
+  typeof ResponsesInputTextContentTtl
+>;
 
 export type ResponsesInputTextContentResponsesPromptCacheBreakpoint = {
   mode: "explicit";
+  ttl?: ResponsesInputTextContentTtl | null | undefined;
   [additionalProperties: string]: unknown;
 };
 
@@ -21,8 +31,14 @@ export type ResponsesInputTextContent = {
 };
 
 /** @internal */
+export const ResponsesInputTextContentTtl$outboundSchema: z.ZodEnum<
+  typeof ResponsesInputTextContentTtl
+> = z.enum(ResponsesInputTextContentTtl);
+
+/** @internal */
 export type ResponsesInputTextContentResponsesPromptCacheBreakpoint$Outbound = {
   mode: "explicit";
+  ttl?: string | null | undefined;
   [additionalProperties: string]: unknown;
 };
 
@@ -33,6 +49,7 @@ export const ResponsesInputTextContentResponsesPromptCacheBreakpoint$outboundSch
     ResponsesInputTextContentResponsesPromptCacheBreakpoint
   > = z.object({
     mode: z.literal("explicit"),
+    ttl: z.nullable(ResponsesInputTextContentTtl$outboundSchema).optional(),
   }).catchall(z.any());
 
 export function responsesInputTextContentResponsesPromptCacheBreakpointToJSON(

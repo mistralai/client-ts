@@ -10,7 +10,7 @@ import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 
 export type TurnDetectionEagerEndEvent = {
   timeS: number;
-  type?: "turn.eager_end" | undefined;
+  type: "turn.eager_end";
 };
 
 /** @internal */
@@ -19,7 +19,7 @@ export const TurnDetectionEagerEndEvent$inboundSchema: z.ZodType<
   unknown
 > = z.object({
   time_s: z.number(),
-  type: z.literal("turn.eager_end").default("turn.eager_end"),
+  type: z.literal("turn.eager_end"),
 }).transform((v) => {
   return remap$(v, {
     "time_s": "timeS",
@@ -37,7 +37,7 @@ export const TurnDetectionEagerEndEvent$outboundSchema: z.ZodType<
   TurnDetectionEagerEndEvent
 > = z.object({
   timeS: z.number(),
-  type: z.literal("turn.eager_end").default("turn.eager_end" as const),
+  type: z.literal("turn.eager_end"),
 }).transform((v) => {
   return remap$(v, {
     timeS: "time_s",

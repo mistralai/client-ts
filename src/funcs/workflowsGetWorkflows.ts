@@ -109,6 +109,7 @@ async function $do(
     "cursor": payload?.cursor,
     "deployment_name": payload?.deployment_name,
     "deployment_status": payload?.deployment_status,
+    "exclude_tags": payload?.exclude_tags,
     "include_shared": payload?.include_shared,
     "limit": payload?.limit,
     "order": payload?.order,

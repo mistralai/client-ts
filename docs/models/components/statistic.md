@@ -43,6 +43,24 @@ const value: components.SimpleNumericStatisticSpec = {
 };
 ```
 
+### `components.PassStatisticSpec`
+
+```typescript
+const value: components.PassStatisticSpec = {
+  kind: "pass_k",
+  threshold: 7718.11,
+};
+```
+
+### `components.PassStatisticSpec`
+
+```typescript
+const value: components.PassStatisticSpec = {
+  kind: "pass_k",
+  threshold: 7718.11,
+};
+```
+
 ### `components.PercentileStatisticSpec`
 
 ```typescript

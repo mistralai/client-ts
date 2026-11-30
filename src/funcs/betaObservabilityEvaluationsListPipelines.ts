@@ -97,9 +97,11 @@ async function $do(
 
   const query = encodeFormQuery({
     "enabled": payload?.enabled,
+    "from": payload?.from,
     "page": payload?.page,
     "page_size": payload?.page_size,
     "q": payload?.q,
+    "to": payload?.to,
   });
 
   const headers = new Headers(compactMap({

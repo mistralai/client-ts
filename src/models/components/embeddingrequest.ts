@@ -6,18 +6,38 @@ import * as z from "zod/v4";
 import { remap as remap$ } from "../../lib/primitives.js";
 import { smartUnion } from "../../types/smartUnion.js";
 import {
+  AudioChunk,
+  AudioChunk$Outbound,
+  AudioChunk$outboundSchema,
+} from "./audiochunk.js";
+import {
   EmbeddingDtype,
   EmbeddingDtype$outboundSchema,
 } from "./embeddingdtype.js";
 import {
+  EmbeddingInput,
+  EmbeddingInput$Outbound,
+  EmbeddingInput$outboundSchema,
+} from "./embeddinginput.js";
+import {
   EncodingFormat,
   EncodingFormat$outboundSchema,
 } from "./encodingformat.js";
+import {
+  ImageURLChunk,
+  ImageURLChunk$Outbound,
+  ImageURLChunk$outboundSchema,
+} from "./imageurlchunk.js";
 
 /**
  * Text to embed.
  */
-export type EmbeddingRequestInputs = string | Array<string>;
+export type EmbeddingRequestInputs =
+  | ImageURLChunk
+  | AudioChunk
+  | string
+  | Array<string>
+  | Array<EmbeddingInput>;
 
 export type EmbeddingRequest = {
   /**
@@ -26,25 +46,41 @@ export type EmbeddingRequest = {
   model: string;
   metadata?: { [k: string]: any } | null | undefined;
   /**
-   * Text to embed.
-   */
-  inputs: string | Array<string>;
-  /**
    * The dimension of the output embeddings when feature available. If not provided, a default output dimension will be used.
    */
   outputDimension?: number | null | undefined;
   outputDtype?: EmbeddingDtype | undefined;
   encodingFormat?: EncodingFormat | undefined;
+  /**
+   * Text to embed.
+   */
+  inputs:
+    | ImageURLChunk
+    | AudioChunk
+    | string
+    | Array<string>
+    | Array<EmbeddingInput>;
 };
 
 /** @internal */
-export type EmbeddingRequestInputs$Outbound = string | Array<string>;
+export type EmbeddingRequestInputs$Outbound =
+  | ImageURLChunk$Outbound
+  | AudioChunk$Outbound
+  | string
+  | Array<string>
+  | Array<EmbeddingInput$Outbound>;
 
 /** @internal */
 export const EmbeddingRequestInputs$outboundSchema: z.ZodType<
   EmbeddingRequestInputs$Outbound,
   EmbeddingRequestInputs
-> = smartUnion([z.string(), z.array(z.string())]);
+> = smartUnion([
+  ImageURLChunk$outboundSchema,
+  AudioChunk$outboundSchema,
+  z.string(),
+  z.array(z.string()),
+  z.array(EmbeddingInput$outboundSchema),
+]);
 
 export function embeddingRequestInputsToJSON(
   embeddingRequestInputs: EmbeddingRequestInputs,
@@ -58,10 +94,15 @@ export function embeddingRequestInputsToJSON(
 export type EmbeddingRequest$Outbound = {
   model: string;
   metadata?: { [k: string]: any } | null | undefined;
-  input: string | Array<string>;
   output_dimension?: number | null | undefined;
   output_dtype?: string | undefined;
   encoding_format?: string | undefined;
+  input:
+    | ImageURLChunk$Outbound
+    | AudioChunk$Outbound
+    | string
+    | Array<string>
+    | Array<EmbeddingInput$Outbound>;
 };
 
 /** @internal */
@@ -71,16 +112,22 @@ export const EmbeddingRequest$outboundSchema: z.ZodType<
 > = z.object({
   model: z.string(),
   metadata: z.nullable(z.record(z.string(), z.any())).optional(),
-  inputs: smartUnion([z.string(), z.array(z.string())]),
   outputDimension: z.nullable(z.int()).optional(),
   outputDtype: EmbeddingDtype$outboundSchema.optional(),
   encodingFormat: EncodingFormat$outboundSchema.optional(),
+  inputs: smartUnion([
+    ImageURLChunk$outboundSchema,
+    AudioChunk$outboundSchema,
+    z.string(),
+    z.array(z.string()),
+    z.array(EmbeddingInput$outboundSchema),
+  ]),
 }).transform((v) => {
   return remap$(v, {
-    inputs: "input",
     outputDimension: "output_dimension",
     outputDtype: "output_dtype",
     encodingFormat: "encoding_format",
+    inputs: "input",
   });
 });
 

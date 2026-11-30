@@ -12,9 +12,13 @@ import {
 
 export type DeploymentWorkerSpecInput = {
   /**
-   * GitHub repository to build the worker from. Set this or 'archive_id', not both.
+   * Deprecated alias of 'repository_url' for a GitHub repository. Set only 'repository_url'.
    */
   githubUrl?: string | null | undefined;
+  /**
+   * Repository to build the worker from, set instead of 'archive_id': a GitHub repository (`https://github.com/<owner>/<repo>`) or a repository on the Mistral git server (`https://api.globalaegis.net/v1/git/<workspace>/<repo>.git`). On the git server you must be able to read the repository; the worker builds from an archive of 'revision' and 'build_directory'.
+   */
+  repositoryUrl?: string | null | undefined;
   revision?: string | null | undefined;
   /**
    * Mistral Cloud archive to build the worker from instead of a repository. The archive is the whole build context: 'dockerfile_path' is relative to its root, and 'build_directory' must be unset.
@@ -33,6 +37,7 @@ export type DeploymentWorkerSpecInput = {
 /** @internal */
 export type DeploymentWorkerSpecInput$Outbound = {
   github_url?: string | null | undefined;
+  repository_url?: string | null | undefined;
   revision?: string | null | undefined;
   archive_id?: string | null | undefined;
   backend_spec?: DeploymentMistralCloudBackendSpec$Outbound | null | undefined;
@@ -45,6 +50,7 @@ export const DeploymentWorkerSpecInput$outboundSchema: z.ZodType<
   DeploymentWorkerSpecInput
 > = z.object({
   githubUrl: z.nullable(z.string()).optional(),
+  repositoryUrl: z.nullable(z.string()).optional(),
   revision: z.nullable(z.string()).optional(),
   archiveId: z.nullable(z.string()).optional(),
   backendSpec: z.nullable(DeploymentMistralCloudBackendSpec$outboundSchema)
@@ -53,6 +59,7 @@ export const DeploymentWorkerSpecInput$outboundSchema: z.ZodType<
 }).transform((v) => {
   return remap$(v, {
     githubUrl: "github_url",
+    repositoryUrl: "repository_url",
     archiveId: "archive_id",
     backendSpec: "backend_spec",
     requestedRoles: "requested_roles",

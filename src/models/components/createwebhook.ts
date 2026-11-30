@@ -29,6 +29,10 @@ export type CreateWebhook = {
    */
   name: string;
   /**
+   * What this webhook is used for
+   */
+  description?: string | null | undefined;
+  /**
    * Signing secret provided by the third-party provider
    */
   secret?: string | null | undefined;
@@ -36,25 +40,46 @@ export type CreateWebhook = {
    * Encryption key used to decrypt webhook payloads
    */
   encryptionKey?: string | null | undefined;
+  /**
+   * Token the provider echoes back when verifying the URL. Required for WhatsApp (paste the same value in the Verify token field of the Meta App Dashboard), forbidden for other providers
+   */
+  urlVerificationToken?: string | null | undefined;
   expiresAt?: Date | null | undefined;
   signatureHashAlgorithm?: WebhookSignatureHashAlgorithm | null | undefined;
   signatureHeaderName?: string | null | undefined;
+  /**
+   * Maximum allowed drift in seconds between the signed timestamp and reception time, eg 300
+   */
   validityPeriodSecond?: number | null | undefined;
   /**
    * Regex to extract signature, eg sha256=(.*)
    */
   signatureExtractorRegex?: string | null | undefined;
+  /**
+   * Regex to extract the timestamp from the rendered timestamp_pattern (the signature header by default), used as {timestamp}, eg t=([^,]+). Defaults to the whole value when timestamp_pattern is set
+   */
   timestampExtractorRegex?: string | null | undefined;
+  /**
+   * Pattern for the timestamp used as {timestamp}, with {body.<path>} and {headers.<Header-Name>} placeholders, eg {headers.X-Slack-Request-Timestamp} or {body.webhookTimestamp}. Defaults to the signature header when timestamp_extractor_regex is set
+   */
+  timestampPattern?: string | null | undefined;
   /**
    * Pattern for signature payload, eg {body} or {timestamp}.{body}
    */
   signaturePayloadPattern?: string | null | undefined;
   signatureEncoding?: WebhookSignatureEncoding | null | undefined;
+  /**
+   * HTTP status code returned for accepted deliveries, eg 200
+   */
   successStatusCode?: number | null | undefined;
   /**
-   * Path to extract event type, eg body.type or headers.X-GitHub-Event
+   * Pattern for the event type, with {body.<path>} and {headers.<Header-Name>} placeholders, eg {body.type} or {headers.X-GitHub-Event}
    */
-  eventTypePath?: string | null | undefined;
+  eventTypePattern?: string | null | undefined;
+  /**
+   * Pattern for a unique event identifier used to deduplicate deliveries, with {body.<path>} and {headers.<Header-Name>} placeholders, eg {body.id} or {body.event_id}.{headers.X-Delivery-Id}. Defaults to a hash of the request body
+   */
+  eventIdPattern?: string | null | undefined;
 };
 
 /** @internal */
@@ -62,18 +87,22 @@ export type CreateWebhook$Outbound = {
   provider: string;
   owner_type?: string | undefined;
   name: string;
+  description?: string | null | undefined;
   secret?: string | null | undefined;
   encryption_key?: string | null | undefined;
+  url_verification_token?: string | null | undefined;
   expires_at?: string | null | undefined;
   signature_hash_algorithm?: string | null | undefined;
   signature_header_name?: string | null | undefined;
   validity_period_second?: number | null | undefined;
   signature_extractor_regex?: string | null | undefined;
   timestamp_extractor_regex?: string | null | undefined;
+  timestamp_pattern?: string | null | undefined;
   signature_payload_pattern?: string | null | undefined;
   signature_encoding?: string | null | undefined;
   success_status_code?: number | null | undefined;
-  event_type_path?: string | null | undefined;
+  event_type_pattern?: string | null | undefined;
+  event_id_pattern?: string | null | undefined;
 };
 
 /** @internal */
@@ -84,8 +113,10 @@ export const CreateWebhook$outboundSchema: z.ZodType<
   provider: WebhookProvider$outboundSchema,
   ownerType: TriggersOwnerType$outboundSchema.optional(),
   name: z.string(),
+  description: z.nullable(z.string()).optional(),
   secret: z.nullable(z.string()).optional(),
   encryptionKey: z.nullable(z.string()).optional(),
+  urlVerificationToken: z.nullable(z.string()).optional(),
   expiresAt: z.nullable(z.date().transform(v => v.toISOString())).optional(),
   signatureHashAlgorithm: z.nullable(
     WebhookSignatureHashAlgorithm$outboundSchema,
@@ -94,25 +125,30 @@ export const CreateWebhook$outboundSchema: z.ZodType<
   validityPeriodSecond: z.nullable(z.int()).optional(),
   signatureExtractorRegex: z.nullable(z.string()).optional(),
   timestampExtractorRegex: z.nullable(z.string()).optional(),
+  timestampPattern: z.nullable(z.string()).optional(),
   signaturePayloadPattern: z.nullable(z.string()).optional(),
   signatureEncoding: z.nullable(WebhookSignatureEncoding$outboundSchema)
     .optional(),
   successStatusCode: z.nullable(z.int()).optional(),
-  eventTypePath: z.nullable(z.string()).optional(),
+  eventTypePattern: z.nullable(z.string()).optional(),
+  eventIdPattern: z.nullable(z.string()).optional(),
 }).transform((v) => {
   return remap$(v, {
     ownerType: "owner_type",
     encryptionKey: "encryption_key",
+    urlVerificationToken: "url_verification_token",
     expiresAt: "expires_at",
     signatureHashAlgorithm: "signature_hash_algorithm",
     signatureHeaderName: "signature_header_name",
     validityPeriodSecond: "validity_period_second",
     signatureExtractorRegex: "signature_extractor_regex",
     timestampExtractorRegex: "timestamp_extractor_regex",
+    timestampPattern: "timestamp_pattern",
     signaturePayloadPattern: "signature_payload_pattern",
     signatureEncoding: "signature_encoding",
     successStatusCode: "success_status_code",
-    eventTypePath: "event_type_path",
+    eventTypePattern: "event_type_pattern",
+    eventIdPattern: "event_id_pattern",
   });
 });
 

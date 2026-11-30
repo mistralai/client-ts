@@ -106,6 +106,7 @@ async function $do(
     "deployment_name": payload?.deployment_name,
     "end_time_after": payload?.end_time_after,
     "end_time_before": payload?.end_time_before,
+    "exclude_workflow_tags": payload?.exclude_workflow_tags,
     "include_internal": payload?.include_internal,
     "next_page_token": payload?.next_page_token,
     "order": payload?.order,

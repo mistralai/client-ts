@@ -204,7 +204,7 @@ async function $do(
     ),
     M.jsonErr(422, errors.HTTPValidationError$inboundSchema),
     M.fail([400, 403, 404, "4XX"]),
-    M.fail([500, "5XX"]),
+    M.fail([500, 503, "5XX"]),
   )(response, req, { extraFields: responseFields });
   if (!result.ok) {
     return [result, { status: "complete", request: req, response }];

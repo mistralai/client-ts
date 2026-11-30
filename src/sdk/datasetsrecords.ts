@@ -5,7 +5,6 @@
 import { betaObservabilityDatasetsRecordsBulkDelete } from "../funcs/betaObservabilityDatasetsRecordsBulkDelete.js";
 import { betaObservabilityDatasetsRecordsDelete } from "../funcs/betaObservabilityDatasetsRecordsDelete.js";
 import { betaObservabilityDatasetsRecordsFetch } from "../funcs/betaObservabilityDatasetsRecordsFetch.js";
-import { betaObservabilityDatasetsRecordsJudge } from "../funcs/betaObservabilityDatasetsRecordsJudge.js";
 import { betaObservabilityDatasetsRecordsUpdatePayload } from "../funcs/betaObservabilityDatasetsRecordsUpdatePayload.js";
 import { betaObservabilityDatasetsRecordsUpdateProperties } from "../funcs/betaObservabilityDatasetsRecordsUpdateProperties.js";
 import { ClientSDK, RequestOptions } from "../lib/sdks.js";
@@ -52,21 +51,6 @@ export class DatasetsRecords extends ClientSDK {
     options?: RequestOptions,
   ): Promise<void> {
     return unwrapAsync(betaObservabilityDatasetsRecordsBulkDelete(
-      this,
-      request,
-      options,
-    ));
-  }
-
-  /**
-   * Run Judge on a dataset record based on the given options
-   */
-  async judge(
-    request:
-      operations.JudgeDatasetRecordV1ObservabilityDatasetRecordsDatasetRecordIdLiveJudgingPostRequest,
-    options?: RequestOptions,
-  ): Promise<components.JudgeOutput> {
-    return unwrapAsync(betaObservabilityDatasetsRecordsJudge(
       this,
       request,
       options,

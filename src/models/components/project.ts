@@ -7,6 +7,7 @@ import { remap as remap$ } from "../../lib/primitives.js";
 import { safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
+import { PrincipalType, PrincipalType$inboundSchema } from "./principaltype.js";
 import {
   ProjectEvaluationSummary,
   ProjectEvaluationSummary$inboundSchema,
@@ -19,6 +20,7 @@ export type Project = {
   deletedAt: Date | null;
   workspaceId: string;
   creatorId: string;
+  creatorType?: PrincipalType | undefined;
   name: string;
   slug: string;
   description: string | null;
@@ -36,6 +38,7 @@ export const Project$inboundSchema: z.ZodType<Project, unknown> = z.object({
   ),
   workspace_id: z.string(),
   creator_id: z.string(),
+  creator_type: PrincipalType$inboundSchema.optional(),
   name: z.string(),
   slug: z.string(),
   description: z.nullable(z.string()),
@@ -48,6 +51,7 @@ export const Project$inboundSchema: z.ZodType<Project, unknown> = z.object({
     "deleted_at": "deletedAt",
     "workspace_id": "workspaceId",
     "creator_id": "creatorId",
+    "creator_type": "creatorType",
     "is_favorite": "isFavorite",
   });
 });

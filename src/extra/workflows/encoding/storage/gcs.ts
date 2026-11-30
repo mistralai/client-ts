@@ -32,7 +32,14 @@ export class GCSBlobStorage implements BlobStorage {
     );
     const emulatorOrigin = emulatorHost()?.replace(/\/storage\/v1\/?$/, "");
     let storage: GCS.Storage;
-    if (emulatorOrigin) {
+    if (config.apiRoot) {
+      storage = new sdk.Storage({
+        apiEndpoint: config.apiRoot,
+        // The SDK treats any custom apiEndpoint as an emulator and drops auth without this
+        useAuthWithCustomEndpoint: true,
+      });
+      storage.baseUrl = `${storage.apiEndpoint}/storage/v1`;
+    } else if (emulatorOrigin) {
       // Python's gcloud-aio reads STORAGE_EMULATOR_HOST as the emulator's
       // origin. This SDK uses it verbatim as the JSON API base URL but builds
       // upload URLs from its origin, so no single value works for both

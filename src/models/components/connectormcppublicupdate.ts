@@ -55,7 +55,7 @@ export type ConnectorMCPPublicUpdate = {
    */
   iconUrl?: string | null | undefined;
   /**
-   * New connector server URL.
+   * New connector server URL. Only private connectors can change it; for shared connectors, it must equal the current server URL.
    */
   server?: string | null | undefined;
   /**

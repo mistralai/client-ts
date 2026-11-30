@@ -175,8 +175,8 @@ async function $do(
   >(
     M.json(200, components.SearchResponse$inboundSchema),
     M.jsonErr(422, errors.HTTPValidationError$inboundSchema),
-    M.fail([400, 404, 409, "4XX"]),
-    M.fail([500, "5XX"]),
+    M.fail([400, 402, 403, 404, 409, 429, "4XX"]),
+    M.fail([500, 503, "5XX"]),
   )(response, req, { extraFields: responseFields });
   if (!result.ok) {
     return [result, { status: "complete", request: req, response }];

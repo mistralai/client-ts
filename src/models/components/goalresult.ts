@@ -10,10 +10,15 @@ import {
   GoalResultItem,
   GoalResultItem$inboundSchema,
 } from "./goalresultitem.js";
+import {
+  MissingGoalItem,
+  MissingGoalItem$inboundSchema,
+} from "./missinggoalitem.js";
 
 export type GoalResult = {
   passed: boolean | null;
   results: Array<GoalResultItem>;
+  missing?: Array<MissingGoalItem> | undefined;
 };
 
 /** @internal */
@@ -21,6 +26,7 @@ export const GoalResult$inboundSchema: z.ZodType<GoalResult, unknown> = z
   .object({
     passed: z.nullable(z.boolean()),
     results: z.array(GoalResultItem$inboundSchema),
+    missing: z.array(MissingGoalItem$inboundSchema).optional(),
   });
 
 export function goalResultFromJSON(

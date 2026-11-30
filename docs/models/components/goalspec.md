@@ -18,3 +18,4 @@ let value: GoalSpec = {};
 | `max`              | *number*           | :heavy_minus_sign: | N/A                |
 | `values`           | *any*[]            | :heavy_minus_sign: | N/A                |
 | `metric`           | *string*           | :heavy_minus_sign: | N/A                |
+| `minCoverage`      | *number*           | :heavy_minus_sign: | N/A                |

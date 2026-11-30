@@ -161,9 +161,9 @@ describe("SDK → wire format roundtrip (outbound schemas)", () => {
     expect(wire.tool_calls?.[0].function.name).toBe("fn");
   });
 
-  it("ToolCall: outbound applies defaults for id and index", () => {
+  it("ToolCall: outbound omits a missing id and defaults index", () => {
     const wire = ToolCall$outboundSchema.parse({ function: { name: "fn", arguments: "{}" } });
-    expect(wire).toHaveProperty("id", "null");
+    expect(wire).not.toHaveProperty("id");
     expect(wire).toHaveProperty("index", 0);
   });
 });

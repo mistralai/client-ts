@@ -10,7 +10,6 @@ import * as components from "../components/index.js";
 export const ConnectorCreateCredentialsV1ConsumerScope = {
   User: "user",
   Workspace: "workspace",
-  Organization: "organization",
 } as const;
 export type ConnectorCreateCredentialsV1ConsumerScope = ClosedEnum<
   typeof ConnectorCreateCredentialsV1ConsumerScope

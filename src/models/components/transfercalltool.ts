@@ -4,8 +4,16 @@
 
 import * as z from "zod/v4";
 import { safeParse } from "../../lib/schemas.js";
+import * as discriminatedUnionTypes from "../../types/discriminatedUnion.js";
+import { discriminatedUnion } from "../../types/discriminatedUnion.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
+import {
+  GeneratedToolFiller,
+  GeneratedToolFiller$inboundSchema,
+  GeneratedToolFiller$Outbound,
+  GeneratedToolFiller$outboundSchema,
+} from "./generatedtoolfiller.js";
 import {
   StaticToolFiller,
   StaticToolFiller$inboundSchema,
@@ -19,11 +27,60 @@ import {
   TransferTarget$outboundSchema,
 } from "./transfertarget.js";
 
+export type TransferCallToolFiller =
+  | GeneratedToolFiller
+  | StaticToolFiller
+  | discriminatedUnionTypes.Unknown<"type">;
+
 export type TransferCallTool = {
   type: "transfer_call";
   destinations: Array<TransferTarget>;
-  filler?: StaticToolFiller | null | undefined;
+  filler?:
+    | GeneratedToolFiller
+    | StaticToolFiller
+    | discriminatedUnionTypes.Unknown<"type">
+    | null
+    | undefined;
 };
+
+/** @internal */
+export const TransferCallToolFiller$inboundSchema: z.ZodType<
+  TransferCallToolFiller,
+  unknown
+> = discriminatedUnion("type", {
+  generated: GeneratedToolFiller$inboundSchema,
+  static: StaticToolFiller$inboundSchema,
+});
+/** @internal */
+export type TransferCallToolFiller$Outbound =
+  | GeneratedToolFiller$Outbound
+  | StaticToolFiller$Outbound;
+
+/** @internal */
+export const TransferCallToolFiller$outboundSchema: z.ZodType<
+  TransferCallToolFiller$Outbound,
+  TransferCallToolFiller
+> = z.union([
+  GeneratedToolFiller$outboundSchema,
+  StaticToolFiller$outboundSchema,
+]);
+
+export function transferCallToolFillerToJSON(
+  transferCallToolFiller: TransferCallToolFiller,
+): string {
+  return JSON.stringify(
+    TransferCallToolFiller$outboundSchema.parse(transferCallToolFiller),
+  );
+}
+export function transferCallToolFillerFromJSON(
+  jsonString: string,
+): SafeParseResult<TransferCallToolFiller, SDKValidationError> {
+  return safeParse(
+    jsonString,
+    (x) => TransferCallToolFiller$inboundSchema.parse(JSON.parse(x)),
+    `Failed to parse 'TransferCallToolFiller' from JSON`,
+  );
+}
 
 /** @internal */
 export const TransferCallTool$inboundSchema: z.ZodType<
@@ -32,13 +89,22 @@ export const TransferCallTool$inboundSchema: z.ZodType<
 > = z.object({
   type: z.literal("transfer_call"),
   destinations: z.array(TransferTarget$inboundSchema),
-  filler: z.nullable(StaticToolFiller$inboundSchema).optional(),
+  filler: z.nullable(
+    discriminatedUnion("type", {
+      generated: GeneratedToolFiller$inboundSchema,
+      static: StaticToolFiller$inboundSchema,
+    }),
+  ).optional(),
 });
 /** @internal */
 export type TransferCallTool$Outbound = {
   type: "transfer_call";
   destinations: Array<TransferTarget$Outbound>;
-  filler?: StaticToolFiller$Outbound | null | undefined;
+  filler?:
+    | GeneratedToolFiller$Outbound
+    | StaticToolFiller$Outbound
+    | null
+    | undefined;
 };
 
 /** @internal */
@@ -48,7 +114,12 @@ export const TransferCallTool$outboundSchema: z.ZodType<
 > = z.object({
   type: z.literal("transfer_call"),
   destinations: z.array(TransferTarget$outboundSchema),
-  filler: z.nullable(StaticToolFiller$outboundSchema).optional(),
+  filler: z.nullable(
+    z.union([
+      GeneratedToolFiller$outboundSchema,
+      StaticToolFiller$outboundSchema,
+    ]),
+  ).optional(),
 });
 
 export function transferCallToolToJSON(

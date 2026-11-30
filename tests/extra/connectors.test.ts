@@ -1,5 +1,10 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { LATEST_PROTOCOL_VERSION } from "@modelcontextprotocol/sdk/types.js";
+import {
+  JSONRPCMessageSchema,
+  LATEST_PROTOCOL_VERSION,
+} from "@modelcontextprotocol/sdk/types.js";
+import { http as mswHttp, HttpResponse } from "msw";
+import { setupServer } from "msw/node";
 
 import {
   ConnectorsGatewayError,
@@ -96,6 +101,9 @@ describe("HTTP connector client", () => {
     "%2e%2e/outside",
     "items/../models",
     "items/%2e%2e/models",
+    "..%2Fmodels",
+    "items%2F..%2F..%2Fmodels",
+    "%2e%2e%2fmodels",
   ])("rejects requests outside the connector route: %s", async (path) => {
     const fetcher = mockFetch(() => new Response());
     const mistral = new Mistral({
@@ -109,7 +117,7 @@ describe("HTTP connector client", () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 
-  it("keeps connector HTTP state isolated from the parent SDK client", async () => {
+  it("reuses the parent SDK HTTP client", async () => {
     const connectorFetcher = mockFetch(() => new Response());
     const parentFetcher = vi.fn(async () => new Response());
     const mistral = new Mistral({
@@ -120,8 +128,8 @@ describe("HTTP connector client", () => {
 
     await http("repos");
 
-    expect(connectorFetcher).toHaveBeenCalledOnce();
-    expect(parentFetcher).not.toHaveBeenCalled();
+    expect(connectorFetcher).not.toHaveBeenCalled();
+    expect(parentFetcher).toHaveBeenCalledOnce();
   });
 
   it("raises ConnectorsGatewayError for gateway-authored failures", async () => {
@@ -292,6 +300,149 @@ describe("HTTP connector client", () => {
     expect(response.headers.get("location")).toBe(
       "https://attacker.example/path",
     );
+  });
+});
+
+describe("configured connector HTTP client", () => {
+  const testServer = setupServer();
+  const gatewayURL = "https://api.mistral.ai/v1/connectors-gateway/github/http";
+
+  beforeAll(() => testServer.listen({ onUnhandledRequest: "error" }));
+  afterEach(() => testServer.resetHandlers());
+  afterAll(() => testServer.close());
+
+  it("sends through the configured client's authentication, hooks, and fetcher", async () => {
+    const fetcher = vi.fn((input: RequestInfo | URL, init?: RequestInit) =>
+      fetch(input, init)
+    );
+    const httpClient = new HTTPClient({ fetcher });
+    const beforeRequest = vi.fn((request: Request) => {
+      expect(request.headers.has("authorization")).toBe(false);
+      request.headers.set("authorization", "Bearer configured-key");
+    });
+    const responseHook = vi.fn();
+    httpClient.addHook("beforeRequest", beforeRequest);
+    httpClient.addHook("response", responseHook);
+    const apiKey = vi.fn(async () => "sdk-key");
+    const timeoutSpy = vi.spyOn(AbortSignal, "timeout");
+    const mistral = new Mistral({ apiKey, timeoutMs: 1_234, httpClient });
+    testServer.use(mswHttp.post(gatewayURL + "/repos", async ({ request }) => {
+      expect(request.headers.get("authorization")).toBe("Bearer configured-key");
+      expect(request.headers.get("x-credentials-name")).toBe("work");
+      expect(await request.text()).toBe("request body");
+      return HttpResponse.text("response body");
+    }));
+
+    const http = mistral.beta.connectors.httpClient("github", "work");
+    const response = await http("repos", { method: "POST", body: "request body" });
+
+    expect(apiKey).not.toHaveBeenCalled();
+    expect(beforeRequest).toHaveBeenCalledOnce();
+    expect(fetcher).toHaveBeenCalledOnce();
+    expect(fetcher.mock.calls[0]?.[0]).toBe(beforeRequest.mock.calls[0]?.[0]);
+    expect(beforeRequest.mock.calls[0]?.[0].redirect).toBe("manual");
+    expect(timeoutSpy).toHaveBeenCalledWith(1_234);
+    expect(responseHook).toHaveBeenCalledWith(
+      response,
+      beforeRequest.mock.calls[0]?.[0],
+    );
+    expect(response.bodyUsed).toBe(false);
+    expect(await response.text()).toBe("response body");
+  });
+
+  // connectors-gateway/connectors_gateway/api/v1/http_proxy.py:80,117 forwards
+  // the decoded route path to call_upstream(), including encoded slashes.
+  it.each([
+    "../models",
+    "..%2Fmodels",
+    "items%2F..%2F..%2Fmodels",
+    "%2e%2e%2fmodels",
+    "items%2F.%2Fmodels",
+    new URL(gatewayURL + "/..%2Fmodels"),
+    new Request(gatewayURL + "/items%2F..%2F..%2Fmodels"),
+    new Request("https://attacker.example/path"),
+  ])("rejects invalid paths before configured client hooks run: %s", async (input) => {
+    const beforeRequest = vi.fn();
+    const httpClient = new HTTPClient().addHook("beforeRequest", beforeRequest);
+    const http = new Mistral({ httpClient }).beta.connectors.httpClient("github");
+
+    await expect(http(input)).rejects.toThrow("must target the configured connector");
+    expect(beforeRequest).not.toHaveBeenCalled();
+  });
+
+  it("allows ordinary encoded slashes", async () => {
+    testServer.use(mswHttp.get(
+      gatewayURL + "/heads%2Fmain",
+      () => new HttpResponse(),
+    ));
+    const http = new Mistral({ httpClient: new HTTPClient() }).beta.connectors.httpClient("github");
+
+    expect((await http("heads%2Fmain")).status).toBe(200);
+  });
+
+  it("preserves gateway error handling with the configured client", async () => {
+    testServer.use(mswHttp.get(gatewayURL + "/repos", () => new HttpResponse(null, {
+      status: 400,
+      headers: { "proxy-status": CONNECTORS_GATEWAY_ERROR_HEADER },
+    })));
+    const http = new Mistral({ httpClient: new HTTPClient() }).beta.connectors.httpClient("github");
+
+    await expect(http("repos")).rejects.toBeInstanceOf(ConnectorsGatewayError);
+  });
+
+  it("uses the configured client for MCP initialization and tool requests", async () => {
+    const requests: Request[] = [];
+    const httpClient = new HTTPClient().addHook("beforeRequest", (request) => {
+      expect(request.headers.has("authorization")).toBe(false);
+      request.headers.set("authorization", "Bearer configured-key");
+      requests.push(request);
+    });
+    const mcpURL = "https://api.mistral.ai/v1/connectors-gateway/github/mcp";
+    testServer.use(
+      mswHttp.post(mcpURL, async ({ request }) => {
+        expect(request.headers.get("authorization")).toBe("Bearer configured-key");
+        expect(request.headers.get("x-credentials-name")).toBe("work");
+        const payload = JSONRPCMessageSchema.parse(await request.json());
+        if (!("method" in payload)) {
+          throw new Error("Expected an MCP request or notification");
+        }
+        if (!("id" in payload)) {
+          return new HttpResponse(null, { status: 202 });
+        }
+        if (payload.method === "initialize") {
+          return HttpResponse.json({
+            jsonrpc: "2.0",
+            id: payload.id,
+            result: {
+              protocolVersion: LATEST_PROTOCOL_VERSION,
+              capabilities: { tools: {} },
+              serverInfo: { name: "connector-gateway", version: "test" },
+            },
+          });
+        }
+        if (payload.method === "tools/list") {
+          return HttpResponse.json({
+            jsonrpc: "2.0",
+            id: payload.id,
+            result: { tools: [] },
+          });
+        }
+        throw new Error("Unexpected MCP method: " + payload.method);
+      }),
+      mswHttp.get(mcpURL, () => new HttpResponse(null, { status: 405 })),
+    );
+    const mistral = new Mistral({ apiKey: "sdk-key", httpClient });
+
+    const client = await mistral.beta.connectors.mcpClient(
+      "github",
+      "work",
+    );
+    try {
+      expect((await client.listTools()).tools).toEqual([]);
+      expect(requests.some((request) => request.method === "GET")).toBe(true);
+    } finally {
+      await client.close();
+    }
   });
 });
 

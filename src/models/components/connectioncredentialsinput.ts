@@ -13,6 +13,7 @@ import {
 export type ConnectionCredentialsInput = {
   oauth?: OAuth2ClientCredentialsInput | null | undefined;
   headers?: { [k: string]: string } | null | undefined;
+  queryParams?: { [k: string]: string } | null | undefined;
   bearerToken?: string | null | undefined;
 };
 
@@ -20,6 +21,7 @@ export type ConnectionCredentialsInput = {
 export type ConnectionCredentialsInput$Outbound = {
   oauth?: OAuth2ClientCredentialsInput$Outbound | null | undefined;
   headers?: { [k: string]: string } | null | undefined;
+  query_params?: { [k: string]: string } | null | undefined;
   bearer_token?: string | null | undefined;
 };
 
@@ -30,9 +32,11 @@ export const ConnectionCredentialsInput$outboundSchema: z.ZodType<
 > = z.object({
   oauth: z.nullable(OAuth2ClientCredentialsInput$outboundSchema).optional(),
   headers: z.nullable(z.record(z.string(), z.string())).optional(),
+  queryParams: z.nullable(z.record(z.string(), z.string())).optional(),
   bearerToken: z.nullable(z.string()).optional(),
 }).transform((v) => {
   return remap$(v, {
+    queryParams: "query_params",
     bearerToken: "bearer_token",
   });
 });

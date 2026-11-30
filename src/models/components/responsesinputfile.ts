@@ -15,8 +15,15 @@ export type ResponsesInputFileDetail = ClosedEnum<
   typeof ResponsesInputFileDetail
 >;
 
+export const ResponsesInputFileTtl = {
+  Thirtym: "30m",
+  Twelveh: "12h",
+} as const;
+export type ResponsesInputFileTtl = ClosedEnum<typeof ResponsesInputFileTtl>;
+
 export type ResponsesInputFileResponsesPromptCacheBreakpoint = {
   mode: "explicit";
+  ttl?: ResponsesInputFileTtl | null | undefined;
   [additionalProperties: string]: unknown;
 };
 
@@ -40,8 +47,14 @@ export const ResponsesInputFileDetail$outboundSchema: z.ZodEnum<
 > = z.enum(ResponsesInputFileDetail);
 
 /** @internal */
+export const ResponsesInputFileTtl$outboundSchema: z.ZodEnum<
+  typeof ResponsesInputFileTtl
+> = z.enum(ResponsesInputFileTtl);
+
+/** @internal */
 export type ResponsesInputFileResponsesPromptCacheBreakpoint$Outbound = {
   mode: "explicit";
+  ttl?: string | null | undefined;
   [additionalProperties: string]: unknown;
 };
 
@@ -52,6 +65,7 @@ export const ResponsesInputFileResponsesPromptCacheBreakpoint$outboundSchema:
     ResponsesInputFileResponsesPromptCacheBreakpoint
   > = z.object({
     mode: z.literal("explicit"),
+    ttl: z.nullable(ResponsesInputFileTtl$outboundSchema).optional(),
   }).catchall(z.any());
 
 export function responsesInputFileResponsesPromptCacheBreakpointToJSON(

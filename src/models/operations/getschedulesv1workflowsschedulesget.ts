@@ -38,7 +38,7 @@ export type GetSchedulesV1WorkflowsSchedulesGetRequest = {
    */
   status?: GetSchedulesV1WorkflowsSchedulesGetStatus | null | undefined;
   /**
-   * Prefix search query for workflow name
+   * Fuzzy search query for workflow name, display name, description, or ID
    */
   search?: string | null | undefined;
   /**

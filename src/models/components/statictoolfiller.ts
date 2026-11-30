@@ -8,7 +8,7 @@ import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 
 export type StaticToolFiller = {
-  type?: "static" | undefined;
+  type: "static";
   text: string;
 };
 
@@ -17,7 +17,7 @@ export const StaticToolFiller$inboundSchema: z.ZodType<
   StaticToolFiller,
   unknown
 > = z.object({
-  type: z.literal("static").default("static"),
+  type: z.literal("static"),
   text: z.string(),
 });
 /** @internal */
@@ -31,7 +31,7 @@ export const StaticToolFiller$outboundSchema: z.ZodType<
   StaticToolFiller$Outbound,
   StaticToolFiller
 > = z.object({
-  type: z.literal("static").default("static" as const),
+  type: z.literal("static"),
   text: z.string(),
 });
 

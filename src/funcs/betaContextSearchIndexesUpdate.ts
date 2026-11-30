@@ -165,8 +165,8 @@ async function $do(
     | SDKValidationError
   >(
     M.json(202, components.ManagedIndexResponse$inboundSchema),
-    M.fail([404, 409, 422, "4XX"]),
-    M.fail("5XX"),
+    M.fail([403, 404, 409, 422, "4XX"]),
+    M.fail([503, "5XX"]),
   )(response, req);
   if (!result.ok) {
     return [result, { status: "complete", request: req, response }];

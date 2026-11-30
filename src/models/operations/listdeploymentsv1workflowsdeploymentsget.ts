@@ -69,7 +69,7 @@ export type ListDeploymentsV1WorkflowsDeploymentsGetRequest = {
   /**
    * Maximum number of deployments to return
    */
-  limit?: number | null | undefined;
+  limit?: number | undefined;
   /**
    * Cursor from a previous response for pagination
    */
@@ -111,7 +111,7 @@ export type ListDeploymentsV1WorkflowsDeploymentsGetRequest$Outbound = {
   search?: string | null | undefined;
   order_by?: string | null | undefined;
   order: string;
-  limit?: number | null | undefined;
+  limit: number;
   cursor?: string | null | undefined;
   workspace_id?: string | null | undefined;
   repository_url?: string | null | undefined;
@@ -138,7 +138,7 @@ export const ListDeploymentsV1WorkflowsDeploymentsGetRequest$outboundSchema:
     order: ListDeploymentsV1WorkflowsDeploymentsGetOrder$outboundSchema.default(
       "desc",
     ),
-    limit: z.nullable(z.int()).optional(),
+    limit: z.int().default(100),
     cursor: z.nullable(z.string()).optional(),
     workspaceId: z.nullable(z.string()).optional(),
     repositoryUrl: z.nullable(z.string()).optional(),

@@ -6,8 +6,8 @@
 import { ConnectorCreateCredentialsV1Request } from "@mistralai/mistralai/models/operations";
 
 let value: ConnectorCreateCredentialsV1Request = {
-  connectorIdOrName: "c2953fc5-2b60-4a02-86fa-add9ed891e9a",
-  consumerScope: "user",
+  connectorIdOrName: "<value>",
+  consumerScope: "workspace",
   credentialsCreateOrUpdate: {
     name: "<value>",
   },

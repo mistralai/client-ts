@@ -28,12 +28,32 @@ import {
   TranscriptionStreamTextDelta,
   TranscriptionStreamTextDelta$inboundSchema,
 } from "./transcriptionstreamtextdelta.js";
+import {
+  TurnDetectionEagerEndEvent,
+  TurnDetectionEagerEndEvent$inboundSchema,
+} from "./turndetectioneagerendevent.js";
+import {
+  TurnDetectionEndEvent,
+  TurnDetectionEndEvent$inboundSchema,
+} from "./turndetectionendevent.js";
+import {
+  TurnDetectionResumeEvent,
+  TurnDetectionResumeEvent$inboundSchema,
+} from "./turndetectionresumeevent.js";
+import {
+  TurnDetectionStartEvent,
+  TurnDetectionStartEvent$inboundSchema,
+} from "./turndetectionstartevent.js";
 
 export type TranscriptionStreamEventsData =
   | TranscriptionStreamDone
   | TranscriptionStreamLanguage
   | TranscriptionStreamSegmentDelta
   | TranscriptionStreamTextDelta
+  | TurnDetectionEagerEndEvent
+  | TurnDetectionEndEvent
+  | TurnDetectionResumeEvent
+  | TurnDetectionStartEvent
   | discriminatedUnionTypes.Unknown<"type">;
 
 export type TranscriptionStreamEvents = {
@@ -43,6 +63,10 @@ export type TranscriptionStreamEvents = {
     | TranscriptionStreamLanguage
     | TranscriptionStreamSegmentDelta
     | TranscriptionStreamTextDelta
+    | TurnDetectionEagerEndEvent
+    | TurnDetectionEndEvent
+    | TurnDetectionResumeEvent
+    | TurnDetectionStartEvent
     | discriminatedUnionTypes.Unknown<"type">;
 };
 
@@ -55,6 +79,10 @@ export const TranscriptionStreamEventsData$inboundSchema: z.ZodType<
   ["transcription.language"]: TranscriptionStreamLanguage$inboundSchema,
   ["transcription.segment"]: TranscriptionStreamSegmentDelta$inboundSchema,
   ["transcription.text.delta"]: TranscriptionStreamTextDelta$inboundSchema,
+  ["turn.eager_end"]: TurnDetectionEagerEndEvent$inboundSchema,
+  ["turn.end"]: TurnDetectionEndEvent$inboundSchema,
+  ["turn.resume"]: TurnDetectionResumeEvent$inboundSchema,
+  ["turn.start"]: TurnDetectionStartEvent$inboundSchema,
 });
 
 export function transcriptionStreamEventsDataFromJSON(
@@ -90,6 +118,10 @@ export const TranscriptionStreamEvents$inboundSchema: z.ZodType<
     ["transcription.language"]: TranscriptionStreamLanguage$inboundSchema,
     ["transcription.segment"]: TranscriptionStreamSegmentDelta$inboundSchema,
     ["transcription.text.delta"]: TranscriptionStreamTextDelta$inboundSchema,
+    ["turn.eager_end"]: TurnDetectionEagerEndEvent$inboundSchema,
+    ["turn.end"]: TurnDetectionEndEvent$inboundSchema,
+    ["turn.resume"]: TurnDetectionResumeEvent$inboundSchema,
+    ["turn.start"]: TurnDetectionStartEvent$inboundSchema,
   })),
 });
 

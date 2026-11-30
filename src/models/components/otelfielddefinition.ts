@@ -26,7 +26,7 @@ export const OtelFieldDefinitionType = {
 } as const;
 export type OtelFieldDefinitionType = OpenEnum<typeof OtelFieldDefinitionType>;
 
-export const SupportedOperator = {
+export const OtelFieldDefinitionSupportedOperator = {
   Eq: "eq",
   Neq: "neq",
   Lt: "lt",
@@ -52,7 +52,9 @@ export const SupportedOperator = {
   HasAll: "hasAll",
   HasToken: "hasToken",
 } as const;
-export type SupportedOperator = OpenEnum<typeof SupportedOperator>;
+export type OtelFieldDefinitionSupportedOperator = OpenEnum<
+  typeof OtelFieldDefinitionSupportedOperator
+>;
 
 export type OtelFieldDefinition = {
   name: string;
@@ -63,7 +65,7 @@ export type OtelFieldDefinition = {
    * Raw OpenTelemetry attribute key this field is projected from, whether a span attribute (e.g. `gen_ai.request.model` for `request_model`) or a resource attribute (e.g. `service.name` for `service_name`). None when the field is a native OTLP field (like `span_name` or `trace_id`) or a nested attribute map (like `span_attributes`).
    */
   sourceAttributeKey?: string | null | undefined;
-  supportedOperators: Array<SupportedOperator>;
+  supportedOperators: Array<OtelFieldDefinitionSupportedOperator>;
   supportedAggregations: Array<MetricAggregation>;
 };
 
@@ -74,10 +76,10 @@ export const OtelFieldDefinitionType$inboundSchema: z.ZodType<
 > = openEnums.inboundSchema(OtelFieldDefinitionType);
 
 /** @internal */
-export const SupportedOperator$inboundSchema: z.ZodType<
-  SupportedOperator,
+export const OtelFieldDefinitionSupportedOperator$inboundSchema: z.ZodType<
+  OtelFieldDefinitionSupportedOperator,
   unknown
-> = openEnums.inboundSchema(SupportedOperator);
+> = openEnums.inboundSchema(OtelFieldDefinitionSupportedOperator);
 
 /** @internal */
 export const OtelFieldDefinition$inboundSchema: z.ZodType<
@@ -89,7 +91,9 @@ export const OtelFieldDefinition$inboundSchema: z.ZodType<
   type: OtelFieldDefinitionType$inboundSchema,
   group: z.nullable(z.string()).optional(),
   source_attribute_key: z.nullable(z.string()).optional(),
-  supported_operators: z.array(SupportedOperator$inboundSchema),
+  supported_operators: z.array(
+    OtelFieldDefinitionSupportedOperator$inboundSchema,
+  ),
   supported_aggregations: z.array(MetricAggregation$inboundSchema),
 }).transform((v) => {
   return remap$(v, {

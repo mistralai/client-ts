@@ -5,6 +5,12 @@ Controls which (if any) tool is called by the model. `none` means the model will
 
 ## Supported Types
 
+### `components.ToolChoiceEnum`
+
+```typescript
+const value: components.ToolChoiceEnum = "required";
+```
+
 ### `components.ToolChoice`
 
 ```typescript
@@ -13,11 +19,5 @@ const value: components.ToolChoice = {
     name: "<value>",
   },
 };
-```
-
-### `components.ToolChoiceEnum`
-
-```typescript
-const value: components.ToolChoiceEnum = "required";
 ```
 

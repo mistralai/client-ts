@@ -7,7 +7,6 @@
 * [fetch](#fetch) - Get the content of a given dataset record
 * [delete](#delete) - Delete a record from a dataset
 * [bulkDelete](#bulkdelete) - Delete multiple records from datasets
-* [judge](#judge) - Run Judge on a dataset record based on the given options
 * [updatePayload](#updatepayload) - Update a dataset record payload
 * [updateProperties](#updateproperties) - Update dataset record properties
 
@@ -231,120 +230,6 @@ run();
 ### Response
 
 **Promise\<void\>**
-
-### Errors
-
-| Error Type                | Status Code               | Content Type              |
-| ------------------------- | ------------------------- | ------------------------- |
-| errors.ObservabilityError | 400, 404, 408, 409, 422   | application/json          |
-| errors.SDKError           | 4XX, 5XX                  | \*/\*                     |
-
-## judge
-
-Run Judge on a dataset record based on the given options
-
-### Example Usage
-
-<!-- UsageSnippet language="typescript" operationID="judge_dataset_record_v1_observability_dataset_records__dataset_record_id__live_judging_post" method="post" path="/v1/observability/dataset-records/{dataset_record_id}/live-judging" -->
-```typescript
-import { Mistral } from "@mistralai/mistralai";
-
-const mistral = new Mistral({
-  apiKey: process.env["MISTRAL_API_KEY"] ?? "",
-});
-
-async function run() {
-  const result = await mistral.beta.observability.datasets.records.judge({
-    datasetRecordId: "9de5d7a1-787a-45dd-b668-9f3407e76d8b",
-    judgeDatasetRecordRequest: {
-      judgeDefinition: {
-        name: "<value>",
-        description: "wisely railway deceivingly arcade minion back what yowza outrun service",
-        modelName: "<value>",
-        output: {
-          type: "CLASSIFICATION",
-          options: [
-            {
-              value: "<value>",
-              description: "spork excluding without retrospectivity bah next yearly",
-            },
-          ],
-        },
-        instructions: "<value>",
-        tools: [
-          "<value 1>",
-        ],
-      },
-    },
-  });
-
-  console.log(result);
-}
-
-run();
-```
-
-### Standalone function
-
-The standalone function version of this method:
-
-```typescript
-import { MistralCore } from "@mistralai/mistralai/core.js";
-import { betaObservabilityDatasetsRecordsJudge } from "@mistralai/mistralai/funcs/betaObservabilityDatasetsRecordsJudge.js";
-
-// Use `MistralCore` for best tree-shaking performance.
-// You can create one instance of it to use across an application.
-const mistral = new MistralCore({
-  apiKey: process.env["MISTRAL_API_KEY"] ?? "",
-});
-
-async function run() {
-  const res = await betaObservabilityDatasetsRecordsJudge(mistral, {
-    datasetRecordId: "9de5d7a1-787a-45dd-b668-9f3407e76d8b",
-    judgeDatasetRecordRequest: {
-      judgeDefinition: {
-        name: "<value>",
-        description: "wisely railway deceivingly arcade minion back what yowza outrun service",
-        modelName: "<value>",
-        output: {
-          type: "CLASSIFICATION",
-          options: [
-            {
-              value: "<value>",
-              description: "spork excluding without retrospectivity bah next yearly",
-            },
-          ],
-        },
-        instructions: "<value>",
-        tools: [
-          "<value 1>",
-        ],
-      },
-    },
-  });
-  if (res.ok) {
-    const { value: result } = res;
-    console.log(result);
-  } else {
-    console.log("betaObservabilityDatasetsRecordsJudge failed:", res.error);
-  }
-}
-
-run();
-```
-
-### Parameters
-
-| Parameter                                                                                                                                                                                                          | Type                                                                                                                                                                                                               | Required                                                                                                                                                                                                           | Description                                                                                                                                                                                                        |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `request`                                                                                                                                                                                                          | [operations.JudgeDatasetRecordV1ObservabilityDatasetRecordsDatasetRecordIdLiveJudgingPostRequest](../../models/operations/judgedatasetrecordv1observabilitydatasetrecordsdatasetrecordidlivejudgingpostrequest.md) | :heavy_check_mark:                                                                                                                                                                                                 | The request object to use for the request.                                                                                                                                                                         |
-| `options`                                                                                                                                                                                                          | RequestOptions                                                                                                                                                                                                     | :heavy_minus_sign:                                                                                                                                                                                                 | Used to set various options for making HTTP requests.                                                                                                                                                              |
-| `options.fetchOptions`                                                                                                                                                                                             | [RequestInit](https://developer.mozilla.org/en-US/docs/Web/API/Request/Request#options)                                                                                                                            | :heavy_minus_sign:                                                                                                                                                                                                 | Options that are passed to the underlying HTTP request. This can be used to inject extra headers for examples. All `Request` options, except `method` and `body`, are allowed.                                     |
-| `options.retries`                                                                                                                                                                                                  | [RetryConfig](../../lib/utils/retryconfig.md)                                                                                                                                                                      | :heavy_minus_sign:                                                                                                                                                                                                 | Enables retrying HTTP requests under certain failure conditions.                                                                                                                                                   |
-
-### Response
-
-**Promise\<[components.JudgeOutput](../../models/components/judgeoutput.md)\>**
 
 ### Errors
 

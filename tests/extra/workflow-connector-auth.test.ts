@@ -187,6 +187,7 @@ describe("executeWithConnectorAuth", () => {
     const result = await executeWithConnectorAuth(client, {
       workflowIdentifier: "my-workflow",
       input: { query: "summarize my emails" },
+      deploymentName: "oauth-worker",
       connectors: [{ connectorName: "gmail", credentialsName: "work-account" }],
       onAuthRequired: async (state) => {
         states.push(state);
@@ -205,8 +206,10 @@ describe("executeWithConnectorAuth", () => {
       expect.objectContaining({ connectorName: "notion" }),
     ]);
 
-    expect(await requestsTo(EXECUTE_PATH)[0]?.json()).toMatchObject({
+    const requestBody: unknown = await requestsTo(EXECUTE_PATH)[0]?.json();
+    expect(requestBody).toMatchObject({
       input: { query: "summarize my emails" },
+      deployment_name: "oauth-worker",
       extensions: {
         mistralai: {
           connectors: {
@@ -217,6 +220,7 @@ describe("executeWithConnectorAuth", () => {
         },
       },
     });
+    expect(requestBody).not.toHaveProperty("task_queue");
     const stream = new URL(requestsTo(STREAM_PATH)[0]!.url).searchParams;
     expect(stream.get("root_workflow_exec_id")).toBe(EXECUTION_ID);
     expect(stream.get("workflow_exec_id")).toBe("*");
@@ -257,10 +261,10 @@ describe("executeWithConnectorAuth", () => {
 
     await executeWithConnectorAuth(client, { workflowIdentifier: "my-workflow" });
 
-    // The execute call and the status check get the default timeout; the
-    // stream, which must outlive it while the user authenticates, doesn't.
+    // The execute call gets its own timeout and the status check the default;
+    // the stream, which must outlive both while the user authenticates, gets none.
     expect(requestsTo(STREAM_PATH)).toHaveLength(1);
-    expect(timeout.mock.calls).toEqual([[300_000], [300_000]]);
+    expect(timeout.mock.calls).toEqual([[630_000], [300_000]]);
   });
 
   it("sends no extensions without connectors", async () => {

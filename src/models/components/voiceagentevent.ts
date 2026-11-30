@@ -13,12 +13,6 @@ import {
   VoiceAgentErrorEvent$outboundSchema,
 } from "./voiceagenterrorevent.js";
 import {
-  VoiceAgentSessionUpdatedEvent,
-  VoiceAgentSessionUpdatedEvent$inboundSchema,
-  VoiceAgentSessionUpdatedEvent$Outbound,
-  VoiceAgentSessionUpdatedEvent$outboundSchema,
-} from "./voiceagentsessionupdatedevent.js";
-import {
   VoiceAgentStateChangedEvent,
   VoiceAgentStateChangedEvent$inboundSchema,
   VoiceAgentStateChangedEvent$Outbound,
@@ -46,7 +40,6 @@ import {
 export type VoiceAgentEvent =
   | (VoiceAgentStateChangedEvent & { type: "agent.state.changed" })
   | (VoiceAgentErrorEvent & { type: "error" })
-  | (VoiceAgentSessionUpdatedEvent & { type: "session.updated" })
   | (VoiceAgentToolCallEndedEvent & { type: "tool_call.ended" })
   | (VoiceAgentToolCallStartedEvent & { type: "tool_call.started" })
   | (VoiceAgentTranscriptEvent & { type: "transcription.segment" });
@@ -62,9 +55,6 @@ export const VoiceAgentEvent$inboundSchema: z.ZodType<
   VoiceAgentErrorEvent$inboundSchema.and(
     z.object({ type: z.literal("error") }),
   ),
-  VoiceAgentSessionUpdatedEvent$inboundSchema.and(
-    z.object({ type: z.literal("session.updated") }),
-  ),
   VoiceAgentToolCallEndedEvent$inboundSchema.and(
     z.object({ type: z.literal("tool_call.ended") }),
   ),
@@ -79,7 +69,6 @@ export const VoiceAgentEvent$inboundSchema: z.ZodType<
 export type VoiceAgentEvent$Outbound =
   | (VoiceAgentStateChangedEvent$Outbound & { type: "agent.state.changed" })
   | (VoiceAgentErrorEvent$Outbound & { type: "error" })
-  | (VoiceAgentSessionUpdatedEvent$Outbound & { type: "session.updated" })
   | (VoiceAgentToolCallEndedEvent$Outbound & { type: "tool_call.ended" })
   | (VoiceAgentToolCallStartedEvent$Outbound & { type: "tool_call.started" })
   | (VoiceAgentTranscriptEvent$Outbound & { type: "transcription.segment" });
@@ -94,9 +83,6 @@ export const VoiceAgentEvent$outboundSchema: z.ZodType<
   ),
   VoiceAgentErrorEvent$outboundSchema.and(
     z.object({ type: z.literal("error") }),
-  ),
-  VoiceAgentSessionUpdatedEvent$outboundSchema.and(
-    z.object({ type: z.literal("session.updated") }),
   ),
   VoiceAgentToolCallEndedEvent$outboundSchema.and(
     z.object({ type: z.literal("tool_call.ended") }),

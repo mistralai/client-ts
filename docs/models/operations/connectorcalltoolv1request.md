@@ -7,7 +7,7 @@ import { ConnectorCallToolV1Request } from "@mistralai/mistralai/models/operatio
 
 let value: ConnectorCallToolV1Request = {
   toolName: "<value>",
-  connectorIdOrName: "909094ac-55e7-4be6-9e55-1b09a2dce643",
+  connectorIdOrName: "<value>",
   connectorCallToolRequest: {},
 };
 ```

@@ -14,6 +14,8 @@ export const WebhookProvider = {
   Linear: "linear",
   Microsoft: "microsoft",
   Ashby: "ashby",
+  Whatsapp: "whatsapp",
+  Rootly: "rootly",
   Custom: "custom",
 } as const;
 export type WebhookProvider = OpenEnum<typeof WebhookProvider>;

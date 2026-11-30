@@ -12,7 +12,7 @@ let value: HangUpTool = {
 
 ## Fields
 
-| Field                                                                      | Type                                                                       | Required                                                                   | Description                                                                |
-| -------------------------------------------------------------------------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `type`                                                                     | *"hang_up"*                                                                | :heavy_check_mark:                                                         | N/A                                                                        |
-| `filler`                                                                   | [components.StaticToolFiller](../../models/components/statictoolfiller.md) | :heavy_minus_sign:                                                         | N/A                                                                        |
+| Field                         | Type                          | Required                      | Description                   |
+| ----------------------------- | ----------------------------- | ----------------------------- | ----------------------------- |
+| `type`                        | *"hang_up"*                   | :heavy_check_mark:            | N/A                           |
+| `filler`                      | *components.HangUpToolFiller* | :heavy_minus_sign:            | N/A                           |

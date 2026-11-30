@@ -20,7 +20,30 @@ export const EvaluationCategoricalResultSpec$inboundSchema: z.ZodType<
   type: z.literal("categorical"),
   labels: z.array(z.string()),
 });
+/** @internal */
+export type EvaluationCategoricalResultSpec$Outbound = {
+  type: "categorical";
+  labels: Array<string>;
+};
 
+/** @internal */
+export const EvaluationCategoricalResultSpec$outboundSchema: z.ZodType<
+  EvaluationCategoricalResultSpec$Outbound,
+  EvaluationCategoricalResultSpec
+> = z.object({
+  type: z.literal("categorical"),
+  labels: z.array(z.string()),
+});
+
+export function evaluationCategoricalResultSpecToJSON(
+  evaluationCategoricalResultSpec: EvaluationCategoricalResultSpec,
+): string {
+  return JSON.stringify(
+    EvaluationCategoricalResultSpec$outboundSchema.parse(
+      evaluationCategoricalResultSpec,
+    ),
+  );
+}
 export function evaluationCategoricalResultSpecFromJSON(
   jsonString: string,
 ): SafeParseResult<EvaluationCategoricalResultSpec, SDKValidationError> {

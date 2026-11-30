@@ -17,6 +17,7 @@ import { EvaluationsRecords } from "./evaluationsrecords.js";
 import { EvaluationsRuns } from "./evaluationsruns.js";
 import { Optimizations } from "./optimizations.js";
 import { Projects } from "./projects.js";
+import { Scorers } from "./scorers.js";
 
 export class Evaluations extends ClientSDK {
   private _projects?: Projects;
@@ -37,6 +38,11 @@ export class Evaluations extends ClientSDK {
   private _optimizations?: Optimizations;
   get optimizations(): Optimizations {
     return (this._optimizations ??= new Optimizations(this._options));
+  }
+
+  private _scorers?: Scorers;
+  get scorers(): Scorers {
+    return (this._scorers ??= new Scorers(this._options));
   }
 
   /**

@@ -198,7 +198,7 @@ describe("RealtimeConnection async iterator", () => {
 
   it.each([
     { type: "turn.start" },
-    { type: "turn.end", time_s: 4.4, end_reason: "unexpected" },
+    { type: "turn.end", time_s: 4.4, end_reason: 42 },
   ])("yields UnknownRealtimeEvent for invalid turn event %j", async (payload) => {
     const { MockWebSocket } = getMockModule();
     const ws = new MockWebSocket();

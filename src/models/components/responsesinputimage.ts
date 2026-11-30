@@ -16,8 +16,15 @@ export type ResponsesInputImageDetail = ClosedEnum<
   typeof ResponsesInputImageDetail
 >;
 
+export const ResponsesInputImageTtl = {
+  Thirtym: "30m",
+  Twelveh: "12h",
+} as const;
+export type ResponsesInputImageTtl = ClosedEnum<typeof ResponsesInputImageTtl>;
+
 export type ResponsesInputImageResponsesPromptCacheBreakpoint = {
   mode: "explicit";
+  ttl?: ResponsesInputImageTtl | null | undefined;
   [additionalProperties: string]: unknown;
 };
 
@@ -39,8 +46,14 @@ export const ResponsesInputImageDetail$outboundSchema: z.ZodEnum<
 > = z.enum(ResponsesInputImageDetail);
 
 /** @internal */
+export const ResponsesInputImageTtl$outboundSchema: z.ZodEnum<
+  typeof ResponsesInputImageTtl
+> = z.enum(ResponsesInputImageTtl);
+
+/** @internal */
 export type ResponsesInputImageResponsesPromptCacheBreakpoint$Outbound = {
   mode: "explicit";
+  ttl?: string | null | undefined;
   [additionalProperties: string]: unknown;
 };
 
@@ -51,6 +64,7 @@ export const ResponsesInputImageResponsesPromptCacheBreakpoint$outboundSchema:
     ResponsesInputImageResponsesPromptCacheBreakpoint
   > = z.object({
     mode: z.literal("explicit"),
+    ttl: z.nullable(ResponsesInputImageTtl$outboundSchema).optional(),
   }).catchall(z.any());
 
 export function responsesInputImageResponsesPromptCacheBreakpointToJSON(

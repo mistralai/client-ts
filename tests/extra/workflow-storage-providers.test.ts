@@ -216,6 +216,31 @@ describe("GCS blob storage", () => {
     },
   );
 
+  it.each([undefined, "http://localhost:4443"])(
+    "keeps authenticating on a custom apiRoot with STORAGE_EMULATOR_HOST=%s, like Python",
+    async (emulatorHost) => {
+      if (emulatorHost) {
+        vi.stubEnv("STORAGE_EMULATOR_HOST", emulatorHost);
+      }
+      const files: File[] = [];
+      vi.spyOn(File.prototype, "download").mockImplementation(
+        async function(this: File) {
+          files.push(this);
+          return [Buffer.from("x")];
+        } as never,
+      );
+      const storage = await getBlobStorage({
+        ...config,
+        apiRoot: "https://storage.s3nsapis.fr/",
+      });
+
+      await storage.getBlob("k");
+
+      expect(files[0]!.storage.baseUrl).toBe("https://storage.s3nsapis.fr/storage/v1");
+      expect(files[0]!.storage.useAuthWithCustomEndpoint).toBe(true);
+    },
+  );
+
   it("reports missing blobs", async () => {
     vi.spyOn(File.prototype, "download").mockRejectedValue(notFound());
     vi.spyOn(File.prototype, "getMetadata").mockRejectedValue(notFound());

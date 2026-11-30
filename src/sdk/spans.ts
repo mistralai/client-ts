@@ -6,6 +6,7 @@ import { betaObservabilitySpansAggregate } from "../funcs/betaObservabilitySpans
 import { betaObservabilitySpansAggregateSpanEvaluations } from "../funcs/betaObservabilitySpansAggregateSpanEvaluations.js";
 import { betaObservabilitySpansFetchSpanEvalFieldOptions } from "../funcs/betaObservabilitySpansFetchSpanEvalFieldOptions.js";
 import { betaObservabilitySpansFetchSpanFieldOptions } from "../funcs/betaObservabilitySpansFetchSpanFieldOptions.js";
+import { betaObservabilitySpansListPipelineResultFields } from "../funcs/betaObservabilitySpansListPipelineResultFields.js";
 import { betaObservabilitySpansListSpanEvalFields } from "../funcs/betaObservabilitySpansListSpanEvalFields.js";
 import { betaObservabilitySpansListSpanFields } from "../funcs/betaObservabilitySpansListSpanFields.js";
 import { betaObservabilitySpansSearchLatestSpanEvaluations } from "../funcs/betaObservabilitySpansSearchLatestSpanEvaluations.js";
@@ -100,6 +101,21 @@ export class Spans extends ClientSDK {
     options?: RequestOptions,
   ): Promise<components.GetPipelineResults> {
     return unwrapAsync(betaObservabilitySpansSearchPipelineResults(
+      this,
+      request,
+      options,
+    ));
+  }
+
+  /**
+   * Get pipeline result field definitions
+   */
+  async listPipelineResultFields(
+    request:
+      operations.GetPipelineResultFieldsV1ObservabilityPipelinesPipelineIdResultsFieldsGetRequest,
+    options?: RequestOptions,
+  ): Promise<components.GetPipelineResultFields> {
+    return unwrapAsync(betaObservabilitySpansListPipelineResultFields(
       this,
       request,
       options,

@@ -12,6 +12,10 @@ export type CreateRealtimeSessionRequest = {
   purpose: "realtime";
   model: string;
   ttlSeconds?: number | null | undefined;
+  /**
+   * Request metadata applied to the realtime session, as if sent in the `x-metadata` header.
+   */
+  metadata?: { [k: string]: any } | null | undefined;
 };
 
 /** @internal */
@@ -19,6 +23,7 @@ export type CreateRealtimeSessionRequest$Outbound = {
   purpose: "realtime";
   model: string;
   ttl_seconds?: number | null | undefined;
+  metadata?: { [k: string]: any } | null | undefined;
 };
 
 /** @internal */
@@ -29,6 +34,7 @@ export const CreateRealtimeSessionRequest$outboundSchema: z.ZodType<
   purpose: z.literal("realtime"),
   model: z.string(),
   ttlSeconds: z.nullable(z.int()).optional(),
+  metadata: z.nullable(z.record(z.string(), z.any())).optional(),
 }).transform((v) => {
   return remap$(v, {
     ttlSeconds: "ttl_seconds",

@@ -24,20 +24,6 @@ const value: components.VoiceAgentErrorEvent = {
 };
 ```
 
-### `components.VoiceAgentSessionUpdatedEvent`
-
-```typescript
-const value: components.VoiceAgentSessionUpdatedEvent = {
-  session: {
-    llm: {},
-    tts: {},
-    stt: {},
-    turn: {},
-  },
-  ts: 9472.38,
-};
-```
-
 ### `components.VoiceAgentToolCallEndedEvent`
 
 ```typescript

@@ -39,6 +39,7 @@ export type ResponsesFunctionToolCall = {
   name: string;
   type: "function_call";
   id?: string | null | undefined;
+  async?: boolean | null | undefined;
   caller?: ResponsesCallerDirect | ResponsesCallerProgram | null | undefined;
   namespace?: string | null | undefined;
   status?: ResponsesFunctionToolCallStatus | null | undefined;
@@ -194,6 +195,7 @@ export const ResponsesFunctionToolCall$inboundSchema: z.ZodType<
   name: z.string(),
   type: z.literal("function_call"),
   id: z.nullable(z.string()).default(null),
+  async: z.nullable(z.boolean()).default(null),
   caller: z.nullable(
     z.union([
       z.lazy(() => ResponsesCallerDirect$inboundSchema),
@@ -216,6 +218,7 @@ export type ResponsesFunctionToolCall$Outbound = {
   name: string;
   type: "function_call";
   id: string | null;
+  async: boolean | null;
   caller?:
     | ResponsesCallerDirect$Outbound
     | ResponsesCallerProgram$Outbound
@@ -236,6 +239,7 @@ export const ResponsesFunctionToolCall$outboundSchema: z.ZodType<
   name: z.string(),
   type: z.literal("function_call"),
   id: z.nullable(z.string()).default(null),
+  async: z.nullable(z.boolean()).default(null),
   caller: z.nullable(
     z.union([
       z.lazy(() => ResponsesCallerDirect$outboundSchema),

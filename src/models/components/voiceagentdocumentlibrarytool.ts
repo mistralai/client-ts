@@ -5,8 +5,16 @@
 import * as z from "zod/v4";
 import { remap as remap$ } from "../../lib/primitives.js";
 import { safeParse } from "../../lib/schemas.js";
+import * as discriminatedUnionTypes from "../../types/discriminatedUnion.js";
+import { discriminatedUnion } from "../../types/discriminatedUnion.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
+import {
+  GeneratedToolFiller,
+  GeneratedToolFiller$inboundSchema,
+  GeneratedToolFiller$Outbound,
+  GeneratedToolFiller$outboundSchema,
+} from "./generatedtoolfiller.js";
 import {
   StaticToolFiller,
   StaticToolFiller$inboundSchema,
@@ -20,6 +28,11 @@ import {
   ToolConfiguration$outboundSchema,
 } from "./toolconfiguration.js";
 
+export type VoiceAgentDocumentLibraryToolFiller =
+  | GeneratedToolFiller
+  | StaticToolFiller
+  | discriminatedUnionTypes.Unknown<"type">;
+
 export type VoiceAgentDocumentLibraryTool = {
   toolConfiguration?: ToolConfiguration | null | undefined;
   type: "document_library";
@@ -27,8 +40,55 @@ export type VoiceAgentDocumentLibraryTool = {
    * Ids of the library in which to search.
    */
   libraryIds: Array<string>;
-  filler?: StaticToolFiller | null | undefined;
+  filler?:
+    | GeneratedToolFiller
+    | StaticToolFiller
+    | discriminatedUnionTypes.Unknown<"type">
+    | null
+    | undefined;
 };
+
+/** @internal */
+export const VoiceAgentDocumentLibraryToolFiller$inboundSchema: z.ZodType<
+  VoiceAgentDocumentLibraryToolFiller,
+  unknown
+> = discriminatedUnion("type", {
+  generated: GeneratedToolFiller$inboundSchema,
+  static: StaticToolFiller$inboundSchema,
+});
+/** @internal */
+export type VoiceAgentDocumentLibraryToolFiller$Outbound =
+  | GeneratedToolFiller$Outbound
+  | StaticToolFiller$Outbound;
+
+/** @internal */
+export const VoiceAgentDocumentLibraryToolFiller$outboundSchema: z.ZodType<
+  VoiceAgentDocumentLibraryToolFiller$Outbound,
+  VoiceAgentDocumentLibraryToolFiller
+> = z.union([
+  GeneratedToolFiller$outboundSchema,
+  StaticToolFiller$outboundSchema,
+]);
+
+export function voiceAgentDocumentLibraryToolFillerToJSON(
+  voiceAgentDocumentLibraryToolFiller: VoiceAgentDocumentLibraryToolFiller,
+): string {
+  return JSON.stringify(
+    VoiceAgentDocumentLibraryToolFiller$outboundSchema.parse(
+      voiceAgentDocumentLibraryToolFiller,
+    ),
+  );
+}
+export function voiceAgentDocumentLibraryToolFillerFromJSON(
+  jsonString: string,
+): SafeParseResult<VoiceAgentDocumentLibraryToolFiller, SDKValidationError> {
+  return safeParse(
+    jsonString,
+    (x) =>
+      VoiceAgentDocumentLibraryToolFiller$inboundSchema.parse(JSON.parse(x)),
+    `Failed to parse 'VoiceAgentDocumentLibraryToolFiller' from JSON`,
+  );
+}
 
 /** @internal */
 export const VoiceAgentDocumentLibraryTool$inboundSchema: z.ZodType<
@@ -38,7 +98,12 @@ export const VoiceAgentDocumentLibraryTool$inboundSchema: z.ZodType<
   tool_configuration: z.nullable(ToolConfiguration$inboundSchema).optional(),
   type: z.literal("document_library"),
   library_ids: z.array(z.string()),
-  filler: z.nullable(StaticToolFiller$inboundSchema).optional(),
+  filler: z.nullable(
+    discriminatedUnion("type", {
+      generated: GeneratedToolFiller$inboundSchema,
+      static: StaticToolFiller$inboundSchema,
+    }),
+  ).optional(),
 }).transform((v) => {
   return remap$(v, {
     "tool_configuration": "toolConfiguration",
@@ -50,7 +115,11 @@ export type VoiceAgentDocumentLibraryTool$Outbound = {
   tool_configuration?: ToolConfiguration$Outbound | null | undefined;
   type: "document_library";
   library_ids: Array<string>;
-  filler?: StaticToolFiller$Outbound | null | undefined;
+  filler?:
+    | GeneratedToolFiller$Outbound
+    | StaticToolFiller$Outbound
+    | null
+    | undefined;
 };
 
 /** @internal */
@@ -61,7 +130,12 @@ export const VoiceAgentDocumentLibraryTool$outboundSchema: z.ZodType<
   toolConfiguration: z.nullable(ToolConfiguration$outboundSchema).optional(),
   type: z.literal("document_library"),
   libraryIds: z.array(z.string()),
-  filler: z.nullable(StaticToolFiller$outboundSchema).optional(),
+  filler: z.nullable(
+    z.union([
+      GeneratedToolFiller$outboundSchema,
+      StaticToolFiller$outboundSchema,
+    ]),
+  ).optional(),
 }).transform((v) => {
   return remap$(v, {
     toolConfiguration: "tool_configuration",

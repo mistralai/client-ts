@@ -3,6 +3,7 @@
  */
 
 import * as z from "zod/v4";
+import { remap as remap$ } from "../../lib/primitives.js";
 import { safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
@@ -22,6 +23,7 @@ export type ScalarStatisticValue = {
   type: "scalar";
   id: string;
   value?: number | null | undefined;
+  sampleCount?: number | null | undefined;
 };
 
 /** @internal */
@@ -32,6 +34,11 @@ export const ScalarStatisticValue$inboundSchema: z.ZodType<
   type: z.literal("scalar").default("scalar"),
   id: z.string(),
   value: z.nullable(z.number()).optional(),
+  sample_count: z.nullable(z.int()).optional(),
+}).transform((v) => {
+  return remap$(v, {
+    "sample_count": "sampleCount",
+  });
 });
 
 export function scalarStatisticValueFromJSON(

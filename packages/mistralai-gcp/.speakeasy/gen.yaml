@@ -37,7 +37,7 @@ typescript:
       google-auth-library: ^10.6.2
       zod: ^4.3.6
     devDependencies:
-      oxlint: 1.78.0
+      oxlint: 1.94.0
     peerDependencies: {}
   additionalPackageJSON:
     description: TypeScript client library for Mistral AI on Google Cloud

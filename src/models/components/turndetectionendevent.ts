@@ -15,7 +15,7 @@ import {
 
 export type TurnDetectionEndEvent = {
   timeS: number;
-  type?: "turn.end" | undefined;
+  type: "turn.end";
   endReason: TurnDetectionEndReason;
 };
 
@@ -25,7 +25,7 @@ export const TurnDetectionEndEvent$inboundSchema: z.ZodType<
   unknown
 > = z.object({
   time_s: z.number(),
-  type: z.literal("turn.end").default("turn.end"),
+  type: z.literal("turn.end"),
   end_reason: TurnDetectionEndReason$inboundSchema,
 }).transform((v) => {
   return remap$(v, {
@@ -46,7 +46,7 @@ export const TurnDetectionEndEvent$outboundSchema: z.ZodType<
   TurnDetectionEndEvent
 > = z.object({
   timeS: z.number(),
-  type: z.literal("turn.end").default("turn.end" as const),
+  type: z.literal("turn.end"),
   endReason: TurnDetectionEndReason$outboundSchema,
 }).transform((v) => {
   return remap$(v, {

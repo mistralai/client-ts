@@ -13,7 +13,7 @@ import { SDKValidationError } from "../errors/sdkvalidationerror.js";
  */
 export type ConnectorToolResultMetadata = {
   isError: boolean;
-  structuredContent?: { [k: string]: any } | null | undefined;
+  structuredContent?: any | null | undefined;
   meta?: { [k: string]: any } | null | undefined;
   [additionalProperties: string]: unknown;
 };
@@ -24,7 +24,7 @@ export const ConnectorToolResultMetadata$inboundSchema: z.ZodType<
   unknown
 > = z.object({
   isError: z.boolean().default(false),
-  structuredContent: z.nullable(z.record(z.string(), z.any())).optional(),
+  structuredContent: z.nullable(z.any()).optional(),
   _meta: z.nullable(z.record(z.string(), z.any())).optional(),
 }).catchall(z.any()).transform((v) => {
   return remap$(v, {

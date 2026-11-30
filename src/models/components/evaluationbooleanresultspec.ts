@@ -18,7 +18,28 @@ export const EvaluationBooleanResultSpec$inboundSchema: z.ZodType<
 > = z.object({
   type: z.literal("boolean"),
 });
+/** @internal */
+export type EvaluationBooleanResultSpec$Outbound = {
+  type: "boolean";
+};
 
+/** @internal */
+export const EvaluationBooleanResultSpec$outboundSchema: z.ZodType<
+  EvaluationBooleanResultSpec$Outbound,
+  EvaluationBooleanResultSpec
+> = z.object({
+  type: z.literal("boolean"),
+});
+
+export function evaluationBooleanResultSpecToJSON(
+  evaluationBooleanResultSpec: EvaluationBooleanResultSpec,
+): string {
+  return JSON.stringify(
+    EvaluationBooleanResultSpec$outboundSchema.parse(
+      evaluationBooleanResultSpec,
+    ),
+  );
+}
 export function evaluationBooleanResultSpecFromJSON(
   jsonString: string,
 ): SafeParseResult<EvaluationBooleanResultSpec, SDKValidationError> {

@@ -25,6 +25,8 @@ export type GoalResultItem = {
   actual: number;
   passed: boolean;
   direction?: GoalResultItemDirection | null | undefined;
+  coverage?: number | null | undefined;
+  minCoverage?: number | null | undefined;
 };
 
 /** @internal */
@@ -44,10 +46,13 @@ export const GoalResultItem$inboundSchema: z.ZodType<GoalResultItem, unknown> =
     actual: z.number(),
     passed: z.boolean(),
     direction: z.nullable(GoalResultItemDirection$inboundSchema).optional(),
+    coverage: z.nullable(z.number()).optional(),
+    min_coverage: z.nullable(z.number()).optional(),
   }).transform((v) => {
     return remap$(v, {
       "target_min": "targetMin",
       "target_max": "targetMax",
+      "min_coverage": "minCoverage",
     });
   });
 

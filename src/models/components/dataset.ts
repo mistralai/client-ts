@@ -7,6 +7,7 @@ import { remap as remap$ } from "../../lib/primitives.js";
 import { safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
+import { PrincipalType, PrincipalType$inboundSchema } from "./principaltype.js";
 
 export type Dataset = {
   id: string;
@@ -17,7 +18,9 @@ export type Dataset = {
   slug: string;
   description: string;
   ownerId: string;
+  ownerType?: PrincipalType | undefined;
   workspaceId: string;
+  metadata?: { [k: string]: any } | undefined;
 };
 
 /** @internal */
@@ -32,13 +35,16 @@ export const Dataset$inboundSchema: z.ZodType<Dataset, unknown> = z.object({
   slug: z.string(),
   description: z.string(),
   owner_id: z.string(),
+  owner_type: PrincipalType$inboundSchema.optional(),
   workspace_id: z.string(),
+  metadata: z.record(z.string(), z.any()).optional(),
 }).transform((v) => {
   return remap$(v, {
     "created_at": "createdAt",
     "updated_at": "updatedAt",
     "deleted_at": "deletedAt",
     "owner_id": "ownerId",
+    "owner_type": "ownerType",
     "workspace_id": "workspaceId",
   });
 });

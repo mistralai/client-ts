@@ -31,7 +31,7 @@ import { Result } from "../types/fp.js";
  * Create consumer credentials for a connector.
  *
  * @remarks
- * Create consumer credentials for a given connector and consumer scope (organization, workspace, user)
+ * Create consumer credentials for a given connector and consumer scope (workspace, user)
  */
 export function betaConnectorsCreateCredentials(
   client: MistralCore,
@@ -40,6 +40,7 @@ export function betaConnectorsCreateCredentials(
 ): APIPromise<
   Result<
     components.MessageResponse,
+    | errors.ConnectorErrorResponse
     | errors.HTTPValidationError
     | MistralError
     | ResponseValidationError
@@ -66,6 +67,7 @@ async function $do(
   [
     Result<
       components.MessageResponse,
+      | errors.ConnectorErrorResponse
       | errors.HTTPValidationError
       | MistralError
       | ResponseValidationError
@@ -167,6 +169,7 @@ async function $do(
 
   const [result] = await M.match<
     components.MessageResponse,
+    | errors.ConnectorErrorResponse
     | errors.HTTPValidationError
     | MistralError
     | ResponseValidationError
@@ -178,6 +181,7 @@ async function $do(
     | SDKValidationError
   >(
     M.json(200, components.MessageResponse$inboundSchema),
+    M.jsonErr(401, errors.ConnectorErrorResponse$inboundSchema),
     M.jsonErr(422, errors.HTTPValidationError$inboundSchema),
     M.fail("4XX"),
     M.fail("5XX"),

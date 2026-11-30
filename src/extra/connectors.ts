@@ -3,7 +3,7 @@ import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
 
 import type { MistralCore } from "../core.js";
 import { SDK_METADATA } from "../lib/config.js";
-import type { Fetcher } from "../lib/http.js";
+import { HTTPClient, type Fetcher } from "../lib/http.js";
 import { combineSignals } from "../lib/primitives.js";
 import { extractSecurity, resolveGlobalSecurity } from "../lib/security.js";
 import { MistralError } from "../models/errors/mistralerror.js";
@@ -66,8 +66,10 @@ export class ConnectorsGatewayError extends MistralError {
 /**
  * Create and connect an official MCP client through the Connectors Gateway.
  *
- * Requests inherit the parent Mistral SDK authentication, server URL, user
- * agent, and request timeout. The long-lived MCP listen stream remains open
+ * Requests inherit the parent Mistral SDK server URL, user agent, and timeout.
+ * Authentication comes from the parent SDK's configured HTTP client, or its
+ * API key by default.
+ * The long-lived MCP listen stream remains open
  * until the server or caller closes it. The caller owns the returned client
  * and must close it with `await client.close()` when it is no longer needed.
  *
@@ -119,8 +121,9 @@ export async function createMCPClient(
  * Create a fetch-compatible client for an HTTP connector.
  *
  * Relative paths are resolved within the configured connector route. Requests
- * inherit the parent Mistral SDK authentication, server URL, user agent, and
- * timeout, and redirects remain manual so credentials cannot leave that route.
+ * inherit the parent Mistral SDK server URL, user agent, and timeout. Authentication
+ * comes from the parent SDK's configured HTTP client, or its API key by default.
+ * Redirects remain manual so credentials cannot leave that route.
  * Requests reject with {@link ConnectorsGatewayError} for gateway-authored
  * failures; upstream error responses are returned unchanged.
  *
@@ -152,18 +155,22 @@ function createGatewayFetcher(
   credentialsName: string | undefined,
   protocol: ConnectorProtocol,
 ): Fetcher {
+  const httpClient = sdkClient._options.httpClient;
+  const client = httpClient ?? new HTTPClient();
   return async (input, init) => {
     const request = createScopedRequest(input, init, gatewayURL);
     ensureAllowedURL(new URL(request.url), gatewayURL);
 
     const headers = new Headers(request.headers);
-    const securityInput = await extractSecurity(sdkClient._options.apiKey);
-    const security = resolveGlobalSecurity(
-      securityInput == null ? {} : { apiKey: securityInput },
-    );
-    for (const [name, value] of Object.entries(security?.headers ?? {})) {
-      if (!headers.has(name)) {
-        headers.set(name, value);
+    if (httpClient === undefined) {
+      const securityInput = await extractSecurity(sdkClient._options.apiKey);
+      const security = resolveGlobalSecurity(
+        securityInput == null ? {} : { apiKey: securityInput },
+      );
+      for (const [name, value] of Object.entries(security?.headers ?? {})) {
+        if (!headers.has(name)) {
+          headers.set(name, value);
+        }
       }
     }
     if (credentialsName !== undefined && !headers.has("x-credentials-name")) {
@@ -189,7 +196,7 @@ function createGatewayFetcher(
       timeoutSignal,
     );
     const preparedRequest = new Request(request, { headers, signal });
-    const response = await fetch(preparedRequest);
+    const response = await client.request(preparedRequest);
     await raiseConnectorsGatewayError(response, preparedRequest);
     return response;
   };
@@ -213,15 +220,7 @@ function createScopedRequest(
 
 function scopedURL(input: string, gatewayURL: URL): URL {
   const rawPath = input.split(/[?#]/, 1)[0] ?? "";
-  const hasDotSegments = rawPath.split("/").some((segment) => {
-    try {
-      const decoded = decodeURIComponent(segment);
-      return decoded === "." || decoded === "..";
-    } catch {
-      return true;
-    }
-  });
-  if (hasDotSegments) {
+  if (hasDotSegments(rawPath)) {
     throw new Error(
       "HTTP connector client requests must target the configured connector",
     );
@@ -267,27 +266,28 @@ function ensureAllowedURL(
   const requestPath = requestURL.pathname;
   const isAllowedPath = requestPath === gatewayPath
     || requestPath.startsWith(`${gatewayPath}/`);
-  const hasDotSegments = requestPath
-    .slice(gatewayPath.length)
-    .split("/")
-    .some((segment) => {
-      try {
-        const decoded = decodeURIComponent(segment);
-        return decoded === "." || decoded === "..";
-      } catch {
-        return true;
-      }
-    });
 
   if (
     requestURL.origin !== gatewayURL.origin
     || !isAllowedPath
-    || hasDotSegments
+    || hasDotSegments(requestPath.slice(gatewayPath.length))
   ) {
     throw new Error(
       "HTTP connector client requests must target the configured connector",
     );
   }
+}
+
+function hasDotSegments(path: string): boolean {
+  return path.split("/").some((segment) => {
+    try {
+      return decodeURIComponent(segment).split("/").some(
+        (part) => part === "." || part === "..",
+      );
+    } catch {
+      return true;
+    }
+  });
 }
 
 async function raiseConnectorsGatewayError(

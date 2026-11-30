@@ -5,20 +5,19 @@
 import * as z from "zod/v4";
 import { remap as remap$ } from "../../lib/primitives.js";
 import { safeParse } from "../../lib/schemas.js";
+import * as discriminatedUnionTypes from "../../types/discriminatedUnion.js";
+import { discriminatedUnion } from "../../types/discriminatedUnion.js";
 import { ClosedEnum } from "../../types/enums.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
+import { FunctionT, FunctionT$inboundSchema } from "./function.js";
 import {
-  FunctionT,
-  FunctionT$inboundSchema,
-  FunctionT$Outbound,
-  FunctionT$outboundSchema,
-} from "./function.js";
+  GeneratedToolFiller,
+  GeneratedToolFiller$inboundSchema,
+} from "./generatedtoolfiller.js";
 import {
   StaticToolFiller,
   StaticToolFiller$inboundSchema,
-  StaticToolFiller$Outbound,
-  StaticToolFiller$outboundSchema,
 } from "./statictoolfiller.js";
 
 export const VoiceAgentFunctionToolType = {
@@ -28,10 +27,20 @@ export type VoiceAgentFunctionToolType = ClosedEnum<
   typeof VoiceAgentFunctionToolType
 >;
 
+export type VoiceAgentFunctionToolFiller =
+  | GeneratedToolFiller
+  | StaticToolFiller
+  | discriminatedUnionTypes.Unknown<"type">;
+
 export type VoiceAgentFunctionTool = {
-  type?: VoiceAgentFunctionToolType | undefined;
+  type: VoiceAgentFunctionToolType;
   function: FunctionT;
-  filler?: StaticToolFiller | null | undefined;
+  filler?:
+    | GeneratedToolFiller
+    | StaticToolFiller
+    | discriminatedUnionTypes.Unknown<"type">
+    | null
+    | undefined;
   timeoutMs?: number | null | undefined;
 };
 
@@ -39,10 +48,25 @@ export type VoiceAgentFunctionTool = {
 export const VoiceAgentFunctionToolType$inboundSchema: z.ZodEnum<
   typeof VoiceAgentFunctionToolType
 > = z.enum(VoiceAgentFunctionToolType);
+
 /** @internal */
-export const VoiceAgentFunctionToolType$outboundSchema: z.ZodEnum<
-  typeof VoiceAgentFunctionToolType
-> = VoiceAgentFunctionToolType$inboundSchema;
+export const VoiceAgentFunctionToolFiller$inboundSchema: z.ZodType<
+  VoiceAgentFunctionToolFiller,
+  unknown
+> = discriminatedUnion("type", {
+  generated: GeneratedToolFiller$inboundSchema,
+  static: StaticToolFiller$inboundSchema,
+});
+
+export function voiceAgentFunctionToolFillerFromJSON(
+  jsonString: string,
+): SafeParseResult<VoiceAgentFunctionToolFiller, SDKValidationError> {
+  return safeParse(
+    jsonString,
+    (x) => VoiceAgentFunctionToolFiller$inboundSchema.parse(JSON.parse(x)),
+    `Failed to parse 'VoiceAgentFunctionToolFiller' from JSON`,
+  );
+}
 
 /** @internal */
 export const VoiceAgentFunctionTool$inboundSchema: z.ZodType<
@@ -51,43 +75,19 @@ export const VoiceAgentFunctionTool$inboundSchema: z.ZodType<
 > = z.object({
   type: VoiceAgentFunctionToolType$inboundSchema.default("function"),
   function: FunctionT$inboundSchema,
-  filler: z.nullable(StaticToolFiller$inboundSchema).optional(),
+  filler: z.nullable(
+    discriminatedUnion("type", {
+      generated: GeneratedToolFiller$inboundSchema,
+      static: StaticToolFiller$inboundSchema,
+    }),
+  ).optional(),
   timeout_ms: z.nullable(z.int()).optional(),
 }).transform((v) => {
   return remap$(v, {
     "timeout_ms": "timeoutMs",
   });
 });
-/** @internal */
-export type VoiceAgentFunctionTool$Outbound = {
-  type: string;
-  function: FunctionT$Outbound;
-  filler?: StaticToolFiller$Outbound | null | undefined;
-  timeout_ms?: number | null | undefined;
-};
 
-/** @internal */
-export const VoiceAgentFunctionTool$outboundSchema: z.ZodType<
-  VoiceAgentFunctionTool$Outbound,
-  VoiceAgentFunctionTool
-> = z.object({
-  type: VoiceAgentFunctionToolType$outboundSchema.default("function"),
-  function: FunctionT$outboundSchema,
-  filler: z.nullable(StaticToolFiller$outboundSchema).optional(),
-  timeoutMs: z.nullable(z.int()).optional(),
-}).transform((v) => {
-  return remap$(v, {
-    timeoutMs: "timeout_ms",
-  });
-});
-
-export function voiceAgentFunctionToolToJSON(
-  voiceAgentFunctionTool: VoiceAgentFunctionTool,
-): string {
-  return JSON.stringify(
-    VoiceAgentFunctionTool$outboundSchema.parse(voiceAgentFunctionTool),
-  );
-}
 export function voiceAgentFunctionToolFromJSON(
   jsonString: string,
 ): SafeParseResult<VoiceAgentFunctionTool, SDKValidationError> {

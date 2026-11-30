@@ -3,6 +3,7 @@
  */
 
 import * as z from "zod/v4";
+import { remap as remap$ } from "../../lib/primitives.js";
 import { safeParse } from "../../lib/schemas.js";
 import * as discriminatedUnionTypes from "../../types/discriminatedUnion.js";
 import { discriminatedUnion } from "../../types/discriminatedUnion.js";
@@ -52,6 +53,10 @@ export type WhoamiResponse = {
     | WhoamiUserPrincipal
     | discriminatedUnionTypes.Unknown<"principalType">;
   /**
+   * The billing customer identifier from the authenticated session. Identifies the billing account, not the organization (organization.id); the IDs are not interchangeable. Null when no customer is selected.
+   */
+  customerId?: string | null | undefined;
+  /**
    * The organization the caller's session is scoped to, when set.
    */
   organization?: WhoamiOrganization | null | undefined;
@@ -85,8 +90,13 @@ export const WhoamiResponse$inboundSchema: z.ZodType<WhoamiResponse, unknown> =
       service_account: WhoamiServiceAccountPrincipal$inboundSchema,
       user: WhoamiUserPrincipal$inboundSchema,
     }, { outputPropertyName: "principalType" }),
+    customer_id: z.nullable(z.string()).optional(),
     organization: z.nullable(WhoamiOrganization$inboundSchema).optional(),
     workspace: z.nullable(UserIdentityWorkspace$inboundSchema).optional(),
+  }).transform((v) => {
+    return remap$(v, {
+      "customer_id": "customerId",
+    });
   });
 
 export function whoamiResponseFromJSON(

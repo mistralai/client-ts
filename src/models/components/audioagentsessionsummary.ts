@@ -7,6 +7,10 @@ import { remap as remap$ } from "../../lib/primitives.js";
 import { safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
+import {
+  AmazonConnectContact,
+  AmazonConnectContact$inboundSchema,
+} from "./amazonconnectcontact.js";
 
 /**
  * A session of a saved agent, without its transcript.
@@ -26,6 +30,7 @@ export type AudioAgentSessionSummary = {
    * Set when the session came in over telephony.
    */
   phoneNumberId?: string | null | undefined;
+  bridgeMetadata?: AmazonConnectContact | null | undefined;
 };
 
 /** @internal */
@@ -40,11 +45,13 @@ export const AudioAgentSessionSummary$inboundSchema: z.ZodType<
   ).optional(),
   duration: z.nullable(z.int()).optional(),
   phone_number_id: z.nullable(z.string()).optional(),
+  bridge_metadata: z.nullable(AmazonConnectContact$inboundSchema).optional(),
 }).transform((v) => {
   return remap$(v, {
     "agent_id": "agentId",
     "started_at": "startedAt",
     "phone_number_id": "phoneNumberId",
+    "bridge_metadata": "bridgeMetadata",
   });
 });
 

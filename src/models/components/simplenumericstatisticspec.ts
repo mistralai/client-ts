@@ -3,6 +3,7 @@
  */
 
 import * as z from "zod/v4";
+import { remap as remap$ } from "../../lib/primitives.js";
 import { safeParse } from "../../lib/schemas.js";
 import * as openEnums from "../../types/enums.js";
 import { OpenEnum } from "../../types/enums.js";
@@ -23,10 +24,17 @@ export type SimpleNumericStatisticSpecKind = OpenEnum<
 >;
 
 /**
- * A scalar numeric reduction with no parameters (``avg``/``sum``/``min``/``max``/``std``/``count``).
+ * A scalar numeric reduction (``avg``/``sum``/``min``/``max``/``std``/``count``).
+ *
+ * @remarks
+ *
+ * ``weight_key`` (``avg`` only) turns the mean into a weighted mean, ``sum(w * x) / sum(w)``, where
+ * each score's weight ``w`` is read from its ``metadata`` under that key. Scores whose weight is
+ * missing, non-numeric or negative are left out of that statistic.
  */
 export type SimpleNumericStatisticSpec = {
   kind: SimpleNumericStatisticSpecKind;
+  weightKey?: string | null | undefined;
   goal?: GoalSpec | null | undefined;
 };
 
@@ -42,7 +50,12 @@ export const SimpleNumericStatisticSpec$inboundSchema: z.ZodType<
   unknown
 > = z.object({
   kind: SimpleNumericStatisticSpecKind$inboundSchema,
+  weight_key: z.nullable(z.string()).optional(),
   goal: z.nullable(GoalSpec$inboundSchema).optional(),
+}).transform((v) => {
+  return remap$(v, {
+    "weight_key": "weightKey",
+  });
 });
 
 export function simpleNumericStatisticSpecFromJSON(

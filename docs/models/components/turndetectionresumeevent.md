@@ -6,7 +6,8 @@
 import { TurnDetectionResumeEvent } from "@mistralai/mistralai/models/components";
 
 let value: TurnDetectionResumeEvent = {
-  timeS: 5170.18,
+  timeS: 620.27,
+  type: "turn.resume",
 };
 ```
 
@@ -15,4 +16,4 @@ let value: TurnDetectionResumeEvent = {
 | Field              | Type               | Required           | Description        |
 | ------------------ | ------------------ | ------------------ | ------------------ |
 | `timeS`            | *number*           | :heavy_check_mark: | N/A                |
-| `type`             | *"turn.resume"*    | :heavy_minus_sign: | N/A                |
+| `type`             | *"turn.resume"*    | :heavy_check_mark: | N/A                |

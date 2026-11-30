@@ -4,6 +4,7 @@
 
 import { ClientSDK } from "../lib/sdks.js";
 import { BetaAgents } from "./betaagents.js";
+import { Billing } from "./billing.js";
 import { Connectors } from "./connectors.js";
 import { Context } from "./context.js";
 import { Conversations } from "./conversations.js";
@@ -81,5 +82,10 @@ export class Beta extends ClientSDK {
   private _users?: Users;
   get users(): Users {
     return (this._users ??= new Users(this._options));
+  }
+
+  private _billing?: Billing;
+  get billing(): Billing {
+    return (this._billing ??= new Billing(this._options));
   }
 }

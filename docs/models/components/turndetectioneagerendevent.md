@@ -6,7 +6,8 @@
 import { TurnDetectionEagerEndEvent } from "@mistralai/mistralai/models/components";
 
 let value: TurnDetectionEagerEndEvent = {
-  timeS: 2481.28,
+  timeS: 7906.44,
+  type: "turn.eager_end",
 };
 ```
 
@@ -15,4 +16,4 @@ let value: TurnDetectionEagerEndEvent = {
 | Field              | Type               | Required           | Description        |
 | ------------------ | ------------------ | ------------------ | ------------------ |
 | `timeS`            | *number*           | :heavy_check_mark: | N/A                |
-| `type`             | *"turn.eager_end"* | :heavy_minus_sign: | N/A                |
+| `type`             | *"turn.eager_end"* | :heavy_check_mark: | N/A                |

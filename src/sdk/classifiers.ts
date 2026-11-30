@@ -15,7 +15,7 @@ export class Classifiers extends ClientSDK {
    * Moderations
    */
   async moderate(
-    request: components.ClassificationRequest,
+    request: components.ModerationRequest,
     options?: RequestOptions,
   ): Promise<components.ModerationResponse> {
     return unwrapAsync(classifiersModerate(
