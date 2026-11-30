@@ -5,17 +5,11 @@
 import { ClientSDK } from "../lib/sdks.js";
 import { Datasets } from "./datasets.js";
 import { Evaluations } from "./evaluations.js";
-import { Judges } from "./judges.js";
 import { Logs } from "./logs.js";
 import { Spans } from "./spans.js";
 import { Traces } from "./traces.js";
 
 export class Observability extends ClientSDK {
-  private _judges?: Judges;
-  get judges(): Judges {
-    return (this._judges ??= new Judges(this._options));
-  }
-
   private _datasets?: Datasets;
   get datasets(): Datasets {
     return (this._datasets ??= new Datasets(this._options));

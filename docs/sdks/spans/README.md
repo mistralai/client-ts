@@ -10,6 +10,7 @@
 * [searchSpanEvaluations](#searchspanevaluations) - Search span evaluations
 * [searchLatestSpanEvaluations](#searchlatestspanevaluations) - Search latest span evaluations
 * [searchPipelineResults](#searchpipelineresults) - Search pipeline results
+* [listPipelineResultFields](#listpipelineresultfields) - Get pipeline result field definitions
 * [listSpanFields](#listspanfields) - Get span field definitions
 * [listSpanEvalFields](#listspanevalfields) - Get span evaluation field definitions
 * [fetchSpanFieldOptions](#fetchspanfieldoptions) - Get options for a span field
@@ -479,6 +480,80 @@ run();
 ### Response
 
 **Promise\<[components.GetPipelineResults](../../models/components/getpipelineresults.md)\>**
+
+### Errors
+
+| Error Type                | Status Code               | Content Type              |
+| ------------------------- | ------------------------- | ------------------------- |
+| errors.ObservabilityError | 400, 404, 408, 409, 422   | application/json          |
+| errors.SDKError           | 4XX, 5XX                  | \*/\*                     |
+
+## listPipelineResultFields
+
+Get pipeline result field definitions
+
+### Example Usage
+
+<!-- UsageSnippet language="typescript" operationID="get_pipeline_result_fields_v1_observability_pipelines__pipeline_id__results_fields_get" method="get" path="/v1/observability/pipelines/{pipeline_id}/results/fields" -->
+```typescript
+import { Mistral } from "@mistralai/mistralai";
+
+const mistral = new Mistral({
+  apiKey: process.env["MISTRAL_API_KEY"] ?? "",
+});
+
+async function run() {
+  const result = await mistral.beta.observability.spans.listPipelineResultFields({
+    pipelineId: "c02f0afc-c7d2-483f-9977-c21cacf90d8d",
+  });
+
+  console.log(result);
+}
+
+run();
+```
+
+### Standalone function
+
+The standalone function version of this method:
+
+```typescript
+import { MistralCore } from "@mistralai/mistralai/core.js";
+import { betaObservabilitySpansListPipelineResultFields } from "@mistralai/mistralai/funcs/betaObservabilitySpansListPipelineResultFields.js";
+
+// Use `MistralCore` for best tree-shaking performance.
+// You can create one instance of it to use across an application.
+const mistral = new MistralCore({
+  apiKey: process.env["MISTRAL_API_KEY"] ?? "",
+});
+
+async function run() {
+  const res = await betaObservabilitySpansListPipelineResultFields(mistral, {
+    pipelineId: "c02f0afc-c7d2-483f-9977-c21cacf90d8d",
+  });
+  if (res.ok) {
+    const { value: result } = res;
+    console.log(result);
+  } else {
+    console.log("betaObservabilitySpansListPipelineResultFields failed:", res.error);
+  }
+}
+
+run();
+```
+
+### Parameters
+
+| Parameter                                                                                                                                                                                                  | Type                                                                                                                                                                                                       | Required                                                                                                                                                                                                   | Description                                                                                                                                                                                                |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `request`                                                                                                                                                                                                  | [operations.GetPipelineResultFieldsV1ObservabilityPipelinesPipelineIdResultsFieldsGetRequest](../../models/operations/getpipelineresultfieldsv1observabilitypipelinespipelineidresultsfieldsgetrequest.md) | :heavy_check_mark:                                                                                                                                                                                         | The request object to use for the request.                                                                                                                                                                 |
+| `options`                                                                                                                                                                                                  | RequestOptions                                                                                                                                                                                             | :heavy_minus_sign:                                                                                                                                                                                         | Used to set various options for making HTTP requests.                                                                                                                                                      |
+| `options.fetchOptions`                                                                                                                                                                                     | [RequestInit](https://developer.mozilla.org/en-US/docs/Web/API/Request/Request#options)                                                                                                                    | :heavy_minus_sign:                                                                                                                                                                                         | Options that are passed to the underlying HTTP request. This can be used to inject extra headers for examples. All `Request` options, except `method` and `body`, are allowed.                             |
+| `options.retries`                                                                                                                                                                                          | [RetryConfig](../../lib/utils/retryconfig.md)                                                                                                                                                              | :heavy_minus_sign:                                                                                                                                                                                         | Enables retrying HTTP requests under certain failure conditions.                                                                                                                                           |
+
+### Response
+
+**Promise\<[components.GetPipelineResultFields](../../models/components/getpipelineresultfields.md)\>**
 
 ### Errors
 

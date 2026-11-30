@@ -9,9 +9,6 @@ import {
   FunctionName$outboundSchema,
 } from "./functionname.js";
 
-/**
- * ToolChoice is either a ToolChoiceEnum or a ToolChoice
- */
 export type ToolChoice = {
   type?: string | undefined;
   /**

@@ -11,10 +11,17 @@ import {
 } from "./deploymentmistralcloudbackendspec.js";
 
 export type WorkflowsWorkerSpecUpdate = {
+  /**
+   * Deprecated alias of 'repository_url' for a GitHub repository. Set only 'repository_url'.
+   */
   githubUrl?: string | null | undefined;
+  /**
+   * Rebuild the worker from this repository, on GitHub or the git server, dropping 'archive_id'.
+   */
+  repositoryUrl?: string | null | undefined;
   revision?: string | null | undefined;
   /**
-   * Rebuild the worker from this archive, dropping 'github_url' and 'revision'. Sending 'github_url' instead moves it back to a repository.
+   * Rebuild the worker from this archive, dropping 'repository_url' and 'revision'. Sending 'repository_url' instead moves it back to a repository.
    */
   archiveId?: string | null | undefined;
   /**
@@ -30,6 +37,7 @@ export type WorkflowsWorkerSpecUpdate = {
 /** @internal */
 export type WorkflowsWorkerSpecUpdate$Outbound = {
   github_url?: string | null | undefined;
+  repository_url?: string | null | undefined;
   revision?: string | null | undefined;
   archive_id?: string | null | undefined;
   backend_spec?: DeploymentMistralCloudBackendSpec$Outbound | null | undefined;
@@ -42,6 +50,7 @@ export const WorkflowsWorkerSpecUpdate$outboundSchema: z.ZodType<
   WorkflowsWorkerSpecUpdate
 > = z.object({
   githubUrl: z.nullable(z.string()).optional(),
+  repositoryUrl: z.nullable(z.string()).optional(),
   revision: z.nullable(z.string()).optional(),
   archiveId: z.nullable(z.string()).optional(),
   backendSpec: z.nullable(DeploymentMistralCloudBackendSpec$outboundSchema)
@@ -50,6 +59,7 @@ export const WorkflowsWorkerSpecUpdate$outboundSchema: z.ZodType<
 }).transform((v) => {
   return remap$(v, {
     githubUrl: "github_url",
+    repositoryUrl: "repository_url",
     archiveId: "archive_id",
     backendSpec: "backend_spec",
     requestedRoles: "requested_roles",

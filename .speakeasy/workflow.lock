@@ -1,4 +1,4 @@
-speakeasyVersion: 1.796.4
+speakeasyVersion: 1.807.0
 sources:
     mistral-azure-source:
         sourceNamespace: mistral-azure-source
@@ -16,8 +16,8 @@ sources:
             - 1.0.0
     mistral-openapi:
         sourceNamespace: mistral-openapi
-        sourceRevisionDigest: sha256:c99dc70ff1e5cc86468f3170f56852a478d805267ed361ea6de4185c838ed462
-        sourceBlobDigest: sha256:624ac6b1ee280c277462157e9b60bde609102e3281da297d93f5c100a1f1725b
+        sourceRevisionDigest: sha256:88d7e85519d81a6a90d4de6ae37719fc1a9c9698ab92d5c1b7a689ca00631d0b
+        sourceBlobDigest: sha256:7cfac3ba53a8d269596b3c03c894c67790079424da6b238b62f502275ad00747
         tags:
             - latest
             - 1.0.0
@@ -39,13 +39,13 @@ targets:
     mistralai-sdk:
         source: mistral-openapi
         sourceNamespace: mistral-openapi
-        sourceRevisionDigest: sha256:c99dc70ff1e5cc86468f3170f56852a478d805267ed361ea6de4185c838ed462
-        sourceBlobDigest: sha256:624ac6b1ee280c277462157e9b60bde609102e3281da297d93f5c100a1f1725b
+        sourceRevisionDigest: sha256:88d7e85519d81a6a90d4de6ae37719fc1a9c9698ab92d5c1b7a689ca00631d0b
+        sourceBlobDigest: sha256:7cfac3ba53a8d269596b3c03c894c67790079424da6b238b62f502275ad00747
         codeSamplesNamespace: mistral-openapi-typescript-code-samples
-        codeSamplesRevisionDigest: sha256:8c6c3c0fdc264e0c25d66cfa0d2dc51bb8e17ee3589b9ee8c0488e8bf4f18b8c
+        codeSamplesRevisionDigest: sha256:c9d5478507186b5833d72712aa117dcbcf00cd0b694584a40ad0fbbd83b29b36
 workflow:
     workflowVersion: 1.0.0
-    speakeasyVersion: 1.796.4
+    speakeasyVersion: 1.807.0
     sources:
         mistral-azure-source:
             inputs:

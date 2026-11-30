@@ -150,6 +150,7 @@ const mistral = new Mistral({
 
 async function run() {
   const result = await mistral.files.upload({
+    purpose: "batch",
     file: await openAsBlob("example.file"),
   });
 
@@ -253,6 +254,7 @@ We have dedicated SDKs for the following providers:
 
 * [create](docs/sdks/audiosessions/README.md#create) - Create an agent session
 * [get](docs/sdks/audiosessions/README.md#get) - Get session status
+* [update](docs/sdks/audiosessions/README.md#update) - Update a live agent session
 * [close](docs/sdks/audiosessions/README.md#close) - Stop an agent session
 
 ### [Audio.Speech](docs/sdks/speech/README.md)
@@ -297,6 +299,11 @@ We have dedicated SDKs for the following providers:
 * [listVersionAliases](docs/sdks/betaagents/README.md#listversionaliases) - List all aliases for an agent.
 * [deleteVersionAlias](docs/sdks/betaagents/README.md#deleteversionalias) - Delete an agent version alias.
 
+### [Beta.Billing](docs/sdks/billing/README.md)
+
+* [getBudget](docs/sdks/billing/README.md#getbudget) - Get Budget
+* [getSubscription](docs/sdks/billing/README.md#getsubscription) - Get Subscription
+
 ### [Beta.Connectors](docs/sdks/connectors/README.md)
 
 * [create](docs/sdks/connectors/README.md#create) - Create a new connector.
@@ -322,23 +329,23 @@ We have dedicated SDKs for the following providers:
 * [update](docs/sdks/connectors/README.md#update) - Update a connector.
 * [delete](docs/sdks/connectors/README.md#delete) - Delete a connector.
 
-### [Beta.Context.SearchIndexes](docs/sdks/contextsearchindexes/README.md)
+### [Beta.Context.SearchIndexes](docs/sdks/searchindexes/README.md)
 
-* [create](docs/sdks/contextsearchindexes/README.md#create) - Create a managed index
-* [list](docs/sdks/contextsearchindexes/README.md#list) - List managed indexes
-* [get](docs/sdks/contextsearchindexes/README.md#get) - Get a managed index
-* [update](docs/sdks/contextsearchindexes/README.md#update) - Update a managed index schema
-* [delete](docs/sdks/contextsearchindexes/README.md#delete) - Delete a managed index
-* [ingestDocuments](docs/sdks/contextsearchindexes/README.md#ingestdocuments) - Ingest documents into a managed index
-* [deleteDocuments](docs/sdks/contextsearchindexes/README.md#deletedocuments) - Delete documents from a managed index
-* [search](docs/sdks/contextsearchindexes/README.md#search) - Search a managed index
-* [navigate](docs/sdks/contextsearchindexes/README.md#navigate) - Navigate to adjacent chunks
-* [read](docs/sdks/contextsearchindexes/README.md#read) - Read chunks within a span
-* [grep](docs/sdks/contextsearchindexes/README.md#grep) - Grep for a pattern within a source
-* [getChunk](docs/sdks/contextsearchindexes/README.md#getchunk) - Get a single chunk by id
-* [getIndexSummary](docs/sdks/contextsearchindexes/README.md#getindexsummary) - Get Managed Index Summary
-* [generateIndexSummary](docs/sdks/contextsearchindexes/README.md#generateindexsummary) - Generate a summary field for a managed index
-* [setIndexSummary](docs/sdks/contextsearchindexes/README.md#setindexsummary) - Set Managed Index Summary
+* [create](docs/sdks/searchindexes/README.md#create) - Create a managed index
+* [list](docs/sdks/searchindexes/README.md#list) - List managed indexes
+* [get](docs/sdks/searchindexes/README.md#get) - Get a managed index
+* [update](docs/sdks/searchindexes/README.md#update) - Update a managed index schema
+* [delete](docs/sdks/searchindexes/README.md#delete) - Delete a managed index
+* [ingestDocuments](docs/sdks/searchindexes/README.md#ingestdocuments) - Ingest documents into a managed index
+* [deleteDocuments](docs/sdks/searchindexes/README.md#deletedocuments) - Delete documents from a managed index
+* [search](docs/sdks/searchindexes/README.md#search) - Search a managed index
+* [navigate](docs/sdks/searchindexes/README.md#navigate) - Navigate to adjacent chunks
+* [read](docs/sdks/searchindexes/README.md#read) - Read chunks within a span
+* [grep](docs/sdks/searchindexes/README.md#grep) - Grep for a pattern within a source
+* [getChunk](docs/sdks/searchindexes/README.md#getchunk) - Get a single chunk by id
+* [getIndexSummary](docs/sdks/searchindexes/README.md#getindexsummary) - Get Managed Index Summary
+* [generateIndexSummary](docs/sdks/searchindexes/README.md#generateindexsummary) - Generate a summary field for a managed index
+* [setIndexSummary](docs/sdks/searchindexes/README.md#setindexsummary) - Set Managed Index Summary
 
 ### [Beta.Conversations](docs/sdks/conversations/README.md)
 
@@ -392,8 +399,8 @@ We have dedicated SDKs for the following providers:
 * [update](docs/sdks/datasets/README.md#update) - Patch dataset
 * [listRecords](docs/sdks/datasets/README.md#listrecords) - List existing records in the dataset
 * [createRecord](docs/sdks/datasets/README.md#createrecord) - Add a record to the dataset
+* [createRecords](docs/sdks/datasets/README.md#createrecords) - Add several records to the dataset
 * [importFromFile](docs/sdks/datasets/README.md#importfromfile) - Populate the dataset with records from an uploaded file
-* [importFromPlayground](docs/sdks/datasets/README.md#importfromplayground) - Populate the dataset with records from playground conversations
 * [importFromSpans](docs/sdks/datasets/README.md#importfromspans) - Populate the dataset with records mapped from telemetry spans
 * [importFromDatasetRecords](docs/sdks/datasets/README.md#importfromdatasetrecords) - Populate the dataset with records from another dataset
 * [exportToJsonl](docs/sdks/datasets/README.md#exporttojsonl) - Export to the Files API and retrieve presigned URL to download the resulting JSONL file
@@ -405,7 +412,6 @@ We have dedicated SDKs for the following providers:
 * [fetch](docs/sdks/datasetsrecords/README.md#fetch) - Get the content of a given dataset record
 * [delete](docs/sdks/datasetsrecords/README.md#delete) - Delete a record from a dataset
 * [bulkDelete](docs/sdks/datasetsrecords/README.md#bulkdelete) - Delete multiple records from datasets
-* [judge](docs/sdks/datasetsrecords/README.md#judge) - Run Judge on a dataset record based on the given options
 * [updatePayload](docs/sdks/datasetsrecords/README.md#updatepayload) - Update a dataset record payload
 * [updateProperties](docs/sdks/datasetsrecords/README.md#updateproperties) - Update dataset record properties
 
@@ -443,14 +449,12 @@ We have dedicated SDKs for the following providers:
 * [getStatistics](docs/sdks/evaluationsruns/README.md#getstatistics) - Get statistics for a specific evaluation run
 * [computeStatistics](docs/sdks/evaluationsruns/README.md#computestatistics) - Compute statistics for a specific evaluation run with optional filters
 
-### [Beta.Observability.Judges](docs/sdks/judges/README.md)
+#### [Beta.Observability.Evaluations.Scorers](docs/sdks/scorers/README.md)
 
-* [create](docs/sdks/judges/README.md#create) - Create a new judge
-* [list](docs/sdks/judges/README.md#list) - Get judges with optional filtering and search
-* [fetch](docs/sdks/judges/README.md#fetch) - Get judge by id
-* [delete](docs/sdks/judges/README.md#delete) - Delete a judge
-* [update](docs/sdks/judges/README.md#update) - Update a judge
-* [judgeConversation](docs/sdks/judges/README.md#judgeconversation) - Run a saved judge on a conversation
+* [list](docs/sdks/scorers/README.md#list) - List scorers
+* [create](docs/sdks/scorers/README.md#create) - Create a scorer
+* [get](docs/sdks/scorers/README.md#get) - Get a scorer by slug
+* [update](docs/sdks/scorers/README.md#update) - Edit a scorer
 
 ### [Beta.Observability.Logs](docs/sdks/logs/README.md)
 
@@ -466,6 +470,7 @@ We have dedicated SDKs for the following providers:
 * [searchSpanEvaluations](docs/sdks/spans/README.md#searchspanevaluations) - Search span evaluations
 * [searchLatestSpanEvaluations](docs/sdks/spans/README.md#searchlatestspanevaluations) - Search latest span evaluations
 * [searchPipelineResults](docs/sdks/spans/README.md#searchpipelineresults) - Search pipeline results
+* [listPipelineResultFields](docs/sdks/spans/README.md#listpipelineresultfields) - Get pipeline result field definitions
 * [listSpanFields](docs/sdks/spans/README.md#listspanfields) - Get span field definitions
 * [listSpanEvalFields](docs/sdks/spans/README.md#listspanevalfields) - Get span evaluation field definitions
 * [fetchSpanFieldOptions](docs/sdks/spans/README.md#fetchspanfieldoptions) - Get options for a span field
@@ -498,13 +503,6 @@ We have dedicated SDKs for the following providers:
 * [list](docs/sdks/ingestionpipelineconfigurations/README.md#list) - List ingestion pipeline configurations
 * [register](docs/sdks/ingestionpipelineconfigurations/README.md#register) - Register Config
 * [updateRunInfo](docs/sdks/ingestionpipelineconfigurations/README.md#updateruninfo) - Update Run Info
-
-### [Beta.Rag.SearchIndexes](docs/sdks/ragsearchindexes/README.md)
-
-* [getDeploymentSummaries](docs/sdks/ragsearchindexes/README.md#getdeploymentsummaries) - Get Deployment Summaries
-* [registerDeployment](docs/sdks/ragsearchindexes/README.md#registerdeployment) - Register (or re-register) a search index
-* [unregisterDeployment](docs/sdks/ragsearchindexes/README.md#unregisterdeployment) - Unregister Deployment
-* [updateIndexMetrics](docs/sdks/ragsearchindexes/README.md#updateindexmetrics) - Update Index Metrics
 
 ### [Beta.ServiceAccounts](docs/sdks/serviceaccounts/README.md)
 
@@ -637,6 +635,7 @@ We have dedicated SDKs for the following providers:
 * [restartDeployment](docs/sdks/deployments/README.md#restartdeployment) - Restart Deployment
 * [listDeploymentWorkers](docs/sdks/deployments/README.md#listdeploymentworkers) - List Deployment Workers
 * [getDeploymentArchive](docs/sdks/deployments/README.md#getdeploymentarchive) - Get Deployment Archive
+* [createDeploymentArchive](docs/sdks/deployments/README.md#createdeploymentarchive) - Create Deployment Archive
 * [getDeploymentLogs](docs/sdks/deployments/README.md#getdeploymentlogs) - Get Deployment Logs
 * [streamDeploymentLogs](docs/sdks/deployments/README.md#streamdeploymentlogs) - Stream Deployment Logs
 
@@ -964,7 +963,7 @@ run();
 **Primary error:**
 * [`MistralError`](./src/models/errors/mistralerror.ts): The base class for HTTP error responses.
 
-<details><summary>Less common errors (8)</summary>
+<details><summary>Less common errors (9)</summary>
 
 <br />
 
@@ -977,8 +976,9 @@ run();
 
 
 **Inherit from [`MistralError`](./src/models/errors/mistralerror.ts)**:
-* [`HTTPValidationError`](./src/models/errors/httpvalidationerror.ts): Validation Error. Status code `422`. Applicable to 189 of 302 methods.*
-* [`ObservabilityError`](./src/models/errors/observabilityerror.ts): Bad Request - Invalid request parameters or data. Applicable to 65 of 302 methods.*
+* [`HTTPValidationError`](./src/models/errors/httpvalidationerror.ts): Validation Error. Status code `422`. Applicable to 189 of 300 methods.*
+* [`ObservabilityError`](./src/models/errors/observabilityerror.ts): Bad Request - Invalid request parameters or data. Applicable to 63 of 300 methods.*
+* [`ConnectorErrorResponse`](./src/models/errors/connectorerrorresponse.ts): Applicable to 4 of 300 methods.*
 * [`ResponseValidationError`](./src/models/errors/responsevalidationerror.ts): Type mismatch between the data returned from the server and the structure expected by the SDK. See `error.rawValue` for the raw value and `error.pretty()` for a nicely formatted multi-line string.
 
 </details>
@@ -1176,6 +1176,7 @@ To read more about standalone functions, check [FUNCTIONS.md](./FUNCTIONS.md).
 - [`audioSessionsClose`](docs/sdks/audiosessions/README.md#close) - Stop an agent session
 - [`audioSessionsCreate`](docs/sdks/audiosessions/README.md#create) - Create an agent session
 - [`audioSessionsGet`](docs/sdks/audiosessions/README.md#get) - Get session status
+- [`audioSessionsUpdate`](docs/sdks/audiosessions/README.md#update) - Update a live agent session
 - [`audioSpeechComplete`](docs/sdks/speech/README.md#complete) - Speech
 - [`audioTranscriptionsComplete`](docs/sdks/transcriptions/README.md#complete) - Create Transcription
 - [`audioTranscriptionsStream`](docs/sdks/transcriptions/README.md#stream) - Create Streaming Transcription (SSE)
@@ -1201,6 +1202,8 @@ To read more about standalone functions, check [FUNCTIONS.md](./FUNCTIONS.md).
 - [`betaAgentsListVersions`](docs/sdks/betaagents/README.md#listversions) - List all versions of an agent.
 - [`betaAgentsUpdate`](docs/sdks/betaagents/README.md#update) - Update an agent entity.
 - [`betaAgentsUpdateVersion`](docs/sdks/betaagents/README.md#updateversion) - Update an agent version.
+- [`betaBillingGetBudget`](docs/sdks/billing/README.md#getbudget) - Get Budget
+- [`betaBillingGetSubscription`](docs/sdks/billing/README.md#getsubscription) - Get Subscription
 - [`betaConnectorsActivateForConsumer`](docs/sdks/connectors/README.md#activateforconsumer) - Activate a connector for the given consumer (organization, workspace, user).
 - [`betaConnectorsCreate`](docs/sdks/connectors/README.md#create) - Create a new connector.
 - [`betaConnectorsCreateCredentials`](docs/sdks/connectors/README.md#createcredentials) - Create consumer credentials for a connector.
@@ -1222,21 +1225,21 @@ To read more about standalone functions, check [FUNCTIONS.md](./FUNCTIONS.md).
 - [`betaConnectorsUnshareFromOrganization`](docs/sdks/connectors/README.md#unsharefromorganization) - Unshare a connector from the current organization.
 - [`betaConnectorsUpdate`](docs/sdks/connectors/README.md#update) - Update a connector.
 - [`betaConnectorsUpdateCredentials`](docs/sdks/connectors/README.md#updatecredentials) - Create or update consumer credentials for a connector.
-- [`betaContextSearchIndexesCreate`](docs/sdks/contextsearchindexes/README.md#create) - Create a managed index
-- [`betaContextSearchIndexesDelete`](docs/sdks/contextsearchindexes/README.md#delete) - Delete a managed index
-- [`betaContextSearchIndexesDeleteDocuments`](docs/sdks/contextsearchindexes/README.md#deletedocuments) - Delete documents from a managed index
-- [`betaContextSearchIndexesGenerateIndexSummary`](docs/sdks/contextsearchindexes/README.md#generateindexsummary) - Generate a summary field for a managed index
-- [`betaContextSearchIndexesGet`](docs/sdks/contextsearchindexes/README.md#get) - Get a managed index
-- [`betaContextSearchIndexesGetChunk`](docs/sdks/contextsearchindexes/README.md#getchunk) - Get a single chunk by id
-- [`betaContextSearchIndexesGetIndexSummary`](docs/sdks/contextsearchindexes/README.md#getindexsummary) - Get Managed Index Summary
-- [`betaContextSearchIndexesGrep`](docs/sdks/contextsearchindexes/README.md#grep) - Grep for a pattern within a source
-- [`betaContextSearchIndexesIngestDocuments`](docs/sdks/contextsearchindexes/README.md#ingestdocuments) - Ingest documents into a managed index
-- [`betaContextSearchIndexesList`](docs/sdks/contextsearchindexes/README.md#list) - List managed indexes
-- [`betaContextSearchIndexesNavigate`](docs/sdks/contextsearchindexes/README.md#navigate) - Navigate to adjacent chunks
-- [`betaContextSearchIndexesRead`](docs/sdks/contextsearchindexes/README.md#read) - Read chunks within a span
-- [`betaContextSearchIndexesSearch`](docs/sdks/contextsearchindexes/README.md#search) - Search a managed index
-- [`betaContextSearchIndexesSetIndexSummary`](docs/sdks/contextsearchindexes/README.md#setindexsummary) - Set Managed Index Summary
-- [`betaContextSearchIndexesUpdate`](docs/sdks/contextsearchindexes/README.md#update) - Update a managed index schema
+- [`betaContextSearchIndexesCreate`](docs/sdks/searchindexes/README.md#create) - Create a managed index
+- [`betaContextSearchIndexesDelete`](docs/sdks/searchindexes/README.md#delete) - Delete a managed index
+- [`betaContextSearchIndexesDeleteDocuments`](docs/sdks/searchindexes/README.md#deletedocuments) - Delete documents from a managed index
+- [`betaContextSearchIndexesGenerateIndexSummary`](docs/sdks/searchindexes/README.md#generateindexsummary) - Generate a summary field for a managed index
+- [`betaContextSearchIndexesGet`](docs/sdks/searchindexes/README.md#get) - Get a managed index
+- [`betaContextSearchIndexesGetChunk`](docs/sdks/searchindexes/README.md#getchunk) - Get a single chunk by id
+- [`betaContextSearchIndexesGetIndexSummary`](docs/sdks/searchindexes/README.md#getindexsummary) - Get Managed Index Summary
+- [`betaContextSearchIndexesGrep`](docs/sdks/searchindexes/README.md#grep) - Grep for a pattern within a source
+- [`betaContextSearchIndexesIngestDocuments`](docs/sdks/searchindexes/README.md#ingestdocuments) - Ingest documents into a managed index
+- [`betaContextSearchIndexesList`](docs/sdks/searchindexes/README.md#list) - List managed indexes
+- [`betaContextSearchIndexesNavigate`](docs/sdks/searchindexes/README.md#navigate) - Navigate to adjacent chunks
+- [`betaContextSearchIndexesRead`](docs/sdks/searchindexes/README.md#read) - Read chunks within a span
+- [`betaContextSearchIndexesSearch`](docs/sdks/searchindexes/README.md#search) - Search a managed index
+- [`betaContextSearchIndexesSetIndexSummary`](docs/sdks/searchindexes/README.md#setindexsummary) - Set Managed Index Summary
+- [`betaContextSearchIndexesUpdate`](docs/sdks/searchindexes/README.md#update) - Update a managed index schema
 - [`betaConversationsAppend`](docs/sdks/conversations/README.md#append) - Append new entries to an existing conversation.
 - [`betaConversationsAppendStream`](docs/sdks/conversations/README.md#appendstream) - Append new entries to an existing conversation.
 - [`betaConversationsDelete`](docs/sdks/conversations/README.md#delete) - Delete a conversation.
@@ -1268,13 +1271,13 @@ To read more about standalone functions, check [FUNCTIONS.md](./FUNCTIONS.md).
 - [`betaLibrariesUpdate`](docs/sdks/libraries/README.md#update) - Update a library.
 - [`betaObservabilityDatasetsCreate`](docs/sdks/datasets/README.md#create) - Create a new empty dataset
 - [`betaObservabilityDatasetsCreateRecord`](docs/sdks/datasets/README.md#createrecord) - Add a record to the dataset
+- [`betaObservabilityDatasetsCreateRecords`](docs/sdks/datasets/README.md#createrecords) - Add several records to the dataset
 - [`betaObservabilityDatasetsDelete`](docs/sdks/datasets/README.md#delete) - Delete a dataset
 - [`betaObservabilityDatasetsExportToJsonl`](docs/sdks/datasets/README.md#exporttojsonl) - Export to the Files API and retrieve presigned URL to download the resulting JSONL file
 - [`betaObservabilityDatasetsFetch`](docs/sdks/datasets/README.md#fetch) - Get dataset by ID or slug
 - [`betaObservabilityDatasetsFetchTask`](docs/sdks/datasets/README.md#fetchtask) - Get status of a dataset import task
 - [`betaObservabilityDatasetsImportFromDatasetRecords`](docs/sdks/datasets/README.md#importfromdatasetrecords) - Populate the dataset with records from another dataset
 - [`betaObservabilityDatasetsImportFromFile`](docs/sdks/datasets/README.md#importfromfile) - Populate the dataset with records from an uploaded file
-- [`betaObservabilityDatasetsImportFromPlayground`](docs/sdks/datasets/README.md#importfromplayground) - Populate the dataset with records from playground conversations
 - [`betaObservabilityDatasetsImportFromSpans`](docs/sdks/datasets/README.md#importfromspans) - Populate the dataset with records mapped from telemetry spans
 - [`betaObservabilityDatasetsList`](docs/sdks/datasets/README.md#list) - List existing datasets
 - [`betaObservabilityDatasetsListRecords`](docs/sdks/datasets/README.md#listrecords) - List existing records in the dataset
@@ -1282,7 +1285,6 @@ To read more about standalone functions, check [FUNCTIONS.md](./FUNCTIONS.md).
 - [`betaObservabilityDatasetsRecordsBulkDelete`](docs/sdks/datasetsrecords/README.md#bulkdelete) - Delete multiple records from datasets
 - [`betaObservabilityDatasetsRecordsDelete`](docs/sdks/datasetsrecords/README.md#delete) - Delete a record from a dataset
 - [`betaObservabilityDatasetsRecordsFetch`](docs/sdks/datasetsrecords/README.md#fetch) - Get the content of a given dataset record
-- [`betaObservabilityDatasetsRecordsJudge`](docs/sdks/datasetsrecords/README.md#judge) - Run Judge on a dataset record based on the given options
 - [`betaObservabilityDatasetsRecordsUpdatePayload`](docs/sdks/datasetsrecords/README.md#updatepayload) - Update a dataset record payload
 - [`betaObservabilityDatasetsRecordsUpdateProperties`](docs/sdks/datasetsrecords/README.md#updateproperties) - Update dataset record properties
 - [`betaObservabilityDatasetsUpdate`](docs/sdks/datasets/README.md#update) - Patch dataset
@@ -1304,13 +1306,11 @@ To read more about standalone functions, check [FUNCTIONS.md](./FUNCTIONS.md).
 - [`betaObservabilityEvaluationsRunsGetStatistics`](docs/sdks/evaluationsruns/README.md#getstatistics) - Get statistics for a specific evaluation run
 - [`betaObservabilityEvaluationsRunsSearch`](docs/sdks/evaluationsruns/README.md#search) - Search evaluation runs with filters
 - [`betaObservabilityEvaluationsRunsSearchAll`](docs/sdks/evaluationsruns/README.md#searchall) - Search evaluation runs across all evaluations
+- [`betaObservabilityEvaluationsScorersCreate`](docs/sdks/scorers/README.md#create) - Create a scorer
+- [`betaObservabilityEvaluationsScorersGet`](docs/sdks/scorers/README.md#get) - Get a scorer by slug
+- [`betaObservabilityEvaluationsScorersList`](docs/sdks/scorers/README.md#list) - List scorers
+- [`betaObservabilityEvaluationsScorersUpdate`](docs/sdks/scorers/README.md#update) - Edit a scorer
 - [`betaObservabilityEvaluationsUpdatePipeline`](docs/sdks/evaluations/README.md#updatepipeline) - Update a pipeline
-- [`betaObservabilityJudgesCreate`](docs/sdks/judges/README.md#create) - Create a new judge
-- [`betaObservabilityJudgesDelete`](docs/sdks/judges/README.md#delete) - Delete a judge
-- [`betaObservabilityJudgesFetch`](docs/sdks/judges/README.md#fetch) - Get judge by id
-- [`betaObservabilityJudgesJudgeConversation`](docs/sdks/judges/README.md#judgeconversation) - Run a saved judge on a conversation
-- [`betaObservabilityJudgesList`](docs/sdks/judges/README.md#list) - Get judges with optional filtering and search
-- [`betaObservabilityJudgesUpdate`](docs/sdks/judges/README.md#update) - Update a judge
 - [`betaObservabilityLogsFetchOptions`](docs/sdks/logs/README.md#fetchoptions) - Get options for a log field
 - [`betaObservabilityLogsList`](docs/sdks/logs/README.md#list) - Get log field definitions
 - [`betaObservabilityLogsSearch`](docs/sdks/logs/README.md#search) - Search logs
@@ -1318,6 +1318,7 @@ To read more about standalone functions, check [FUNCTIONS.md](./FUNCTIONS.md).
 - [`betaObservabilitySpansAggregateSpanEvaluations`](docs/sdks/spans/README.md#aggregatespanevaluations) - Aggregate span evaluations
 - [`betaObservabilitySpansFetchSpanEvalFieldOptions`](docs/sdks/spans/README.md#fetchspanevalfieldoptions) - Get options for a span evaluation field
 - [`betaObservabilitySpansFetchSpanFieldOptions`](docs/sdks/spans/README.md#fetchspanfieldoptions) - Get options for a span field
+- [`betaObservabilitySpansListPipelineResultFields`](docs/sdks/spans/README.md#listpipelineresultfields) - Get pipeline result field definitions
 - [`betaObservabilitySpansListSpanEvalFields`](docs/sdks/spans/README.md#listspanevalfields) - Get span evaluation field definitions
 - [`betaObservabilitySpansListSpanFields`](docs/sdks/spans/README.md#listspanfields) - Get span field definitions
 - [`betaObservabilitySpansSearchLatestSpanEvaluations`](docs/sdks/spans/README.md#searchlatestspanevaluations) - Search latest span evaluations
@@ -1343,10 +1344,6 @@ To read more about standalone functions, check [FUNCTIONS.md](./FUNCTIONS.md).
 - [`betaRagIngestionPipelineConfigurationsList`](docs/sdks/ingestionpipelineconfigurations/README.md#list) - List ingestion pipeline configurations
 - [`betaRagIngestionPipelineConfigurationsRegister`](docs/sdks/ingestionpipelineconfigurations/README.md#register) - Register Config
 - [`betaRagIngestionPipelineConfigurationsUpdateRunInfo`](docs/sdks/ingestionpipelineconfigurations/README.md#updateruninfo) - Update Run Info
-- [`betaRagSearchIndexesGetDeploymentSummaries`](docs/sdks/ragsearchindexes/README.md#getdeploymentsummaries) - Get Deployment Summaries
-- [`betaRagSearchIndexesRegisterDeployment`](docs/sdks/ragsearchindexes/README.md#registerdeployment) - Register (or re-register) a search index
-- [`betaRagSearchIndexesUnregisterDeployment`](docs/sdks/ragsearchindexes/README.md#unregisterdeployment) - Unregister Deployment
-- [`betaRagSearchIndexesUpdateIndexMetrics`](docs/sdks/ragsearchindexes/README.md#updateindexmetrics) - Update Index Metrics
 - [`betaServiceAccountsCreate`](docs/sdks/serviceaccounts/README.md#create) - Create Service Account
 - [`betaServiceAccountsDelete`](docs/sdks/serviceaccounts/README.md#delete) - Delete Service Account
 - [`betaServiceAccountsGet`](docs/sdks/serviceaccounts/README.md#get) - Get Service Account
@@ -1412,6 +1409,7 @@ To read more about standalone functions, check [FUNCTIONS.md](./FUNCTIONS.md).
 - [`workflowsBulkArchiveWorkflows`](docs/sdks/workflows/README.md#bulkarchiveworkflows) - Bulk Archive Workflows
 - [`workflowsBulkUnarchiveWorkflows`](docs/sdks/workflows/README.md#bulkunarchiveworkflows) - Bulk Unarchive Workflows
 - [`workflowsDeploymentsCreateDeployment`](docs/sdks/deployments/README.md#createdeployment) - Create Deployment
+- [`workflowsDeploymentsCreateDeploymentArchive`](docs/sdks/deployments/README.md#createdeploymentarchive) - Create Deployment Archive
 - [`workflowsDeploymentsDeleteDeployment`](docs/sdks/deployments/README.md#deletedeployment) - Delete Deployment
 - [`workflowsDeploymentsGetDeployment`](docs/sdks/deployments/README.md#getdeployment) - Get Deployment
 - [`workflowsDeploymentsGetDeploymentArchive`](docs/sdks/deployments/README.md#getdeploymentarchive) - Get Deployment Archive
@@ -1531,6 +1529,12 @@ const response = await client.chat.complete({
 });
 ```
 
+In dedicated mode, traces go to `/telemetry/v1/traces` on the client's `serverURL` if one is set (e.g. a self-hosted or other non-default deployment), otherwise to `https://api.mistral.ai`, including for the named `eu`/`us` servers. The regional hosts do not serve that route, so use `server: "eu"` rather than `serverURL: "https://api.eu.mistral.ai"`. Set `MISTRAL_OTLP_TRACES_ENDPOINT` to send traces to a separate collector.
+
+The exporter authenticates like API calls: an explicit `apiKey`, then the token at `MISTRAL_SA_TOKEN_PATH` (re-read on every export, so rotation is picked up), then `MISTRAL_API_KEY`.
+
+Telemetry never fails an API call. If telemetry enabled through `MISTRAL_SDK_TELEMETRY` cannot be set up, for example because no credential is available or the OpenTelemetry packages are not installed, the client logs one warning and keeps working without telemetry. An explicit `configureTelemetry(client)` call throws instead.
+
 ### Provider modes
 
 `configureTelemetry(client, provider)` selects where spans go and who owns the export pipeline:
@@ -1615,8 +1619,8 @@ await configureTelemetry(client, "dedicated", {
 | Variable | Description | Default |
 | -------- | ----------- | ------- |
 | `MISTRAL_SDK_TELEMETRY` | Auto-enable telemetry: `dedicated`, `global`, or `false`. | unset (disabled) |
-| `MISTRAL_OTLP_TRACES_ENDPOINT` | Override the OTLP traces endpoint used in dedicated mode. | `https://api.mistral.ai/telemetry/v1/traces` |
-| `MISTRAL_API_KEY` | Used as the bearer token for the dedicated-mode exporter. | — |
+| `MISTRAL_OTLP_TRACES_ENDPOINT` | Override the OTLP traces endpoint used in dedicated mode. | Client `serverURL` + `/telemetry/v1/traces` if set, otherwise `https://api.mistral.ai/telemetry/v1/traces` |
+| `MISTRAL_API_KEY` | Used as the bearer token for the dedicated-mode exporter when the client has no `apiKey` and no service-account token. | — |
 
 Runnable examples live in [`examples/src/observability`](/examples/src/observability).
 

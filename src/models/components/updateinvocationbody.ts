@@ -3,6 +3,7 @@
  */
 
 import * as z from "zod/v4";
+import { remap as remap$ } from "../../lib/primitives.js";
 import { smartUnion } from "../../types/smartUnion.js";
 import {
   NetworkEncodedInput,
@@ -17,6 +18,8 @@ export type UpdateInvocationBodyInput = NetworkEncodedInput | {
   [k: string]: any;
 };
 
+export type UpdateInvocationBodyCallContext = boolean | number | string;
+
 export type UpdateInvocationBody = {
   /**
    * The name of the update to request
@@ -26,6 +29,10 @@ export type UpdateInvocationBody = {
    * Input data for the update, matching its schema
    */
   input?: NetworkEncodedInput | { [k: string]: any } | null | undefined;
+  /**
+   * Cleartext technical values (ids, flags) for the code this call runs, read with `get_call_context()`. Not covered by payload encryption: never put customer content here.
+   */
+  callContext?: { [k: string]: boolean | number | string } | null | undefined;
 };
 
 /** @internal */
@@ -51,6 +58,28 @@ export function updateInvocationBodyInputToJSON(
 }
 
 /** @internal */
+export type UpdateInvocationBodyCallContext$Outbound =
+  | boolean
+  | number
+  | string;
+
+/** @internal */
+export const UpdateInvocationBodyCallContext$outboundSchema: z.ZodType<
+  UpdateInvocationBodyCallContext$Outbound,
+  UpdateInvocationBodyCallContext
+> = smartUnion([z.boolean(), z.int(), z.string()]);
+
+export function updateInvocationBodyCallContextToJSON(
+  updateInvocationBodyCallContext: UpdateInvocationBodyCallContext,
+): string {
+  return JSON.stringify(
+    UpdateInvocationBodyCallContext$outboundSchema.parse(
+      updateInvocationBodyCallContext,
+    ),
+  );
+}
+
+/** @internal */
 export type UpdateInvocationBody$Outbound = {
   name: string;
   input?:
@@ -58,6 +87,7 @@ export type UpdateInvocationBody$Outbound = {
     | { [k: string]: any }
     | null
     | undefined;
+  call_context?: { [k: string]: boolean | number | string } | null | undefined;
 };
 
 /** @internal */
@@ -72,6 +102,13 @@ export const UpdateInvocationBody$outboundSchema: z.ZodType<
       z.record(z.string(), z.any()),
     ]),
   ).optional(),
+  callContext: z.nullable(
+    z.record(z.string(), smartUnion([z.boolean(), z.int(), z.string()])),
+  ).optional(),
+}).transform((v) => {
+  return remap$(v, {
+    callContext: "call_context",
+  });
 });
 
 export function updateInvocationBodyToJSON(

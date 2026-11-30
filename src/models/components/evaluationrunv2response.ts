@@ -7,16 +7,18 @@ import { remap as remap$ } from "../../lib/primitives.js";
 import { safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
+import { DatasetQuery, DatasetQuery$inboundSchema } from "./datasetquery.js";
 import {
-  EvaluationRunScoreV2,
-  EvaluationRunScoreV2$inboundSchema,
-} from "./evaluationrunscorev2.js";
+  EvaluationRunRunScoreV2,
+  EvaluationRunRunScoreV2$inboundSchema,
+} from "./evaluationrunrunscorev2.js";
 import {
   EvaluatorStatistics,
   EvaluatorStatistics$inboundSchema,
 } from "./evaluatorstatistics.js";
 import { EvaluatorV2, EvaluatorV2$inboundSchema } from "./evaluatorv2.js";
 import { GoalResult, GoalResult$inboundSchema } from "./goalresult.js";
+import { PrincipalType, PrincipalType$inboundSchema } from "./principaltype.js";
 import {
   RunOptimizationRef,
   RunOptimizationRef$inboundSchema,
@@ -29,6 +31,7 @@ export type EvaluationRunV2Response = {
   updatedAt: Date;
   deletedAt: Date | null;
   creatorId: string;
+  creatorType?: PrincipalType | undefined;
   evaluationId: string;
   name: string;
   description: string | null;
@@ -37,14 +40,23 @@ export type EvaluationRunV2Response = {
   numGenerations: number;
   runInfo?: { [k: string]: any } | null | undefined;
   status: string;
+  /**
+   * Records whose results were uploaded so far, failed or not. Null for runs created before this counter existed.
+   */
+  recordCount?: number | null | undefined;
+  /**
+   * Records whose task or at least one score failed, out of `record_count`. Failed tasks and scores are left out of `statistics`, `goal_results` and `passed`. Null for runs created before this counter existed.
+   */
+  failedRecordCount?: number | null | undefined;
   datasetId?: string | null | undefined;
+  datasetQuery?: DatasetQuery | null | undefined;
   evaluators: Array<EvaluatorV2>;
   runEvaluators?: Array<EvaluatorV2> | undefined;
   system?: SystemV2 | null | undefined;
   statistics?: { [k: string]: EvaluatorStatistics } | undefined;
   goalResults?: { [k: string]: GoalResult } | undefined;
   passed?: boolean | null | undefined;
-  runScores?: { [k: string]: EvaluationRunScoreV2 } | undefined;
+  runScores?: { [k: string]: EvaluationRunRunScoreV2 } | undefined;
   optimization?: RunOptimizationRef | null | undefined;
 };
 
@@ -60,6 +72,7 @@ export const EvaluationRunV2Response$inboundSchema: z.ZodType<
     z.iso.datetime({ offset: true }).transform(v => new Date(v)),
   ),
   creator_id: z.string(),
+  creator_type: PrincipalType$inboundSchema.optional(),
   evaluation_id: z.string(),
   name: z.string(),
   description: z.nullable(z.string()),
@@ -68,7 +81,10 @@ export const EvaluationRunV2Response$inboundSchema: z.ZodType<
   num_generations: z.int(),
   run_info: z.nullable(z.record(z.string(), z.any())).optional(),
   status: z.string().default("completed"),
+  record_count: z.nullable(z.int()).optional(),
+  failed_record_count: z.nullable(z.int()).optional(),
   dataset_id: z.nullable(z.string()).optional(),
+  dataset_query: z.nullable(DatasetQuery$inboundSchema).optional(),
   evaluators: z.array(EvaluatorV2$inboundSchema),
   run_evaluators: z.array(EvaluatorV2$inboundSchema).optional(),
   system: z.nullable(SystemV2$inboundSchema).optional(),
@@ -76,7 +92,7 @@ export const EvaluationRunV2Response$inboundSchema: z.ZodType<
     .optional(),
   goal_results: z.record(z.string(), GoalResult$inboundSchema).optional(),
   passed: z.nullable(z.boolean()).optional(),
-  run_scores: z.record(z.string(), EvaluationRunScoreV2$inboundSchema)
+  run_scores: z.record(z.string(), EvaluationRunRunScoreV2$inboundSchema)
     .optional(),
   optimization: z.nullable(RunOptimizationRef$inboundSchema).optional(),
 }).transform((v) => {
@@ -85,11 +101,15 @@ export const EvaluationRunV2Response$inboundSchema: z.ZodType<
     "updated_at": "updatedAt",
     "deleted_at": "deletedAt",
     "creator_id": "creatorId",
+    "creator_type": "creatorType",
     "evaluation_id": "evaluationId",
     "metadata_": "metadata",
     "num_generations": "numGenerations",
     "run_info": "runInfo",
+    "record_count": "recordCount",
+    "failed_record_count": "failedRecordCount",
     "dataset_id": "datasetId",
+    "dataset_query": "datasetQuery",
     "run_evaluators": "runEvaluators",
     "goal_results": "goalResults",
     "run_scores": "runScores",

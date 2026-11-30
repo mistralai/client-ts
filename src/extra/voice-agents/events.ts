@@ -4,7 +4,6 @@ import type {
   VoiceAgentErrorEvent,
   VoiceAgentTranscriptEvent,
   VoiceAgentStateChangedEvent,
-  VoiceAgentSessionUpdatedEvent,
 } from "../../models/components/index.js";
 import {
   VoiceAgentToolCallStartedEvent$inboundSchema,
@@ -12,7 +11,6 @@ import {
   VoiceAgentErrorEvent$inboundSchema,
   VoiceAgentTranscriptEvent$inboundSchema,
   VoiceAgentStateChangedEvent$inboundSchema,
-  VoiceAgentSessionUpdatedEvent$inboundSchema,
 } from "../../models/components/index.js";
 
 export type {
@@ -21,7 +19,6 @@ export type {
   VoiceAgentErrorEvent,
   VoiceAgentTranscriptEvent,
   VoiceAgentStateChangedEvent,
-  VoiceAgentSessionUpdatedEvent,
 };
 export type AgentState = VoiceAgentStateChangedEvent["state"];
 
@@ -68,7 +65,6 @@ export interface VoiceEventMap {
   agent_state_changed: VoiceAgentStateChangedEvent;
   unhandled_tool: UnhandledToolEvent;
   error: VoiceAgentErrorEvent;
-  session_updated: VoiceAgentSessionUpdatedEvent;
   unknown: UnknownVoiceAgentEvent;
 }
 export interface NodeVoiceEventMap extends VoiceEventMap {
@@ -127,13 +123,6 @@ export function parseVoiceAgentEvent(payload: unknown): TransportEvent {
         VoiceAgentStateChangedEvent$inboundSchema.safeParse(payload);
       return parsed.success
         ? { name: "agent_state_changed", payload: parsed.data }
-        : unknown(parsed.error.message);
-    }
-    case "session.updated": {
-      const parsed =
-        VoiceAgentSessionUpdatedEvent$inboundSchema.safeParse(payload);
-      return parsed.success
-        ? { name: "session_updated", payload: parsed.data }
         : unknown(parsed.error.message);
     }
     default:

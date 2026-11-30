@@ -7,8 +7,8 @@ import { ConnectorDeleteCredentialsRequest } from "@mistralai/mistralai/models/o
 
 let value: ConnectorDeleteCredentialsRequest = {
   credentialsName: "<value>",
-  connectorIdOrName: "c9988354-1e27-4ddc-b092-88e618800fc4",
-  consumerScope: "user",
+  connectorIdOrName: "<value>",
+  consumerScope: "organization",
 };
 ```
 

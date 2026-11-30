@@ -102,6 +102,10 @@ export type ListRunsV1WorkflowsRunsGetRequest = {
    */
   workflowTags?: Array<string> | null | undefined;
   /**
+   * Exclude runs of workflows tagged with any of the listed tags.
+   */
+  excludeWorkflowTags?: Array<string> | null | undefined;
+  /**
    * Include runs of internal/technical workflows (e.g. parallel-execution)
    */
   includeInternal?: boolean | undefined;
@@ -168,6 +172,7 @@ export type ListRunsV1WorkflowsRunsGetRequest$Outbound = {
   end_time_before?: string | null | undefined;
   user_id?: string | null | undefined;
   workflow_tags?: Array<string> | null | undefined;
+  exclude_workflow_tags?: Array<string> | null | undefined;
   include_internal: boolean;
   page_size: number;
   next_page_token?: string | null | undefined;
@@ -200,7 +205,8 @@ export const ListRunsV1WorkflowsRunsGetRequest$outboundSchema: z.ZodType<
     .optional(),
   userId: z.nullable(z.string()).optional(),
   workflowTags: z.nullable(z.array(z.string())).optional(),
-  includeInternal: z.boolean().default(true),
+  excludeWorkflowTags: z.nullable(z.array(z.string())).optional(),
+  includeInternal: z.boolean().default(false),
   pageSize: z.int().default(50),
   nextPageToken: z.nullable(z.string()).optional(),
   searchKey: z.nullable(z.array(z.string())).optional(),
@@ -216,6 +222,7 @@ export const ListRunsV1WorkflowsRunsGetRequest$outboundSchema: z.ZodType<
     endTimeBefore: "end_time_before",
     userId: "user_id",
     workflowTags: "workflow_tags",
+    excludeWorkflowTags: "exclude_workflow_tags",
     includeInternal: "include_internal",
     pageSize: "page_size",
     nextPageToken: "next_page_token",

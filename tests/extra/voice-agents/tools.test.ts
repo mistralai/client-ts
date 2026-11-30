@@ -54,3 +54,10 @@ test("keeps the filler on a known declaration", () => {
     filler: { type: "static", text: "Searching" },
   });
 });
+
+test("passes a generated filler through", () => {
+  const filler = { type: "generated", instructions: "Say you are checking" } as const;
+  const wire = new VoiceAgentTool({ type: "web_search" }, { filler }).toWire();
+
+  expect(wire).toEqual({ type: "web_search", filler });
+});

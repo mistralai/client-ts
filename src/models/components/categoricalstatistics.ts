@@ -24,6 +24,9 @@ export type CategoricalStatistics = {
   values?: Array<ScalarStatisticValue> | null | undefined;
   excludedCount: number;
   confusionMatrix?: ConfusionMatrix | null | undefined;
+  expectedCount?: number | null | undefined;
+  taskErrorCount?: number | null | undefined;
+  scorerErrorCount?: number | null | undefined;
 };
 
 /** @internal */
@@ -38,10 +41,16 @@ export const CategoricalStatistics$inboundSchema: z.ZodType<
   values: z.nullable(z.array(ScalarStatisticValue$inboundSchema)).optional(),
   excluded_count: z.int().default(0),
   confusion_matrix: z.nullable(ConfusionMatrix$inboundSchema).optional(),
+  expected_count: z.nullable(z.int()).optional(),
+  task_error_count: z.nullable(z.int()).optional(),
+  scorer_error_count: z.nullable(z.int()).optional(),
 }).transform((v) => {
   return remap$(v, {
     "excluded_count": "excludedCount",
     "confusion_matrix": "confusionMatrix",
+    "expected_count": "expectedCount",
+    "task_error_count": "taskErrorCount",
+    "scorer_error_count": "scorerErrorCount",
   });
 });
 

@@ -32,9 +32,14 @@ export type Webhook = {
   ownerType: TriggersOwnerType;
   provider: WebhookProvider;
   name: string;
+  description?: string | null | undefined;
   url: string;
   httpMethod: string;
   urlVerified: boolean | null;
+  /**
+   * Token the provider echoes back when verifying the URL (WhatsApp: the Verify token)
+   */
+  urlVerificationToken?: string | null | undefined;
   signatureHashAlgorithm: WebhookSignatureHashAlgorithm | null;
   signatureHeaderName: string | null;
   validityPeriodSecond: number | null;
@@ -43,7 +48,13 @@ export type Webhook = {
   signaturePayloadPattern: string | null;
   signatureEncoding: WebhookSignatureEncoding | null;
   successStatusCode: number | null;
-  eventTypePath: string | null;
+  /**
+   * @deprecated field: This will be removed in a future release, please migrate away from it as soon as possible.
+   */
+  eventTypePath?: string | null | undefined;
+  eventTypePattern?: string | null | undefined;
+  eventIdPattern?: string | null | undefined;
+  timestampPattern?: string | null | undefined;
   expiresAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
@@ -58,9 +69,11 @@ export const Webhook$inboundSchema: z.ZodType<Webhook, unknown> = z.object({
   owner_type: TriggersOwnerType$inboundSchema,
   provider: WebhookProvider$inboundSchema,
   name: z.string(),
+  description: z.nullable(z.string()).optional(),
   url: z.string(),
   http_method: z.string(),
   url_verified: z.nullable(z.boolean()),
+  url_verification_token: z.nullable(z.string()).optional(),
   signature_hash_algorithm: z.nullable(
     WebhookSignatureHashAlgorithm$inboundSchema,
   ),
@@ -71,7 +84,10 @@ export const Webhook$inboundSchema: z.ZodType<Webhook, unknown> = z.object({
   signature_payload_pattern: z.nullable(z.string()),
   signature_encoding: z.nullable(WebhookSignatureEncoding$inboundSchema),
   success_status_code: z.nullable(z.int()),
-  event_type_path: z.nullable(z.string()),
+  event_type_path: z.nullable(z.string()).optional(),
+  event_type_pattern: z.nullable(z.string()).optional(),
+  event_id_pattern: z.nullable(z.string()).optional(),
+  timestamp_pattern: z.nullable(z.string()).optional(),
   expires_at: z.nullable(
     z.iso.datetime({ offset: true }).transform(v => new Date(v)),
   ),
@@ -85,6 +101,7 @@ export const Webhook$inboundSchema: z.ZodType<Webhook, unknown> = z.object({
     "owner_type": "ownerType",
     "http_method": "httpMethod",
     "url_verified": "urlVerified",
+    "url_verification_token": "urlVerificationToken",
     "signature_hash_algorithm": "signatureHashAlgorithm",
     "signature_header_name": "signatureHeaderName",
     "validity_period_second": "validityPeriodSecond",
@@ -94,6 +111,9 @@ export const Webhook$inboundSchema: z.ZodType<Webhook, unknown> = z.object({
     "signature_encoding": "signatureEncoding",
     "success_status_code": "successStatusCode",
     "event_type_path": "eventTypePath",
+    "event_type_pattern": "eventTypePattern",
+    "event_id_pattern": "eventIdPattern",
+    "timestamp_pattern": "timestampPattern",
     "expires_at": "expiresAt",
     "created_at": "createdAt",
     "updated_at": "updatedAt",

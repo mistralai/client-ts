@@ -16,3 +16,6 @@ let value: UnsupportedStatistics = {
 | ------------------ | ------------------ | ------------------ | ------------------ |
 | `type`             | *"unsupported"*    | :heavy_minus_sign: | N/A                |
 | `count`            | *number*           | :heavy_check_mark: | N/A                |
+| `expectedCount`    | *number*           | :heavy_minus_sign: | N/A                |
+| `taskErrorCount`   | *number*           | :heavy_minus_sign: | N/A                |
+| `scorerErrorCount` | *number*           | :heavy_minus_sign: | N/A                |

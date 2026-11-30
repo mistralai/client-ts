@@ -1354,3 +1354,248 @@ Based on:
 - [typescript v3.5.0] .
 ### Releases
 - [NPM v3.5.0] https://www.npmjs.com/package/@mistralai/mistralai/v/3.5.0 - .
+
+## 2026-11-30 13:54:33
+### Generated SDK baseline differences
+The published SDK or generator baseline differs from the baseline used by the OpenAPI changelog.
+
+<details>
+<summary>Generated surface details</summary>
+
+#### Stable compatibility changes
+Removed from the stable API surface (25):
+- `AGENT_JOIN_TIMEOUT_MS`
+- `SESSION_UPDATE_RPC_METHOD`
+- `audioAgentConfigurationResponseConfigToJSON`
+- `audioAgentConfigurationResponseConfigToolToJSON`
+- `voiceAgentFunctionToolToJSON`
+- `voiceAgentSessionUpdatedEventFromJSON`
+- `voiceAgentSessionUpdatedEventToJSON`
+- `waitForAgentWithTimeout`
+- `SessionUpdatePayload`
+- `SessionUpdateRequest`
+- `SessionUpdatePayload.instructions`
+- `SessionUpdatePayload.tools`
+- `SessionUpdatePayload.turn`
+- `SessionUpdateRequest.instructions`
+- `SessionUpdateRequest.tools`
+- `SessionUpdateRequest.turn`
+- `VoiceAgentSessionUpdatedEvent.session`
+- `VoiceAgentSessionUpdatedEvent.ts`
+- `VoiceAgentSessionUpdatedEvent.type`
+- `VoiceEventMap.session_updated`
+- `BrowserTransport.sendSessionUpdate`
+- `NodeTransport.sendSessionUpdate`
+- `VoiceAgentSession.update`
+- `VoiceTransport.sendSessionUpdate`
+- `VoiceAgentSessionUpdatedEvent`
+
+Now required on an existing stable model (2):
+- `StaticToolFiller.type`
+- `VoiceAgentFunctionTool.type`
+#### Stable type changes
+Changed types or signatures on the stable surface (15):
+- `AudioChunk.type: "input_audio" -> "input_audio" | undefined`
+- `Classifiers.moderate(): async (request: components.ClassificationRequest, options?: RequestOptions): Promise<components.ModerationResponse> -> async (request: components.ModerationRequest, options?: RequestOptions): Promise<components.ModerationResponse>`
+- `FunctionHandler.constructor(): (def: | { name: string; declaration: FunctionTool; filler?: StaticToolFiller; timeoutMs?: number; invoke: (args: unknown) => Promise<unknown>; handler?: (args: never) => unknown; } | { name: string; handler: FunctionHandlerFn }): unknown -> (def: | { name: string; declaration: FunctionTool; filler?: ToolFiller; timeoutMs?: number; invoke: (args: unknown) => Promise<unknown>; handler?: (args: never) => unknown; } | { name: string; handler: FunctionHandlerFn }): unknown`
+- `FunctionToolDef.filler: StaticToolFiller -> ToolFiller`
+- `HangUpTool.filler: StaticToolFiller | null | undefined -> | GeneratedToolFiller | StaticToolFiller | discriminatedUnionTypes.Unknown<"type"> | null | undefined`
+- `StaticToolFiller.type: "static" | undefined -> "static"`
+- `TransferCallTool.filler: StaticToolFiller | null | undefined -> | GeneratedToolFiller | StaticToolFiller | discriminatedUnionTypes.Unknown<"type"> | null | undefined`
+- `VoiceAgentCustomConnector.filler: StaticToolFiller | null | undefined -> | GeneratedToolFiller | StaticToolFiller | discriminatedUnionTypes.Unknown<"type"> | null | undefined`
+- `VoiceAgentDocumentLibraryTool.filler: StaticToolFiller | null | undefined -> | GeneratedToolFiller | StaticToolFiller | discriminatedUnionTypes.Unknown<"type"> | null | undefined`
+- `VoiceAgentFunctionTool.filler: StaticToolFiller | null | undefined -> | GeneratedToolFiller | StaticToolFiller | discriminatedUnionTypes.Unknown<"type"> | null | undefined`
+- `VoiceAgentFunctionTool.type: VoiceAgentFunctionToolType | undefined -> VoiceAgentFunctionToolType`
+- `VoiceAgentFunctionToolRequest.filler: StaticToolFiller | null | undefined -> GeneratedToolFiller | StaticToolFiller | null | undefined`
+- `VoiceAgentTool.constructor(): (readonly tool: Declaration | AudioTool, readonly options: { filler?: StaticToolFiller; timeoutMs?: number } = {}): unknown -> (readonly tool: Declaration | AudioTool, readonly options: { filler?: ToolFiller; timeoutMs?: number } = {}): unknown`
+- `VoiceAgentWebSearchTool.filler: StaticToolFiller | null | undefined -> | GeneratedToolFiller | StaticToolFiller | discriminatedUnionTypes.Unknown<"type"> | null | undefined`
+- `classifiersModerate(): (client: MistralCore, request: components.ClassificationRequest, options?: RequestOptions): APIPromise< Result< components.ModerationResponse, | errors.HTTPValidationError | MistralError | ResponseValidationError | ConnectionError | RequestAbortedError | RequestTimeoutError | InvalidRequestError | UnexpectedClientError | SDKValidationError > > -> (client: MistralCore, request: components.ModerationRequest, options?: RequestOptions): APIPromise< Result< components.ModerationResponse, | errors.HTTPValidationError | MistralError | ResponseValidationError | ConnectionError | RequestAbortedError | RequestTimeoutError | InvalidRequestError | UnexpectedClientError | SDKValidationError > >`
+#### Beta surface changes
+Removed from the beta surface (247):
+- `ContextSearchIndexes`
+- `Judges`
+- `RagSearchIndexes`
+- `GetDeploymentSummariesResponseDeploymentStatus`
+- `JudgeOutputType`
+- `Reason`
+- `RegisterDeploymentRequestDeploymentStatus`
+- `SchemaFieldDataType`
+- `SchemaFieldIndex`
+- `SchemaFieldRankingType`
+- `SchemaFieldStorage`
+- `SupportedOperator`
+- `answerFromJSON`
+- `betaObservabilityDatasetsImportFromPlayground`
+- `betaObservabilityDatasetsRecordsJudge`
+- `betaObservabilityJudgesCreate`
+- `betaObservabilityJudgesDelete`
+- `betaObservabilityJudgesFetch`
+- `betaObservabilityJudgesJudgeConversation`
+- `betaObservabilityJudgesList`
+- `betaObservabilityJudgesUpdate`
+- `betaRagSearchIndexesGetDeploymentSummaries`
+- `betaRagSearchIndexesRegisterDeployment`
+- `betaRagSearchIndexesUnregisterDeployment`
+- `betaRagSearchIndexesUpdateIndexMetrics`
+- ...and 222 more
+
+Changed types or signatures in beta (21):
+- `AggregationRow.metricValue: number | number | null | undefined -> number | number | Date | null | undefined`
+- `ConnectorToolResultMetadata.structuredContent: { [k: string]: any } | null | undefined -> any | null | undefined`
+- `Context.searchIndexes: ContextSearchIndexes -> SearchIndexes`
+- `EmbeddingRequest.inputs: string | Array<string> -> | ImageURLChunk | AudioChunk | string | Array<string> | Array<EmbeddingInput>`
+- `EvaluationRunV2Response.runScores: { [k: string]: EvaluationRunScoreV2 } | undefined -> { [k: string]: EvaluationRunRunScoreV2 } | undefined`
+- `EvaluationRunV2WithRefsResponse.runScores: { [k: string]: EvaluationRunScoreV2 } | undefined -> { [k: string]: EvaluationRunRunScoreV2 } | undefined`
+- `EvaluatorV2.statistics: | Array< | (SimpleNumericStatisticSpec & { kind: "avg" }) | (SimpleNumericStatisticSpec & { kind: "count" }) | (ClassificationStatisticSpec & { kind: "f1" }) | (SimpleNumericStatisticSpec & { kind: "max" }) | (SimpleNumericStatisticSpec & { kind: "min" }) | PercentileStatisticSpec | (ClassificationStatisticSpec & { kind: "precision" }) | (ClassificationStatisticSpec & { kind: "recall" }) | (SimpleNumericStatisticSpec & { kind: "std" }) | (SimpleNumericStatisticSpec & { kind: "sum" }) | discriminatedUnionTypes.Unknown<"kind"> > | null | undefined -> | Array< | (SimpleNumericStatisticSpec & { kind: "avg" }) | (SimpleNumericStatisticSpec & { kind: "count" }) | (ClassificationStatisticSpec & { kind: "f1" }) | (SimpleNumericStatisticSpec & { kind: "max" }) | (SimpleNumericStatisticSpec & { kind: "min" }) | (PassStatisticSpec & { kind: "pass_at" }) | (PassStatisticSpec & { kind: "pass_k" }) | PercentileStatisticSpec | (ClassificationStatisticSpec & { kind: "precision" }) | (ClassificationStatisticSpec & { kind: "recall" }) | (SimpleNumericStatisticSpec & { kind: "std" }) | (SimpleNumericStatisticSpec & { kind: "sum" }) | discriminatedUnionTypes.Unknown<"kind"> > | null | undefined`
+- `ListDeploymentsV1WorkflowsDeploymentsGetRequest.limit: number | null | undefined -> number | undefined`
+- `OtelFieldDefinition.supportedOperators: Array<SupportedOperator> -> Array<OtelFieldDefinitionSupportedOperator>`
+- `ResponsesIncompleteDetails.reason: Reason | null -> ResponsesIncompleteDetailsReason | null`
+- `ResponsesStreamFrame.data: | ResponsesCreatedEvent | ResponsesInProgressEvent | ResponsesCompletedEvent | ResponsesIncompleteEvent | ResponsesFailedEvent | ResponsesErrorEvent | ResponsesOutputItemAddedEvent | ResponsesOutputItemDoneEvent | ResponsesContentPartAddedEvent | ResponsesContentPartDoneEvent | ResponsesTextDeltaEvent | ResponsesTextDoneEvent | ResponsesReasoningTextDeltaEvent | ResponsesReasoningTextDoneEvent | ResponsesFunctionCallArgumentsDeltaEvent | ResponsesFunctionCallArgumentsDoneEvent -> | ResponsesErrorEvent | ResponsesCompletedEvent | ResponsesContentPartAddedEvent | ResponsesContentPartDoneEvent | ResponsesCreatedEvent | ResponsesFailedEvent | ResponsesFunctionCallArgumentsDeltaEvent | ResponsesFunctionCallArgumentsDoneEvent | ResponsesInProgressEvent | ResponsesIncompleteEvent | ResponsesOutputItemAddedEvent | ResponsesOutputItemDoneEvent | ResponsesTextDeltaEvent | ResponsesTextDoneEvent | ResponsesReasoningTextDeltaEvent | ResponsesReasoningTextDoneEvent`
+- `TranscriptionStreamEvents.data: | TranscriptionStreamDone | TranscriptionStreamLanguage | TranscriptionStreamSegmentDelta | TranscriptionStreamTextDelta | discriminatedUnionTypes.Unknown<"type"> -> | TranscriptionStreamDone | TranscriptionStreamLanguage | TranscriptionStreamSegmentDelta | TranscriptionStreamTextDelta | TurnDetectionEagerEndEvent | TurnDetectionEndEvent | TurnDetectionResumeEvent | TurnDetectionStartEvent | discriminatedUnionTypes.Unknown<"type">`
+- `TurnDetectionEagerEndEvent.type: "turn.eager_end" | undefined -> "turn.eager_end"`
+- `TurnDetectionEndEvent.type: "turn.end" | undefined -> "turn.end"`
+- `TurnDetectionResumeEvent.type: "turn.resume" | undefined -> "turn.resume"`
+- `TurnDetectionStartEvent.type: "turn.start" | undefined -> "turn.start"`
+- `Webhook.eventTypePath: string | null -> string | null | undefined`
+- `betaConnectorsCreate(): (client: MistralCore, request: operations.ConnectorCreateV1Payload, options?: RequestOptions): APIPromise< Result< components.Connector, | errors.HTTPValidationError | MistralError | ResponseValidationError | ConnectionError | RequestAbortedError | RequestTimeoutError | InvalidRequestError | UnexpectedClientError | SDKValidationError > > -> (client: MistralCore, request: operations.ConnectorCreateV1Payload, options?: RequestOptions): APIPromise< Result< components.Connector, | errors.ConnectorErrorResponse | errors.HTTPValidationError | MistralError | ResponseValidationError | ConnectionError | RequestAbortedError | RequestTimeoutError | InvalidRequestError | UnexpectedClientError | SDKValidationError > >`
+- `betaConnectorsCreateCredentials(): (client: MistralCore, request: operations.ConnectorCreateCredentialsV1Request, options?: RequestOptions): APIPromise< Result< components.MessageResponse, | errors.HTTPValidationError | MistralError | ResponseValidationError | ConnectionError | RequestAbortedError | RequestTimeoutError | InvalidRequestError | UnexpectedClientError | SDKValidationError > > -> (client: MistralCore, request: operations.ConnectorCreateCredentialsV1Request, options?: RequestOptions): APIPromise< Result< components.MessageResponse, | errors.ConnectorErrorResponse | errors.HTTPValidationError | MistralError | ResponseValidationError | ConnectionError | RequestAbortedError | RequestTimeoutError | InvalidRequestError | UnexpectedClientError | SDKValidationError > >`
+- `betaConnectorsUpdate(): (client: MistralCore, request: operations.ConnectorUpdateV1Request, options?: RequestOptions): APIPromise< Result< components.Connector, | errors.HTTPValidationError | MistralError | ResponseValidationError | ConnectionError | RequestAbortedError | RequestTimeoutError | InvalidRequestError | UnexpectedClientError | SDKValidationError > > -> (client: MistralCore, request: operations.ConnectorUpdateV1Request, options?: RequestOptions): APIPromise< Result< components.Connector, | errors.ConnectorErrorResponse | errors.HTTPValidationError | MistralError | ResponseValidationError | ConnectionError | RequestAbortedError | RequestTimeoutError | InvalidRequestError | UnexpectedClientError | SDKValidationError > >`
+- `betaConnectorsUpdateCredentials(): (client: MistralCore, request: operations.ConnectorUpdateCredentialsRequest, options?: RequestOptions): APIPromise< Result< components.MessageResponse, | errors.HTTPValidationError | MistralError | ResponseValidationError | ConnectionError | RequestAbortedError | RequestTimeoutError | InvalidRequestError | UnexpectedClientError | SDKValidationError > > -> (client: MistralCore, request: operations.ConnectorUpdateCredentialsRequest, options?: RequestOptions): APIPromise< Result< components.MessageResponse, | errors.ConnectorErrorResponse | errors.HTTPValidationError | MistralError | ResponseValidationError | ConnectionError | RequestAbortedError | RequestTimeoutError | InvalidRequestError | UnexpectedClientError | SDKValidationError > >`
+
+Now required on an existing beta model (10):
+- `ModelCapabilities.embedding`
+- `PipelineResult.operationName`
+- `PipelineResult.toolName`
+- `ResponsesError.param`
+- `ResponsesError.reason`
+- `ResponsesError.type`
+- `TurnDetectionEagerEndEvent.type`
+- `TurnDetectionEndEvent.type`
+- `TurnDetectionResumeEvent.type`
+- `TurnDetectionStartEvent.type`
+</details>
+
+### API changes
+#### Breaking changes
+
+- Changed field `limit` in `sdk.workflows.deployments.listDeployments()`.
+- Added enum values `dataResidencyMismatch` and `misalignmentPolicyViolation` to response `code` in `sdk.responses.create()`.
+- Added enum values `maxMessages` and `steered` to response `reason` in `sdk.responses.create()`.
+- Added enum values `fast` and `ultrafast` to response `serviceTier` in `sdk.responses.create()`.
+- Removed field `name` from response `[].data.union(response.function_call_arguments.done)` in `sdk.responses.create()`.
+- Changed field `filler` in `sdk.audio.agents.listVersions()` and `sdk.audio.agents.list()`.
+- Changed field `filler` in `sdk.audio.agents.listVersions()` and `sdk.audio.agents.list()`.
+- Changed field `filler` in `sdk.audio.agents.listVersions()` and `sdk.audio.agents.list()`.
+- Changed field `filler` in `sdk.audio.agents.listVersions()` and `sdk.audio.agents.list()`.
+- Changed field `filler` in `sdk.audio.agents.listVersions()` and `sdk.audio.agents.list()`.
+- Changed field `filler` in `sdk.audio.agents.listVersions()` and `sdk.audio.agents.list()`.
+- Changed field `filler` in `sdk.audio.agents.update()`.
+- Changed field `filler` in `sdk.audio.agents.update()`.
+- Changed field `filler` in `sdk.audio.agents.update()`.
+- Changed field `filler` in `sdk.audio.agents.update()`.
+- Changed field `filler` in `sdk.audio.agents.update()`.
+- Changed field `filler` in `sdk.audio.agents.update()`.
+- Changed field `filler` in `sdk.audio.agents.update()`, `sdk.audio.agents.get()`, and `sdk.audio.agents.create()`.
+- Changed field `filler` in `sdk.audio.agents.update()`, `sdk.audio.agents.get()`, and `sdk.audio.agents.create()`.
+- Changed field `filler` in `sdk.audio.agents.update()`, `sdk.audio.agents.get()`, and `sdk.audio.agents.create()`.
+- Changed field `filler` in `sdk.audio.agents.update()`, `sdk.audio.agents.get()`, and `sdk.audio.agents.create()`.
+- Changed field `filler` in `sdk.audio.agents.update()`, `sdk.audio.agents.get()`, and `sdk.audio.agents.create()`.
+- Changed field `filler` in `sdk.audio.agents.update()`, `sdk.audio.agents.get()`, and `sdk.audio.agents.create()`.
+- Changed field `tools[]` in `sdk.audio.agents.update()`.
+- Changed field `filler` in `sdk.audio.agents.create()`.
+- Changed field `filler` in `sdk.audio.agents.create()`.
+- Changed field `filler` in `sdk.audio.agents.create()`.
+- Changed field `filler` in `sdk.audio.agents.create()`.
+- Changed field `filler` in `sdk.audio.agents.create()`.
+- Changed field `filler` in `sdk.audio.agents.create()`.
+- Changed field `filler` in `sdk.audio.sessions.create()`.
+- Changed field `filler` in `sdk.audio.sessions.create()`.
+- Changed field `filler` in `sdk.audio.sessions.create()`.
+- Changed field `filler` in `sdk.audio.sessions.create()`.
+- Changed field `filler` in `sdk.audio.sessions.create()`.
+- Changed field `filler` in `sdk.audio.sessions.create()`.
+- Changed field `filler` in `sdk.audio.sessions.create()`.
+
+#### Beta API changes
+
+- `sdk.beta.observability.datasets`: removed `importFromPlayground()`; added `createRecords()`.
+- Removed beta operations: `sdk.beta.observability.datasets.records.judge()`, `sdk.beta.rag.searchIndexes.getDeploymentSummaries()`, `sdk.beta.rag.searchIndexes.registerDeployment()`, `sdk.beta.rag.searchIndexes.unregisterDeployment()`, `sdk.beta.rag.searchIndexes.updateIndexMetrics()`, `sdk.beta.observability.judges.judgeConversation()`, `sdk.beta.observability.judges.delete()`, `sdk.beta.observability.judges.update()`, `sdk.beta.observability.judges.fetch()`, `sdk.beta.observability.judges.create()`, and `sdk.beta.observability.judges.list()`.
+- Added variant `date-time` to response `metricValue` in `sdk.beta.observability.traces.aggregate()`, `sdk.beta.observability.spans.aggregateSpanEvaluations()`, and `sdk.beta.observability.spans.aggregate()`.
+- Removed field `eventTypePath` from request in `sdk.beta.webhooks.create()`.
+- Removed field `targetIndexes` from request in `sdk.beta.rag.ingestionPipelineConfigurations.register()`.
+- Removed enum value `organization` from request `consumerScope` in `sdk.beta.connectors.createCredentials()`.
+- Changed field `structuredContent` in `sdk.beta.connectors.callTool()`.
+
+#### Added operations
+
+Stable:
+
+- `sdk.workflows.deployments.createDeploymentArchive()`
+- `sdk.audio.sessions.update()`
+
+Beta:
+
+- `sdk.beta.billing.getSubscription()`
+- `sdk.beta.billing.getBudget()`
+- `sdk.beta.observability.spans.listPipelineResultFields()`
+- `sdk.beta.observability.evaluations.scorers.update()`
+- `sdk.beta.observability.evaluations.scorers.get()`
+- `sdk.beta.observability.evaluations.scorers.create()`
+- `sdk.beta.observability.evaluations.scorers.list()`
+
+#### Schema changes
+
+- Added enum values `datasetRecordIdConflict`, `destinationAlreadyExists`, `destinationNotFound`, `evaluationRunInputRecordConflict`, `judgeWritesFrozen`, and `ocsfNotEnabled` across beta observability traces, beta observability spans, beta observability datasets, beta observability datasets records, beta observability evaluations, beta observability evaluations projects, beta observability evaluations runs, beta observability evaluations records, beta observability evaluations optimizations, beta observability logs (57 operations).
+- Added response fields `repositoryUrl` and `lastPhaseChangedAt` across workflows deployments (8 operations).
+- Added request fields `ttl`, `name`, `namespace`, and `async` in `sdk.responses.create()` and `sdk.responses.countInputTokens()`.
+- Added response fields `misalignment`, `param`, `reason`, `type`, and `async` in `sdk.responses.create()`.
+- Added request field `workerName` in `sdk.audio.sessions.create()`.
+- Added request fields `description`, `eventIdPattern`, `eventTypePattern`, `timestampPattern`, and `urlVerificationToken` in `sdk.beta.webhooks.create()`.
+- Added request enum values `rootly` and `whatsapp` in `sdk.beta.webhooks.create()`.
+- Added response fields `description`, `eventIdPattern`, `eventTypePattern`, `timestampPattern`, and `urlVerificationToken` across beta webhooks, beta triggers (6 operations).
+- Changed response field `eventTypePath` across beta webhooks, beta triggers (6 operations).
+- Added response enum values `rootly` and `whatsapp` across beta webhooks, beta triggers (6 operations).
+- Added request field `queryParams` in `sdk.beta.connectors.createCredentials()` and `sdk.beta.connectors.updateCredentials()`.
+- Added field `status[401]` in `sdk.beta.connectors.createCredentials()` and `sdk.beta.connectors.updateCredentials()`.
+- Added response field `creatorType` across beta observability datasets, beta observability evaluations, beta observability evaluations projects, beta observability evaluations runs, beta observability evaluations optimizations (15 operations).
+- Added response fields `metadata` and `ownerType` in `sdk.beta.observability.datasets.list()`, `sdk.beta.observability.datasets.create()`, `sdk.beta.observability.datasets.update()`, and `sdk.beta.observability.datasets.fetch()`.
+- Added request field `metadata` in `sdk.beta.observability.datasets.create()`, `sdk.beta.observability.datasets.update()`, and `sdk.realtime.sessions.create()`.
+- Added response field `httpProxyEnabled` in `sdk.beta.connectors.list()`, `sdk.beta.connectors.create()`, `sdk.beta.connectors.get()`, and `sdk.beta.connectors.update()`.
+- Added request fields `splitPath` and `split` in `sdk.beta.observability.datasets.listRecords()`.
+- Added request fields `from` and `to` in `sdk.beta.observability.evaluations.listPipelines()`.
+- Added response fields `datasetQuery`, `display`, `goals`, `metricDirections`, `weightKey`, `failedRecordCount`, `recordCount`, and `metrics` in `sdk.beta.observability.evaluations.runs.search()`, `sdk.beta.observability.evaluations.runs.searchAll()`, `sdk.beta.observability.evaluations.runs.get()`, and `sdk.beta.observability.evaluations.optimizations.listTrials()`.
+- Added response fields `minCoverage`, `missing`, `coverage`, `expectedCount`, `scorerErrorCount`, `taskErrorCount`, `stdError`, and `sampleCount` across beta observability evaluations runs, beta observability evaluations records, beta observability evaluations optimizations (8 operations).
+- Added response variant `pass_at` in `sdk.beta.observability.evaluations.runs.search()`, `sdk.beta.observability.evaluations.runs.searchAll()`, `sdk.beta.observability.evaluations.runs.get()`, and `sdk.beta.observability.evaluations.optimizations.listTrials()`.
+- Added response field `config` in `sdk.beta.observability.evaluations.optimizations.list()` and `sdk.beta.observability.evaluations.optimizations.get()`.
+- Added response fields `operationName` and `toolName` in `sdk.beta.observability.spans.searchPipelineResults()`.
+- Added request field `tokenEndpointAuthMethod` in `sdk.beta.connectors.create()` and `sdk.beta.connectors.update()`.
+- Added field `status[400]` in `sdk.beta.connectors.create()` and `sdk.beta.connectors.update()`.
+- Added field `status[403]` across beta context searchIndexes (11 operations).
+- Added field `status[503]` across beta context searchIndexes (15 operations).
+- Added fields `status[402]` and `status[429]` in `sdk.beta.context.searchIndexes.search()`.
+- Added response enum value `skipped` in `sdk.beta.triggers.listEvents()`.
+- Added response field `customerId` in `sdk.beta.users.whoami()`.
+- Added response field `promptTokensDetails` across audio speech, audio transcriptions, chat, FIM, agents, embeddings (10 operations).
+- Added response variants `turn.eager_end`, `turn.end`, `turn.resume`, and `turn.start` in `sdk.audio.transcriptions.stream()`.
+- Added response enum values `turn.eagerEnd`, `turn.end`, `turn.resume`, and `turn.start` in `sdk.audio.transcriptions.stream()`.
+- Added response field `bridgeMetadata` in `sdk.audio.sessions.get()` and `sdk.audio.agents.listSessions()`.
+- Added response field `embedding` in `sdk.models.list()` and `sdk.models.retrieve()`.
+- Changed request fields `id` and `type` across chat, agents, classifiers (6 operations).
+- Added request enum values `fast` and `priority` in `sdk.chat.complete()`, `sdk.chat.stream()`, `sdk.agents.complete()`, and `sdk.agents.stream()`.
+- Changed response fields `type` and `id` across chat, FIM, agents (6 operations).
+- Added request variants `Array<EmbeddingInput>`, `AudioChunk`, and `ImageURLChunk` in `sdk.embeddings.create()`.
+- Added request field `queries` in `sdk.classifiers.moderate()`.
+- Added request field `excludeTags` in `sdk.workflows.getWorkflows()` and `sdk.workflows.getWorkflowRegistrations()`.
+- Added request field `callContext` in `sdk.workflows.executeWorkflow()`, `sdk.workflows.executeWorkflowRegistration()`, `sdk.workflows.executions.signalWorkflowExecution()`, and `sdk.workflows.executions.updateWorkflowExecution()`.
+- Added request field `excludeWorkflowTags` in `sdk.workflows.runs.listRuns()`.
+- Added response field `userId` in `sdk.workflows.schedules.getSchedules()` and `sdk.workflows.schedules.getSchedule()`.
+- Added request field `repositoryUrl` in `sdk.workflows.deployments.createDeployment()` and `sdk.workflows.deployments.updateDeployment()`.
+
+### Changes
+Based on:
+- OpenAPI Doc
+- Speakeasy CLI 1.807.0 (2.956.1) https://github.com/speakeasy-api/speakeasy
+### Generated
+- [typescript v4.0.0] .
+### Releases
+- [NPM v4.0.0] https://www.npmjs.com/package/@mistralai/mistralai/v/4.0.0 - .

@@ -7,12 +7,14 @@ import * as z from "zod/v4";
 export type CreateDatasetRequest = {
   name: string;
   description: string;
+  metadata?: { [k: string]: any } | undefined;
 };
 
 /** @internal */
 export type CreateDatasetRequest$Outbound = {
   name: string;
   description: string;
+  metadata?: { [k: string]: any } | undefined;
 };
 
 /** @internal */
@@ -22,6 +24,7 @@ export const CreateDatasetRequest$outboundSchema: z.ZodType<
 > = z.object({
   name: z.string(),
   description: z.string(),
+  metadata: z.record(z.string(), z.any()).optional(),
 });
 
 export function createDatasetRequestToJSON(

@@ -101,6 +101,7 @@ async function $do(
     "archived": payload?.archived,
     "available_in_chat_assistant": payload?.available_in_chat_assistant,
     "cursor": payload?.cursor,
+    "exclude_tags": payload?.exclude_tags,
     "include_shared": payload?.include_shared,
     "limit": payload?.limit,
     "task_queue": payload?.task_queue,

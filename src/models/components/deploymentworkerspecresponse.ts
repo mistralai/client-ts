@@ -37,6 +37,10 @@ export type DeploymentWorkerSpecResponse = {
    */
   githubUrl: string;
   type: string;
+  /**
+   * Repository the worker builds from, on GitHub or the git server, if any.
+   */
+  repositoryUrl?: string | null | undefined;
   revision?: string | null | undefined;
   /**
    * Archive the worker builds from, if any.
@@ -84,6 +88,7 @@ export const DeploymentWorkerSpecResponse$inboundSchema: z.ZodType<
 > = z.object({
   github_url: z.string(),
   type: z.string().default("workflows_worker"),
+  repository_url: z.nullable(z.string()).optional(),
   revision: z.nullable(z.string()).optional(),
   archive_id: z.nullable(z.string()).optional(),
   backend_spec: discriminatedUnion("type", {
@@ -101,6 +106,7 @@ export const DeploymentWorkerSpecResponse$inboundSchema: z.ZodType<
 }).transform((v) => {
   return remap$(v, {
     "github_url": "githubUrl",
+    "repository_url": "repositoryUrl",
     "archive_id": "archiveId",
     "backend_spec": "backendSpec",
     "restarted_at": "restartedAt",

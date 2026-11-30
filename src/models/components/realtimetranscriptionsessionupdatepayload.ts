@@ -34,11 +34,11 @@ export type RealtimeTranscriptionSessionUpdatePayload = {
    */
   diarize?: boolean | null | undefined;
   /**
-   * Anticipated phrases or terms to bias transcription towards. Set before audio starts.
+   * Anticipated phrases or terms to bias transcription towards. Replaces the current list. Can be updated after audio starts: takes effect after the next input_audio.flush, or from the next utterance if no audio was sent since the last flush.
    */
   contextBias?: Array<string> | null | undefined;
   /**
-   * ISO-639-1 code of the input audio language. Set before audio starts.
+   * BCP 47 language tag of the input audio (e.g. 'fr'). Set before audio starts.
    */
   language?: string | null | undefined;
   /**

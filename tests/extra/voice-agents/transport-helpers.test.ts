@@ -1,11 +1,9 @@
-import { expect, test, vi } from "vitest";
+import { expect, test } from "vitest";
 
 import {
-  AGENT_JOIN_TIMEOUT_MS,
   connectErrorMessage,
   isAgentOutputTrack,
   isAgentParticipant,
-  waitForAgentWithTimeout,
 } from "../../../src/extra/voice-agents/transport/transport.js";
 
 const AGENT_KIND = 3;
@@ -64,18 +62,4 @@ test("a status reported out of band maps as well as one parsed from the message"
   expect(connectErrorMessage("session-1", "token is expired", 401)).toMatch(
     /its participant token expired/,
   );
-});
-
-test("the agent join timeout is reported in seconds", async () => {
-  vi.useFakeTimers();
-  try {
-    const pending = waitForAgentWithTimeout(new Promise<void>(() => {}));
-    const rejected = expect(pending).rejects.toThrow(
-      "Agent did not join within 30s",
-    );
-    await vi.advanceTimersByTimeAsync(AGENT_JOIN_TIMEOUT_MS);
-    await rejected;
-  } finally {
-    vi.useRealTimers();
-  }
 });

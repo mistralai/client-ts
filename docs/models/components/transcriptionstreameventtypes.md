@@ -5,7 +5,7 @@
 ```typescript
 import { TranscriptionStreamEventTypes } from "@mistralai/mistralai/models/components";
 
-let value: TranscriptionStreamEventTypes = "transcription.text.delta";
+let value: TranscriptionStreamEventTypes = "turn.eager_end";
 
 // Open enum: unrecognized values are captured as Unrecognized<string>
 ```
@@ -13,5 +13,5 @@ let value: TranscriptionStreamEventTypes = "transcription.text.delta";
 ## Values
 
 ```typescript
-"transcription.language" | "transcription.segment" | "transcription.text.delta" | "transcription.done" | Unrecognized<string>
+"transcription.language" | "transcription.segment" | "transcription.text.delta" | "transcription.done" | "turn.start" | "turn.eager_end" | "turn.resume" | "turn.end" | Unrecognized<string>
 ```

@@ -10,7 +10,7 @@ import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 
 export type TurnDetectionStartEvent = {
   timeS: number;
-  type?: "turn.start" | undefined;
+  type: "turn.start";
 };
 
 /** @internal */
@@ -19,7 +19,7 @@ export const TurnDetectionStartEvent$inboundSchema: z.ZodType<
   unknown
 > = z.object({
   time_s: z.number(),
-  type: z.literal("turn.start").default("turn.start"),
+  type: z.literal("turn.start"),
 }).transform((v) => {
   return remap$(v, {
     "time_s": "timeS",
@@ -37,7 +37,7 @@ export const TurnDetectionStartEvent$outboundSchema: z.ZodType<
   TurnDetectionStartEvent
 > = z.object({
   timeS: z.number(),
-  type: z.literal("turn.start").default("turn.start" as const),
+  type: z.literal("turn.start"),
 }).transform((v) => {
   return remap$(v, {
     timeS: "time_s",

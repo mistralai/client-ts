@@ -11,5 +11,5 @@ let value: ServiceTier = "auto";
 ## Values
 
 ```typescript
-"auto" | "default" | "flex" | "scale" | "priority"
+"auto" | "default" | "flex" | "scale" | "priority" | "fast" | "ultrafast"
 ```

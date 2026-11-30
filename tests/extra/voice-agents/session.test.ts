@@ -18,10 +18,6 @@ class StubTransport implements VoiceTransport {
   async start(): Promise<void> {}
   async sendAudio(): Promise<void> {}
   async setInputEnabled(): Promise<void> {}
-  async sendSessionUpdate(): Promise<string> {
-    return "{}";
-  }
-  _addFunctionHandlers(): void {}
   async close(): Promise<void> {}
 }
 

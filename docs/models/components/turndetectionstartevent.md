@@ -6,7 +6,8 @@
 import { TurnDetectionStartEvent } from "@mistralai/mistralai/models/components";
 
 let value: TurnDetectionStartEvent = {
-  timeS: 1016.19,
+  timeS: 7801.22,
+  type: "turn.start",
 };
 ```
 
@@ -15,4 +16,4 @@ let value: TurnDetectionStartEvent = {
 | Field              | Type               | Required           | Description        |
 | ------------------ | ------------------ | ------------------ | ------------------ |
 | `timeS`            | *number*           | :heavy_check_mark: | N/A                |
-| `type`             | *"turn.start"*     | :heavy_minus_sign: | N/A                |
+| `type`             | *"turn.start"*     | :heavy_check_mark: | N/A                |

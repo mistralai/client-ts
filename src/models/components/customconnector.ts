@@ -36,6 +36,11 @@ export type CustomConnectorAuthorization =
 export type CustomConnector = {
   type: "connector";
   connectorId: string;
+  /**
+   * Deprecated: per-request connector credentials will be removed. Authenticate the connector through the Connectors API instead.
+   *
+   * @deprecated field: This will be removed in a future release, please migrate away from it as soon as possible.
+   */
   authorization?:
     | APIKeyAuth
     | OAuth2TokenAuth

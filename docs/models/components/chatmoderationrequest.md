@@ -15,5 +15,5 @@ let value: ChatModerationRequest = {
 
 | Field                                     | Type                                      | Required                                  | Description                               |
 | ----------------------------------------- | ----------------------------------------- | ----------------------------------------- | ----------------------------------------- |
-| `inputs`                                  | *components.ChatModerationRequestInputs3* | :heavy_check_mark:                        | Chat to classify                          |
+| `inputs`                                  | *components.ChatModerationRequestInputs3* | :heavy_check_mark:                        | Chat to classify.                         |
 | `model`                                   | *string*                                  | :heavy_check_mark:                        | N/A                                       |

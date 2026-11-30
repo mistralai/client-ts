@@ -5,7 +5,13 @@ import {
   type TracerProvider,
 } from "@opentelemetry/api";
 
-import type { SDKOptions } from "../../lib/config.js";
+import {
+  bearerHeader,
+  readServiceAccountToken,
+  serviceAccountTokenPath,
+  ServiceAccountTokenError,
+} from "../../hooks/service_account_auth.js";
+import { ServerGlobal, ServerList, type SDKOptions } from "../../lib/config.js";
 import type { SecurityState } from "../../lib/security.js";
 import { OTEL_SERVICE_NAME } from "./otel.js";
 import { getRegisteredTracerProvider } from "./provider.js";
@@ -17,7 +23,7 @@ import {
 } from "./redaction.js";
 
 export const MISTRAL_SDK_TELEMETRY_ENV = "MISTRAL_SDK_TELEMETRY";
-export const MISTRAL_TELEMETRY_BASE_URL = "https://api.mistral.ai";
+export const MISTRAL_TELEMETRY_BASE_URL = ServerList[ServerGlobal];
 export const MISTRAL_TELEMETRY_TRACES_PATH = "/telemetry/v1/traces";
 export const MISTRAL_TELEMETRY_ENDPOINT = createTelemetryEndpoint(MISTRAL_TELEMETRY_BASE_URL);
 export const MISTRAL_OTLP_TRACES_ENDPOINT_ENV = "MISTRAL_OTLP_TRACES_ENDPOINT";
@@ -50,19 +56,18 @@ export type TelemetryCapableTracingHook = {
 };
 
 type TelemetryContext = {
-  baseURL?: string | URL | null | undefined;
   options?: SDKOptions | undefined;
   resolvedSecurity?: SecurityState | null | undefined;
 };
 
 type ClientWithHooks = {
-  _baseURL?: string | URL | null | undefined;
   _options?: (SDKOptions & { hooks?: { beforeRequestHooks?: unknown[] } }) | undefined;
 };
 
 export type ModuleLoader = (specifier: string) => Promise<Record<string, unknown>>;
 
 export type CreateTelemetryTracerProviderOptions = {
+  /** `null` authenticates each export with the token at `MISTRAL_SA_TOKEN_PATH`. */
   apiKey: string | null | undefined;
   baseURL?: string | URL | null | undefined;
   moduleLoader?: ModuleLoader | undefined;
@@ -113,7 +118,7 @@ export async function configureTelemetry(
 
     return configureTelemetryForHook(
       hook,
-      { baseURL: client._baseURL, options: client._options },
+      { options: client._options },
       { telemetry: providerMode, replaceExisting: true, redaction },
     );
   }
@@ -280,7 +285,7 @@ async function initializeTelemetryProvider(
   const createProvider = options.createTelemetryTracerProvider ?? _createTelemetryTracerProvider;
   const provider = await createProvider({
     apiKey: await resolveApiKey(context),
-    baseURL: context.baseURL ?? context.options?.serverURL,
+    baseURL: context.options?.serverURL,
     redaction: options.redaction,
   });
 
@@ -296,10 +301,9 @@ async function initializeTelemetryProvider(
 export async function _createTelemetryTracerProvider(
   options: CreateTelemetryTracerProviderOptions,
 ): Promise<ManagedTelemetryTracerProvider> {
-  if (options.apiKey == null || options.apiKey === "") {
-    throw new TelemetryConfigurationError(
-      "Mistral telemetry requires an API key. Pass apiKey to the client or set MISTRAL_API_KEY.",
-    );
+  const apiKey = options.apiKey;
+  if (apiKey === undefined || apiKey === "") {
+    throw new TelemetryConfigurationError(MISSING_CREDENTIAL_MESSAGE);
   }
 
   const moduleLoader = options.moduleLoader ?? loadModule;
@@ -338,7 +342,9 @@ export async function _createTelemetryTracerProvider(
 
   const exporter = new OTLPTraceExporter({
     url: resolveMistralTelemetryEndpoint(options.baseURL),
-    headers: { Authorization: asBearerToken(options.apiKey) },
+    headers: apiKey === null
+      ? serviceAccountHeaders
+      : { Authorization: asBearerToken(apiKey) },
   });
   const policy = resolveRedaction(options.redaction ?? true);
   const spanExporter = policy
@@ -455,15 +461,26 @@ function resolveMistralTelemetryEnv(): TelemetryProviderMode | null {
   }
 }
 
-async function resolveApiKey(context: TelemetryContext): Promise<string> {
-  const authHeader = context.resolvedSecurity?.headers?.["Authorization"];
-  if (authHeader) {
-    return authHeader;
-  }
+const MISSING_CREDENTIAL_MESSAGE =
+  "Mistral telemetry requires an API key or a service-account token. Pass apiKey to the " +
+  "client, set MISTRAL_SA_TOKEN_PATH, or set MISTRAL_API_KEY.";
 
+/**
+ * Return the API key telemetry exports with, or `null` for the service-account token.
+ *
+ * Follows the precedence of API calls: an explicit `apiKey`, then the token at
+ * `MISTRAL_SA_TOKEN_PATH`, then `MISTRAL_API_KEY`. `resolvedSecurity` cannot be used
+ * first: the generated client fills it from `MISTRAL_API_KEY` too, which would rank the
+ * env key above the service-account token.
+ */
+async function resolveApiKey(context: TelemetryContext): Promise<string | null> {
   const apiKey = await resolveApiKeySource(context.options?.apiKey);
   if (apiKey) {
     return apiKey;
+  }
+
+  if (serviceAccountTokenPath() !== null) {
+    return null;
   }
 
   const envApiKey = readEnv("MISTRAL_API_KEY");
@@ -471,9 +488,23 @@ async function resolveApiKey(context: TelemetryContext): Promise<string> {
     return envApiKey;
   }
 
-  throw new TelemetryConfigurationError(
-    "Mistral telemetry requires an API key. Pass apiKey to the client or set MISTRAL_API_KEY.",
-  );
+  throw new TelemetryConfigurationError(MISSING_CREDENTIAL_MESSAGE);
+}
+
+/**
+ * Exporter headers that authenticate each export with the current service-account token.
+ *
+ * The OTLP exporter calls this before every export, so token rotation is picked up. A
+ * token read failure fails that export only; the exporter reports it.
+ */
+async function serviceAccountHeaders(): Promise<Record<string, string>> {
+  const token = await readServiceAccountToken();
+  if (token === null) {
+    throw new ServiceAccountTokenError(
+      "MISTRAL_SA_TOKEN_PATH is no longer set; cannot authenticate the telemetry export.",
+    );
+  }
+  return { Authorization: bearerHeader(token) };
 }
 
 async function resolveApiKeySource(
@@ -485,6 +516,12 @@ async function resolveApiKeySource(
   return typeof source === "function" ? source() : source;
 }
 
+/**
+ * Return the OTLP traces endpoint: `MISTRAL_OTLP_TRACES_ENDPOINT` when it is set,
+ * otherwise the traces path appended to `baseURL`, otherwise the global endpoint.
+ * `baseURL` is only ever the client's explicit `serverURL`: the named regional
+ * servers do not serve the telemetry route.
+ */
 function resolveMistralTelemetryEndpoint(baseURL?: string | URL | null): string {
   const endpoint = readEnv(MISTRAL_OTLP_TRACES_ENDPOINT_ENV)?.trim();
   if (endpoint) {
@@ -497,7 +534,7 @@ function resolveMistralTelemetryEndpoint(baseURL?: string | URL | null): string 
 }
 
 function createTelemetryEndpoint(baseURL: string | URL): string {
-  return new URL(MISTRAL_TELEMETRY_TRACES_PATH, baseURL).toString();
+  return `${`${baseURL}`.trim().replace(/\/+$/, "")}${MISTRAL_TELEMETRY_TRACES_PATH}`;
 }
 
 async function attachTelemetryProvider(

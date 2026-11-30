@@ -33,7 +33,7 @@ import { Result } from "../types/fp.js";
  * @remarks
  * Retrieve a service account.
  *
- * Requires the Workspace admin (`workspace_admin`) role.
+ * Requires the `see_all_workspace_service_accounts` or `read_workspace_service_account` permission.
  */
 export function betaServiceAccountsGet(
   client: MistralCore,

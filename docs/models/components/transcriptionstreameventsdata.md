@@ -44,3 +44,40 @@ const value: components.TranscriptionStreamTextDelta = {
 };
 ```
 
+### `components.TurnDetectionEagerEndEvent`
+
+```typescript
+const value: components.TurnDetectionEagerEndEvent = {
+  timeS: 7906.44,
+  type: "turn.eager_end",
+};
+```
+
+### `components.TurnDetectionEndEvent`
+
+```typescript
+const value: components.TurnDetectionEndEvent = {
+  timeS: 6678.63,
+  type: "turn.end",
+  endReason: "threshold",
+};
+```
+
+### `components.TurnDetectionResumeEvent`
+
+```typescript
+const value: components.TurnDetectionResumeEvent = {
+  timeS: 620.27,
+  type: "turn.resume",
+};
+```
+
+### `components.TurnDetectionStartEvent`
+
+```typescript
+const value: components.TurnDetectionStartEvent = {
+  timeS: 7801.22,
+  type: "turn.start",
+};
+```
+

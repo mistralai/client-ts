@@ -11,6 +11,14 @@ export type GetDatasetRecordsV1ObservabilityDatasetsDatasetIdRecordsGetRequest =
      * Dataset UUID or workspace-scoped slug. UUID-shaped values are always interpreted as dataset IDs.
      */
     datasetId: string;
+    /**
+     * Only the records of this split: those whose label at `split_path` equals it, as text.
+     */
+    split?: string | null | undefined;
+    /**
+     * Where the split label is read in each record: `payload` or `properties`, then the nested keys, separated by dots. Only used with `split`.
+     */
+    splitPath?: string | undefined;
     pageSize?: number | undefined;
     page?: number | undefined;
   };
@@ -19,6 +27,8 @@ export type GetDatasetRecordsV1ObservabilityDatasetsDatasetIdRecordsGetRequest =
 export type GetDatasetRecordsV1ObservabilityDatasetsDatasetIdRecordsGetRequest$Outbound =
   {
     dataset_id: string;
+    split?: string | null | undefined;
+    split_path: string;
     page_size: number;
     page: number;
   };
@@ -30,11 +40,14 @@ export const GetDatasetRecordsV1ObservabilityDatasetsDatasetIdRecordsGetRequest$
     GetDatasetRecordsV1ObservabilityDatasetsDatasetIdRecordsGetRequest
   > = z.object({
     datasetId: z.string(),
+    split: z.nullable(z.string()).optional(),
+    splitPath: z.string().default("properties.split"),
     pageSize: z.int().default(50),
     page: z.int().default(1),
   }).transform((v) => {
     return remap$(v, {
       datasetId: "dataset_id",
+      splitPath: "split_path",
       pageSize: "page_size",
     });
   });

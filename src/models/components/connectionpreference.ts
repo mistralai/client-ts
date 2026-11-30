@@ -17,6 +17,10 @@ export type ConnectionPreference = {
   toolConfiguration: ToolExecutionConfiguration;
   consumerType?: ConsumerType | null | undefined;
   /**
+   * Whether raw HTTP calls through this connector are allowed at this level. Only applies to HTTP connectors: null when the level has no opinion, always the case for other connectors. False at any level switches them off for this level and the ones below.
+   */
+  httpProxyEnabled?: boolean | null | undefined;
+  /**
    * Deprecated: always `default`, a connection holds a single preference.
    *
    * @deprecated field: This will be removed in a future release, please migrate away from it as soon as possible.
@@ -37,12 +41,14 @@ export const ConnectionPreference$inboundSchema: z.ZodType<
 > = z.object({
   tool_configuration: ToolExecutionConfiguration$inboundSchema,
   consumer_type: z.nullable(ConsumerType$inboundSchema).optional(),
+  http_proxy_enabled: z.nullable(z.boolean()).optional(),
   name: z.string().default("default"),
   is_default: z.nullable(z.boolean()).optional(),
 }).transform((v) => {
   return remap$(v, {
     "tool_configuration": "toolConfiguration",
     "consumer_type": "consumerType",
+    "http_proxy_enabled": "httpProxyEnabled",
     "is_default": "isDefault",
   });
 });

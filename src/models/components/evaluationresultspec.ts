@@ -11,14 +11,20 @@ import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 import {
   EvaluationBooleanResultSpec,
   EvaluationBooleanResultSpec$inboundSchema,
+  EvaluationBooleanResultSpec$Outbound,
+  EvaluationBooleanResultSpec$outboundSchema,
 } from "./evaluationbooleanresultspec.js";
 import {
   EvaluationCategoricalResultSpec,
   EvaluationCategoricalResultSpec$inboundSchema,
+  EvaluationCategoricalResultSpec$Outbound,
+  EvaluationCategoricalResultSpec$outboundSchema,
 } from "./evaluationcategoricalresultspec.js";
 import {
   EvaluationNumericResultSpec,
   EvaluationNumericResultSpec$inboundSchema,
+  EvaluationNumericResultSpec$Outbound,
+  EvaluationNumericResultSpec$outboundSchema,
 } from "./evaluationnumericresultspec.js";
 
 export type EvaluationResultSpec =
@@ -36,7 +42,29 @@ export const EvaluationResultSpec$inboundSchema: z.ZodType<
   categorical: EvaluationCategoricalResultSpec$inboundSchema,
   numeric: EvaluationNumericResultSpec$inboundSchema,
 });
+/** @internal */
+export type EvaluationResultSpec$Outbound =
+  | EvaluationBooleanResultSpec$Outbound
+  | EvaluationCategoricalResultSpec$Outbound
+  | EvaluationNumericResultSpec$Outbound;
 
+/** @internal */
+export const EvaluationResultSpec$outboundSchema: z.ZodType<
+  EvaluationResultSpec$Outbound,
+  EvaluationResultSpec
+> = z.union([
+  EvaluationBooleanResultSpec$outboundSchema,
+  EvaluationCategoricalResultSpec$outboundSchema,
+  EvaluationNumericResultSpec$outboundSchema,
+]);
+
+export function evaluationResultSpecToJSON(
+  evaluationResultSpec: EvaluationResultSpec,
+): string {
+  return JSON.stringify(
+    EvaluationResultSpec$outboundSchema.parse(evaluationResultSpec),
+  );
+}
 export function evaluationResultSpecFromJSON(
   jsonString: string,
 ): SafeParseResult<EvaluationResultSpec, SDKValidationError> {

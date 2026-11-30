@@ -11,6 +11,10 @@ export const TranscriptionStreamEventTypes = {
   TranscriptionSegment: "transcription.segment",
   TranscriptionTextDelta: "transcription.text.delta",
   TranscriptionDone: "transcription.done",
+  TurnStart: "turn.start",
+  TurnEagerEnd: "turn.eager_end",
+  TurnResume: "turn.resume",
+  TurnEnd: "turn.end",
 } as const;
 export type TranscriptionStreamEventTypes = OpenEnum<
   typeof TranscriptionStreamEventTypes

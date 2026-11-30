@@ -31,7 +31,7 @@ import { Result } from "../types/fp.js";
  */
 export function classifiersModerate(
   client: MistralCore,
-  request: components.ClassificationRequest,
+  request: components.ModerationRequest,
   options?: RequestOptions,
 ): APIPromise<
   Result<
@@ -56,7 +56,7 @@ export function classifiersModerate(
 
 async function $do(
   client: MistralCore,
-  request: components.ClassificationRequest,
+  request: components.ModerationRequest,
   options?: RequestOptions,
 ): Promise<
   [
@@ -77,7 +77,7 @@ async function $do(
 > {
   const parsed = safeParse(
     request,
-    (value) => components.ClassificationRequest$outboundSchema.parse(value),
+    (value) => components.ModerationRequest$outboundSchema.parse(value),
     "Input validation failed",
   );
   if (!parsed.ok) {

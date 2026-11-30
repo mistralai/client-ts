@@ -1,0 +1,20 @@
+# CreateDatasetRecordsItem
+
+## Example Usage
+
+```typescript
+import { CreateDatasetRecordsItem } from "@mistralai/mistralai/models/components";
+
+let value: CreateDatasetRecordsItem = {
+  payload: {},
+};
+```
+
+## Fields
+
+| Field                                                                                                                                                            | Type                                                                                                                                                             | Required                                                                                                                                                         | Description                                                                                                                                                      |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `payload`                                                                                                                                                        | Record<string, *any*>                                                                                                                                            | :heavy_check_mark:                                                                                                                                               | Caller-authored input object stored on a dataset record.                                                                                                         |
+| `properties`                                                                                                                                                     | Record<string, *any*>                                                                                                                                            | :heavy_minus_sign:                                                                                                                                               | N/A                                                                                                                                                              |
+| `source`                                                                                                                                                         | [components.CreateDatasetRecordsItemSource](../../models/components/createdatasetrecordsitemsource.md)                                                           | :heavy_minus_sign:                                                                                                                                               | Caller-declared channel that initiated record creation. This value does not certify that the payload is an unmodified copy of its source.                        |
+| `id`                                                                                                                                                             | *string*                                                                                                                                                         | :heavy_minus_sign:                                                                                                                                               | Optional client-generated record ID, to retry safely: a record with this ID that already exists in the dataset is returned as is instead of being created again. |

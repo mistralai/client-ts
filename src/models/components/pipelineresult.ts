@@ -12,6 +12,8 @@ export type PipelineResult = {
   traceId: string;
   spanId: string;
   spanName: string;
+  operationName: string;
+  toolName: string;
   durationNs: number;
   evaluatedAt: Date;
   judgeScores: { [k: string]: number };
@@ -25,6 +27,8 @@ export const PipelineResult$inboundSchema: z.ZodType<PipelineResult, unknown> =
     trace_id: z.string(),
     span_id: z.string(),
     span_name: z.string(),
+    operation_name: z.string(),
+    tool_name: z.string(),
     duration_ns: z.int(),
     evaluated_at: z.iso.datetime({ offset: true }).transform(v => new Date(v)),
     judge_scores: z.record(z.string(), z.number()),
@@ -35,6 +39,8 @@ export const PipelineResult$inboundSchema: z.ZodType<PipelineResult, unknown> =
       "trace_id": "traceId",
       "span_id": "spanId",
       "span_name": "spanName",
+      "operation_name": "operationName",
+      "tool_name": "toolName",
       "duration_ns": "durationNs",
       "evaluated_at": "evaluatedAt",
       "judge_scores": "judgeScores",

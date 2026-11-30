@@ -12,7 +12,8 @@ let value: ResponsesInputFileContentResponsesPromptCacheBreakpoint = {
 
 ## Fields
 
-| Field                  | Type                   | Required               | Description            |
-| ---------------------- | ---------------------- | ---------------------- | ---------------------- |
-| `mode`                 | *"explicit"*           | :heavy_check_mark:     | N/A                    |
-| `additionalProperties` | Record<string, *any*>  | :heavy_minus_sign:     | N/A                    |
+| Field                                                                                              | Type                                                                                               | Required                                                                                           | Description                                                                                        |
+| -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `mode`                                                                                             | *"explicit"*                                                                                       | :heavy_check_mark:                                                                                 | N/A                                                                                                |
+| `ttl`                                                                                              | [components.ResponsesInputFileContentTtl](../../models/components/responsesinputfilecontentttl.md) | :heavy_minus_sign:                                                                                 | N/A                                                                                                |
+| `additionalProperties`                                                                             | Record<string, *any*>                                                                              | :heavy_minus_sign:                                                                                 | N/A                                                                                                |

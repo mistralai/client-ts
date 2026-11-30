@@ -3,19 +3,22 @@
  */
 
 import * as z from "zod/v4";
-import { ClosedEnum } from "../../types/enums.js";
+import * as openEnums from "../../types/enums.js";
+import { OpenEnum } from "../../types/enums.js";
 
 export const TurnDetectionEndReason = {
   Threshold: "threshold",
   Timeout: "timeout",
 } as const;
-export type TurnDetectionEndReason = ClosedEnum<typeof TurnDetectionEndReason>;
+export type TurnDetectionEndReason = OpenEnum<typeof TurnDetectionEndReason>;
 
 /** @internal */
-export const TurnDetectionEndReason$inboundSchema: z.ZodEnum<
-  typeof TurnDetectionEndReason
-> = z.enum(TurnDetectionEndReason);
+export const TurnDetectionEndReason$inboundSchema: z.ZodType<
+  TurnDetectionEndReason,
+  unknown
+> = openEnums.inboundSchema(TurnDetectionEndReason);
 /** @internal */
-export const TurnDetectionEndReason$outboundSchema: z.ZodEnum<
-  typeof TurnDetectionEndReason
-> = TurnDetectionEndReason$inboundSchema;
+export const TurnDetectionEndReason$outboundSchema: z.ZodType<
+  string,
+  TurnDetectionEndReason
+> = openEnums.outboundSchema(TurnDetectionEndReason);

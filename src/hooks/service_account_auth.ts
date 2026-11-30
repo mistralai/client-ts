@@ -11,7 +11,7 @@ export class ServiceAccountTokenError extends Error {
   }
 }
 
-function serviceAccountTokenPath(): string | null {
+export function serviceAccountTokenPath(): string | null {
   const globals = globalThis as {
     process?: { env?: Record<string, string | undefined> };
   };

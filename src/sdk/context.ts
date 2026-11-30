@@ -3,11 +3,11 @@
  */
 
 import { ClientSDK } from "../lib/sdks.js";
-import { ContextSearchIndexes } from "./contextsearchindexes.js";
+import { SearchIndexes } from "./searchindexes.js";
 
 export class Context extends ClientSDK {
-  private _searchIndexes?: ContextSearchIndexes;
-  get searchIndexes(): ContextSearchIndexes {
-    return (this._searchIndexes ??= new ContextSearchIndexes(this._options));
+  private _searchIndexes?: SearchIndexes;
+  get searchIndexes(): SearchIndexes {
+    return (this._searchIndexes ??= new SearchIndexes(this._options));
   }
 }

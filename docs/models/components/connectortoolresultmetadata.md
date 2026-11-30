@@ -15,6 +15,6 @@ let value: ConnectorToolResultMetadata = {};
 | Field                  | Type                   | Required               | Description            |
 | ---------------------- | ---------------------- | ---------------------- | ---------------------- |
 | `isError`              | *boolean*              | :heavy_minus_sign:     | N/A                    |
-| `structuredContent`    | Record<string, *any*>  | :heavy_minus_sign:     | N/A                    |
+| `structuredContent`    | *any*                  | :heavy_minus_sign:     | N/A                    |
 | `meta`                 | Record<string, *any*>  | :heavy_minus_sign:     | N/A                    |
 | `additionalProperties` | Record<string, *any*>  | :heavy_minus_sign:     | N/A                    |

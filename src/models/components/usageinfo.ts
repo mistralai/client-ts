@@ -7,12 +7,19 @@ import { remap as remap$ } from "../../lib/primitives.js";
 import { safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
+import {
+  PromptTokensDetails,
+  PromptTokensDetails$inboundSchema,
+  PromptTokensDetails$Outbound,
+  PromptTokensDetails$outboundSchema,
+} from "./prompttokensdetails.js";
 
 export type UsageInfo = {
   promptTokens?: number | undefined;
   completionTokens?: number | undefined;
   totalTokens?: number | undefined;
   promptAudioSeconds?: number | null | undefined;
+  promptTokensDetails?: PromptTokensDetails | null | undefined;
   /**
    * The service tier at which the request was processed: standard or priority.
    */
@@ -26,6 +33,8 @@ export const UsageInfo$inboundSchema: z.ZodType<UsageInfo, unknown> = z.object({
   completion_tokens: z.int().default(0),
   total_tokens: z.int().default(0),
   prompt_audio_seconds: z.nullable(z.int()).optional(),
+  prompt_tokens_details: z.nullable(PromptTokensDetails$inboundSchema)
+    .optional(),
   service_tier: z.nullable(z.string()).optional(),
 }).catchall(z.any()).transform((v) => {
   return remap$(v, {
@@ -33,6 +42,7 @@ export const UsageInfo$inboundSchema: z.ZodType<UsageInfo, unknown> = z.object({
     "completion_tokens": "completionTokens",
     "total_tokens": "totalTokens",
     "prompt_audio_seconds": "promptAudioSeconds",
+    "prompt_tokens_details": "promptTokensDetails",
     "service_tier": "serviceTier",
   });
 });
@@ -42,6 +52,7 @@ export type UsageInfo$Outbound = {
   completion_tokens: number;
   total_tokens: number;
   prompt_audio_seconds?: number | null | undefined;
+  prompt_tokens_details?: PromptTokensDetails$Outbound | null | undefined;
   service_tier?: string | null | undefined;
   [additionalProperties: string]: unknown;
 };
@@ -55,6 +66,8 @@ export const UsageInfo$outboundSchema: z.ZodType<
   completionTokens: z.int().default(0),
   totalTokens: z.int().default(0),
   promptAudioSeconds: z.nullable(z.int()).optional(),
+  promptTokensDetails: z.nullable(PromptTokensDetails$outboundSchema)
+    .optional(),
   serviceTier: z.nullable(z.string()).optional(),
 }).catchall(z.any()).transform((v) => {
   return {
@@ -63,6 +76,7 @@ export const UsageInfo$outboundSchema: z.ZodType<
       completionTokens: "completion_tokens",
       totalTokens: "total_tokens",
       promptAudioSeconds: "prompt_audio_seconds",
+      promptTokensDetails: "prompt_tokens_details",
       serviceTier: "service_tier",
     }),
   };

@@ -10,23 +10,60 @@ import {
   FunctionRequest$outboundSchema,
 } from "./functionrequest.js";
 import {
+  GeneratedToolFiller,
+  GeneratedToolFiller$Outbound,
+  GeneratedToolFiller$outboundSchema,
+} from "./generatedtoolfiller.js";
+import {
   StaticToolFiller,
   StaticToolFiller$Outbound,
   StaticToolFiller$outboundSchema,
 } from "./statictoolfiller.js";
 
+export type VoiceAgentFunctionToolRequestFiller =
+  | GeneratedToolFiller
+  | StaticToolFiller;
+
 export type VoiceAgentFunctionToolRequest = {
   type: "function";
   function: FunctionRequest;
-  filler?: StaticToolFiller | null | undefined;
+  filler?: GeneratedToolFiller | StaticToolFiller | null | undefined;
   timeoutMs?: number | null | undefined;
 };
+
+/** @internal */
+export type VoiceAgentFunctionToolRequestFiller$Outbound =
+  | GeneratedToolFiller$Outbound
+  | StaticToolFiller$Outbound;
+
+/** @internal */
+export const VoiceAgentFunctionToolRequestFiller$outboundSchema: z.ZodType<
+  VoiceAgentFunctionToolRequestFiller$Outbound,
+  VoiceAgentFunctionToolRequestFiller
+> = z.union([
+  GeneratedToolFiller$outboundSchema,
+  StaticToolFiller$outboundSchema,
+]);
+
+export function voiceAgentFunctionToolRequestFillerToJSON(
+  voiceAgentFunctionToolRequestFiller: VoiceAgentFunctionToolRequestFiller,
+): string {
+  return JSON.stringify(
+    VoiceAgentFunctionToolRequestFiller$outboundSchema.parse(
+      voiceAgentFunctionToolRequestFiller,
+    ),
+  );
+}
 
 /** @internal */
 export type VoiceAgentFunctionToolRequest$Outbound = {
   type: "function";
   function: FunctionRequest$Outbound;
-  filler?: StaticToolFiller$Outbound | null | undefined;
+  filler?:
+    | GeneratedToolFiller$Outbound
+    | StaticToolFiller$Outbound
+    | null
+    | undefined;
   timeout_ms?: number | null | undefined;
 };
 
@@ -37,7 +74,12 @@ export const VoiceAgentFunctionToolRequest$outboundSchema: z.ZodType<
 > = z.object({
   type: z.literal("function"),
   function: FunctionRequest$outboundSchema,
-  filler: z.nullable(StaticToolFiller$outboundSchema).optional(),
+  filler: z.nullable(
+    z.union([
+      GeneratedToolFiller$outboundSchema,
+      StaticToolFiller$outboundSchema,
+    ]),
+  ).optional(),
   timeoutMs: z.nullable(z.int()).optional(),
 }).transform((v) => {
   return remap$(v, {

@@ -4,17 +4,11 @@
 
 import { ClientSDK } from "../lib/sdks.js";
 import { IngestionPipelineConfigurations } from "./ingestionpipelineconfigurations.js";
-import { RagSearchIndexes } from "./ragsearchindexes.js";
 
 export class Rag extends ClientSDK {
   private _ingestionPipelineConfigurations?: IngestionPipelineConfigurations;
   get ingestionPipelineConfigurations(): IngestionPipelineConfigurations {
     return (this._ingestionPipelineConfigurations ??=
       new IngestionPipelineConfigurations(this._options));
-  }
-
-  private _searchIndexes?: RagSearchIndexes;
-  get searchIndexes(): RagSearchIndexes {
-    return (this._searchIndexes ??= new RagSearchIndexes(this._options));
   }
 }

@@ -25,3 +25,4 @@ let value: ScalarStatisticValue = {
 | `type`             | *"scalar"*         | :heavy_minus_sign: | N/A                |
 | `id`               | *string*           | :heavy_check_mark: | N/A                |
 | `value`            | *number*           | :heavy_minus_sign: | N/A                |
+| `sampleCount`      | *number*           | :heavy_minus_sign: | N/A                |

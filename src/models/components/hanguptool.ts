@@ -4,8 +4,16 @@
 
 import * as z from "zod/v4";
 import { safeParse } from "../../lib/schemas.js";
+import * as discriminatedUnionTypes from "../../types/discriminatedUnion.js";
+import { discriminatedUnion } from "../../types/discriminatedUnion.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
+import {
+  GeneratedToolFiller,
+  GeneratedToolFiller$inboundSchema,
+  GeneratedToolFiller$Outbound,
+  GeneratedToolFiller$outboundSchema,
+} from "./generatedtoolfiller.js";
 import {
   StaticToolFiller,
   StaticToolFiller$inboundSchema,
@@ -13,21 +21,79 @@ import {
   StaticToolFiller$outboundSchema,
 } from "./statictoolfiller.js";
 
+export type HangUpToolFiller =
+  | GeneratedToolFiller
+  | StaticToolFiller
+  | discriminatedUnionTypes.Unknown<"type">;
+
 export type HangUpTool = {
   type: "hang_up";
-  filler?: StaticToolFiller | null | undefined;
+  filler?:
+    | GeneratedToolFiller
+    | StaticToolFiller
+    | discriminatedUnionTypes.Unknown<"type">
+    | null
+    | undefined;
 };
+
+/** @internal */
+export const HangUpToolFiller$inboundSchema: z.ZodType<
+  HangUpToolFiller,
+  unknown
+> = discriminatedUnion("type", {
+  generated: GeneratedToolFiller$inboundSchema,
+  static: StaticToolFiller$inboundSchema,
+});
+/** @internal */
+export type HangUpToolFiller$Outbound =
+  | GeneratedToolFiller$Outbound
+  | StaticToolFiller$Outbound;
+
+/** @internal */
+export const HangUpToolFiller$outboundSchema: z.ZodType<
+  HangUpToolFiller$Outbound,
+  HangUpToolFiller
+> = z.union([
+  GeneratedToolFiller$outboundSchema,
+  StaticToolFiller$outboundSchema,
+]);
+
+export function hangUpToolFillerToJSON(
+  hangUpToolFiller: HangUpToolFiller,
+): string {
+  return JSON.stringify(
+    HangUpToolFiller$outboundSchema.parse(hangUpToolFiller),
+  );
+}
+export function hangUpToolFillerFromJSON(
+  jsonString: string,
+): SafeParseResult<HangUpToolFiller, SDKValidationError> {
+  return safeParse(
+    jsonString,
+    (x) => HangUpToolFiller$inboundSchema.parse(JSON.parse(x)),
+    `Failed to parse 'HangUpToolFiller' from JSON`,
+  );
+}
 
 /** @internal */
 export const HangUpTool$inboundSchema: z.ZodType<HangUpTool, unknown> = z
   .object({
     type: z.literal("hang_up"),
-    filler: z.nullable(StaticToolFiller$inboundSchema).optional(),
+    filler: z.nullable(
+      discriminatedUnion("type", {
+        generated: GeneratedToolFiller$inboundSchema,
+        static: StaticToolFiller$inboundSchema,
+      }),
+    ).optional(),
   });
 /** @internal */
 export type HangUpTool$Outbound = {
   type: "hang_up";
-  filler?: StaticToolFiller$Outbound | null | undefined;
+  filler?:
+    | GeneratedToolFiller$Outbound
+    | StaticToolFiller$Outbound
+    | null
+    | undefined;
 };
 
 /** @internal */
@@ -36,7 +102,12 @@ export const HangUpTool$outboundSchema: z.ZodType<
   HangUpTool
 > = z.object({
   type: z.literal("hang_up"),
-  filler: z.nullable(StaticToolFiller$outboundSchema).optional(),
+  filler: z.nullable(
+    z.union([
+      GeneratedToolFiller$outboundSchema,
+      StaticToolFiller$outboundSchema,
+    ]),
+  ).optional(),
 });
 
 export function hangUpToolToJSON(hangUpTool: HangUpTool): string {

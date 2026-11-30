@@ -9,14 +9,14 @@ import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 
 export type AudioChunk = {
-  type: "input_audio";
+  type?: "input_audio" | undefined;
   inputAudio: string;
 };
 
 /** @internal */
 export const AudioChunk$inboundSchema: z.ZodType<AudioChunk, unknown> = z
   .object({
-    type: z.literal("input_audio"),
+    type: z.literal("input_audio").default("input_audio"),
     input_audio: z.string(),
   }).transform((v) => {
     return remap$(v, {
@@ -34,7 +34,7 @@ export const AudioChunk$outboundSchema: z.ZodType<
   AudioChunk$Outbound,
   AudioChunk
 > = z.object({
-  type: z.literal("input_audio"),
+  type: z.literal("input_audio").default("input_audio" as const),
   inputAudio: z.string(),
 }).transform((v) => {
   return remap$(v, {

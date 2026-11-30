@@ -138,10 +138,7 @@ export class TracingHook implements SDKInitHook, BeforeRequestHook, AfterSuccess
       return request;
     }
 
-    const telemetry = await getTelemetryModule();
-    const telemetryConfigured = telemetry
-      ? await telemetry.configureTelemetryForHook(this, hookCtx)
-      : false;
+    const telemetryConfigured = await this.#configureTelemetry(hookCtx);
     const shouldTrace = telemetryConfigured ||
       this.tracerProvider !== undefined ||
       this._telemetryUseGlobalProvider ||
@@ -168,6 +165,36 @@ export class TracingHook implements SDKInitHook, BeforeRequestHook, AfterSuccess
     this.#requestContexts.set(tracedRequest, observability.getSpanContext(span));
 
     return tracedRequest;
+  }
+
+  /**
+   * Auto-configure telemetry, disabling it for this client if that fails.
+   *
+   * Telemetry must never fail the API call it observes: a setup error (no
+   * credential, missing optional dependencies, invalid setting) is logged once
+   * and the client keeps working without telemetry. An explicit
+   * `configureTelemetry(client)` call still throws.
+   */
+  async #configureTelemetry(hookCtx: BeforeRequestContext): Promise<boolean> {
+    const telemetry = await getTelemetryModule();
+    if (!telemetry) {
+      return false;
+    }
+
+    try {
+      return await telemetry.configureTelemetryForHook(this, hookCtx);
+    } catch (error) {
+      // Concurrent first requests share the failed initialization: warn once.
+      if (this._telemetryAutoDisabled) {
+        return false;
+      }
+      this._telemetryAutoDisabled = true;
+      console.warn(
+        "Mistral SDK telemetry is disabled for this client because it could not be configured: " +
+          (error instanceof Error ? error.message : String(error)),
+      );
+      return false;
+    }
   }
 
   async afterSuccess(

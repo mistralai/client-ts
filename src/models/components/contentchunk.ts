@@ -70,7 +70,7 @@ export type ContentChunk =
   | (ReferenceChunk & { type: "reference" })
   | (FileChunk & { type: "file" })
   | (ThinkChunk & { type: "thinking" })
-  | AudioChunk
+  | (AudioChunk & { type: "input_audio" })
   | ResourceChunk
   | ResourceLinkChunk
   | discriminatedUnionTypes.Unknown<"type">;
@@ -92,7 +92,9 @@ export const ContentChunk$inboundSchema: z.ZodType<ContentChunk, unknown> =
     thinking: ThinkChunk$inboundSchema.and(
       z.object({ type: z.literal("thinking") }),
     ),
-    input_audio: AudioChunk$inboundSchema,
+    input_audio: AudioChunk$inboundSchema.and(
+      z.object({ type: z.literal("input_audio") }),
+    ),
     resource: ResourceChunk$inboundSchema,
     resource_link: ResourceLinkChunk$inboundSchema,
   });
@@ -104,7 +106,7 @@ export type ContentChunk$Outbound =
   | (ReferenceChunk$Outbound & { type: "reference" })
   | (FileChunk$Outbound & { type: "file" })
   | (ThinkChunk$Outbound & { type: "thinking" })
-  | AudioChunk$Outbound
+  | (AudioChunk$Outbound & { type: "input_audio" })
   | ResourceChunk$Outbound
   | ResourceLinkChunk$Outbound;
 
@@ -121,7 +123,7 @@ export const ContentChunk$outboundSchema: z.ZodType<
   ReferenceChunk$outboundSchema.and(z.object({ type: z.literal("reference") })),
   FileChunk$outboundSchema.and(z.object({ type: z.literal("file") })),
   ThinkChunk$outboundSchema.and(z.object({ type: z.literal("thinking") })),
-  AudioChunk$outboundSchema,
+  AudioChunk$outboundSchema.and(z.object({ type: z.literal("input_audio") })),
   ResourceChunk$outboundSchema,
   ResourceLinkChunk$outboundSchema,
 ]);

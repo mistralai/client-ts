@@ -21,6 +21,10 @@ export type NumericStatistics = {
   max?: number | null | undefined;
   std?: number | null | undefined;
   count: number;
+  expectedCount?: number | null | undefined;
+  taskErrorCount?: number | null | undefined;
+  scorerErrorCount?: number | null | undefined;
+  stdError?: number | null | undefined;
 };
 
 /** @internal */
@@ -36,9 +40,17 @@ export const NumericStatistics$inboundSchema: z.ZodType<
   max: z.nullable(z.number()).optional(),
   std: z.nullable(z.number()).optional(),
   count: z.int().default(0),
+  expected_count: z.nullable(z.int()).optional(),
+  task_error_count: z.nullable(z.int()).optional(),
+  scorer_error_count: z.nullable(z.int()).optional(),
+  std_error: z.nullable(z.number()).optional(),
 }).transform((v) => {
   return remap$(v, {
     "sample_count": "sampleCount",
+    "expected_count": "expectedCount",
+    "task_error_count": "taskErrorCount",
+    "scorer_error_count": "scorerErrorCount",
+    "std_error": "stdError",
   });
 });
 

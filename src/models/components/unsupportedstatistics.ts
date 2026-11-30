@@ -3,6 +3,7 @@
  */
 
 import * as z from "zod/v4";
+import { remap as remap$ } from "../../lib/primitives.js";
 import { safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
@@ -10,6 +11,9 @@ import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 export type UnsupportedStatistics = {
   type: "unsupported";
   count: number;
+  expectedCount?: number | null | undefined;
+  taskErrorCount?: number | null | undefined;
+  scorerErrorCount?: number | null | undefined;
 };
 
 /** @internal */
@@ -19,6 +23,15 @@ export const UnsupportedStatistics$inboundSchema: z.ZodType<
 > = z.object({
   type: z.literal("unsupported").default("unsupported"),
   count: z.int(),
+  expected_count: z.nullable(z.int()).optional(),
+  task_error_count: z.nullable(z.int()).optional(),
+  scorer_error_count: z.nullable(z.int()).optional(),
+}).transform((v) => {
+  return remap$(v, {
+    "expected_count": "expectedCount",
+    "task_error_count": "taskErrorCount",
+    "scorer_error_count": "scorerErrorCount",
+  });
 });
 
 export function unsupportedStatisticsFromJSON(

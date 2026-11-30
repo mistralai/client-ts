@@ -124,7 +124,7 @@ export type AgentsCompletionStreamRequest = {
     | UserMessage
   >;
   /**
-   * Specify the format that the model must output. By default it will use `{ "type": "text" }`. Setting to `{ "type": "json_object" }` enables JSON mode, which guarantees the message the model generates is in JSON. When using JSON mode you MUST also instruct the model to produce JSON yourself with a system or a user message. Setting to `{ "type": "json_schema" }` enables JSON schema mode, which guarantees the message the model generates is in JSON and follows the schema you provide.
+   * Specify the format that the model must output. By default it will use `{ "type": "text" }`. Setting to `{ "type": "json_object" }` enables JSON mode, which guarantees the message the model generates is in JSON. When using JSON mode you MUST also instruct the model to produce JSON yourself with a system or a user message. Setting to `{ "type": "json_schema" }` enables JSON schema mode, which guarantees the message the model generates is in JSON and follows the schema you provide. Note: on third-party models (for example GLM), the schema is still enforced, but field descriptions may not influence the output; put field-level requirements in the prompt.
    */
   responseFormat?: ResponseFormat | undefined;
   tools?:
@@ -164,7 +164,7 @@ export type AgentsCompletionStreamRequest = {
   guardrails?: Array<GuardrailConfig> | null | undefined;
   promptCacheKey?: string | null | undefined;
   /**
-   * Determines whether to serve the request using priority or standard capacity.
+   * Use auto to request priority capacity with standard fallback. Use priority or fast to require priority capacity. No entitlement returns 403, exhausted priority limits return 429, and unavailable priority service returns 503. Priority requires an enabled model and an available allocation. Use standard_only to request standard capacity. An omitted field selects standard capacity, unless the customer is configured to default to auto.
    */
   serviceTier?: RequestedServiceTier | null | undefined;
   /**

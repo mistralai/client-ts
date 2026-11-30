@@ -55,7 +55,6 @@ const value: components.ThinkChunk = {
 
 ```typescript
 const value: components.AudioChunk = {
-  type: "input_audio",
   inputAudio: "<value>",
 };
 ```

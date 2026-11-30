@@ -1,0 +1,17 @@
+# ConnectorErrorCode
+
+## Example Usage
+
+```typescript
+import { ConnectorErrorCode } from "@mistralai/mistralai/models/components";
+
+let value: ConnectorErrorCode = "server_unreachable";
+
+// Open enum: unrecognized values are captured as Unrecognized<string>
+```
+
+## Values
+
+```typescript
+"connectors_count_limit_reached" | "credentials_rejected" | "server_unreachable" | "custom_connectors_disabled" | "connector_in_another_workspace" | "connection_in_another_workspace" | Unrecognized<string>
+```

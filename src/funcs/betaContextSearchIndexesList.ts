@@ -186,8 +186,8 @@ async function $do(
       { key: "Result" },
     ),
     M.jsonErr(422, errors.HTTPValidationError$inboundSchema),
-    M.fail("4XX"),
-    M.fail("5XX"),
+    M.fail([403, "4XX"]),
+    M.fail([503, "5XX"]),
   )(response, req, { extraFields: responseFields });
   if (!result.ok) {
     return [haltIterator(result), {

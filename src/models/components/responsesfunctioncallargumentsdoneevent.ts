@@ -11,7 +11,6 @@ import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 export type ResponsesFunctionCallArgumentsDoneEvent = {
   arguments: string;
   itemId: string;
-  name: string;
   outputIndex: number;
   sequenceNumber: number;
   type: "response.function_call_arguments.done";
@@ -25,7 +24,6 @@ export const ResponsesFunctionCallArgumentsDoneEvent$inboundSchema: z.ZodType<
 > = z.object({
   arguments: z.string(),
   item_id: z.string(),
-  name: z.string(),
   output_index: z.int(),
   sequence_number: z.int(),
   type: z.literal("response.function_call_arguments.done"),

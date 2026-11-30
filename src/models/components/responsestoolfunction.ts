@@ -21,6 +21,7 @@ export type ResponsesToolFunction = {
   name: string;
   type: "function";
   allowedCallers?: Array<ResponsesToolFunctionAllowedCaller> | null | undefined;
+  async?: boolean | null | undefined;
   deferLoading?: boolean | null | undefined;
   description?: string | null | undefined;
   outputSchema?: { [k: string]: any } | null | undefined;
@@ -48,6 +49,7 @@ export const ResponsesToolFunction$inboundSchema: z.ZodType<
   allowed_callers: z.nullable(
     z.array(ResponsesToolFunctionAllowedCaller$inboundSchema),
   ).optional(),
+  async: z.nullable(z.boolean()).default(null),
   defer_loading: z.nullable(z.boolean()).default(null),
   description: z.nullable(z.string()).default(null),
   output_schema: z.nullable(z.record(z.string(), z.any())).optional(),
@@ -65,6 +67,7 @@ export type ResponsesToolFunction$Outbound = {
   name: string;
   type: "function";
   allowed_callers?: Array<string> | null | undefined;
+  async: boolean | null;
   defer_loading: boolean | null;
   description: string | null;
   output_schema?: { [k: string]: any } | null | undefined;
@@ -83,6 +86,7 @@ export const ResponsesToolFunction$outboundSchema: z.ZodType<
   allowedCallers: z.nullable(
     z.array(ResponsesToolFunctionAllowedCaller$outboundSchema),
   ).optional(),
+  async: z.nullable(z.boolean()).default(null),
   deferLoading: z.nullable(z.boolean()).default(null),
   description: z.nullable(z.string()).default(null),
   outputSchema: z.nullable(z.record(z.string(), z.any())).optional(),

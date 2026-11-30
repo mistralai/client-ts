@@ -8,31 +8,26 @@ import { ResponsesFailedEvent } from "@mistralai/mistralai/models/components";
 let value: ResponsesFailedEvent = {
   response: {
     id: "<id>",
-    createdAt: 1930.59,
-    model: "A4",
+    createdAt: 5148.96,
+    model: "ATS",
     object: "response",
     output: [
       {
         id: "<id>",
-        content: [
-          {
-            refusal: "<value>",
-            type: "refusal",
-          },
-        ],
-        role: "assistant",
-        status: "incomplete",
-        type: "message",
-        phase: null,
+        summary: [],
+        type: "reasoning",
+        encryptedContent: null,
+        status: null,
       },
     ],
-    parallelToolCalls: false,
-    toolChoice: "none",
+    parallelToolCalls: true,
+    toolChoice: "auto",
     tools: [
       {
         name: "<value>",
         strict: null,
         type: "function",
+        async: null,
         deferLoading: null,
         description: null,
       },

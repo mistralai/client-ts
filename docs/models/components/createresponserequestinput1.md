@@ -54,9 +54,9 @@ const value: components.ResponsesFunctionToolCall = {
 
 ```typescript
 const value: components.ResponsesFunctionCallOutput = {
-  callId: "<id>",
   output: [],
   type: "function_call_output",
+  callId: "<id>",
 };
 ```
 

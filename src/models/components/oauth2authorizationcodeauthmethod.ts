@@ -4,6 +4,7 @@
 
 import * as z from "zod/v4";
 import { remap as remap$ } from "../../lib/primitives.js";
+import { ClosedEnum } from "../../types/enums.js";
 import {
   AuthData,
   AuthData$Outbound,
@@ -20,6 +21,14 @@ import {
   ExtendedOAuthServerMetadata$outboundSchema,
 } from "./extendedoauthservermetadata.js";
 
+export const TokenEndpointAuthMethod = {
+  ClientSecretPost: "client_secret_post",
+  ClientSecretBasic: "client_secret_basic",
+} as const;
+export type TokenEndpointAuthMethod = ClosedEnum<
+  typeof TokenEndpointAuthMethod
+>;
+
 export type OAuth2AuthorizationCodeAuthMethod = {
   methodType?: "oauth2" | undefined;
   /**
@@ -32,7 +41,16 @@ export type OAuth2AuthorizationCodeAuthMethod = {
    * OAuth2 authorization server metadata (endpoints, scopes_supported, ...).
    */
   oauth2ServerMetadata?: ExtendedOAuthServerMetadata | null | undefined;
+  /**
+   * How the client secret is sent to the token endpoint: in the request body (client_secret_post) or in an HTTP Basic header (client_secret_basic). Defaults to client_secret_post.
+   */
+  tokenEndpointAuthMethod?: TokenEndpointAuthMethod | null | undefined;
 };
+
+/** @internal */
+export const TokenEndpointAuthMethod$outboundSchema: z.ZodEnum<
+  typeof TokenEndpointAuthMethod
+> = z.enum(TokenEndpointAuthMethod);
 
 /** @internal */
 export type OAuth2AuthorizationCodeAuthMethod$Outbound = {
@@ -44,6 +62,7 @@ export type OAuth2AuthorizationCodeAuthMethod$Outbound = {
     | ExtendedOAuthServerMetadata$Outbound
     | null
     | undefined;
+  token_endpoint_auth_method?: string | null | undefined;
 };
 
 /** @internal */
@@ -58,12 +77,15 @@ export const OAuth2AuthorizationCodeAuthMethod$outboundSchema: z.ZodType<
   authData: AuthData$outboundSchema,
   oauth2ServerMetadata: z.nullable(ExtendedOAuthServerMetadata$outboundSchema)
     .optional(),
+  tokenEndpointAuthMethod: z.nullable(TokenEndpointAuthMethod$outboundSchema)
+    .optional(),
 }).transform((v) => {
   return remap$(v, {
     methodType: "method_type",
     grantType: "grant_type",
     authData: "auth_data",
     oauth2ServerMetadata: "oauth2_server_metadata",
+    tokenEndpointAuthMethod: "token_endpoint_auth_method",
   });
 });
 

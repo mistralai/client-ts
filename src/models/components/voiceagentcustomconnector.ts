@@ -16,6 +16,12 @@ import {
   APIKeyAuth$outboundSchema,
 } from "./apikeyauth.js";
 import {
+  GeneratedToolFiller,
+  GeneratedToolFiller$inboundSchema,
+  GeneratedToolFiller$Outbound,
+  GeneratedToolFiller$outboundSchema,
+} from "./generatedtoolfiller.js";
+import {
   OAuth2TokenAuth,
   OAuth2TokenAuth$inboundSchema,
   OAuth2TokenAuth$Outbound,
@@ -39,9 +45,19 @@ export type VoiceAgentCustomConnectorAuthorization =
   | OAuth2TokenAuth
   | discriminatedUnionTypes.Unknown<"type">;
 
+export type VoiceAgentCustomConnectorFiller =
+  | GeneratedToolFiller
+  | StaticToolFiller
+  | discriminatedUnionTypes.Unknown<"type">;
+
 export type VoiceAgentCustomConnector = {
   type: "connector";
   connectorId: string;
+  /**
+   * Deprecated: per-request connector credentials will be removed. Authenticate the connector through the Connectors API instead.
+   *
+   * @deprecated field: This will be removed in a future release, please migrate away from it as soon as possible.
+   */
   authorization?:
     | APIKeyAuth
     | OAuth2TokenAuth
@@ -49,7 +65,12 @@ export type VoiceAgentCustomConnector = {
     | null
     | undefined;
   toolConfiguration?: ToolConfiguration | null | undefined;
-  filler?: StaticToolFiller | null | undefined;
+  filler?:
+    | GeneratedToolFiller
+    | StaticToolFiller
+    | discriminatedUnionTypes.Unknown<"type">
+    | null
+    | undefined;
 };
 
 /** @internal */
@@ -93,6 +114,47 @@ export function voiceAgentCustomConnectorAuthorizationFromJSON(
 }
 
 /** @internal */
+export const VoiceAgentCustomConnectorFiller$inboundSchema: z.ZodType<
+  VoiceAgentCustomConnectorFiller,
+  unknown
+> = discriminatedUnion("type", {
+  generated: GeneratedToolFiller$inboundSchema,
+  static: StaticToolFiller$inboundSchema,
+});
+/** @internal */
+export type VoiceAgentCustomConnectorFiller$Outbound =
+  | GeneratedToolFiller$Outbound
+  | StaticToolFiller$Outbound;
+
+/** @internal */
+export const VoiceAgentCustomConnectorFiller$outboundSchema: z.ZodType<
+  VoiceAgentCustomConnectorFiller$Outbound,
+  VoiceAgentCustomConnectorFiller
+> = z.union([
+  GeneratedToolFiller$outboundSchema,
+  StaticToolFiller$outboundSchema,
+]);
+
+export function voiceAgentCustomConnectorFillerToJSON(
+  voiceAgentCustomConnectorFiller: VoiceAgentCustomConnectorFiller,
+): string {
+  return JSON.stringify(
+    VoiceAgentCustomConnectorFiller$outboundSchema.parse(
+      voiceAgentCustomConnectorFiller,
+    ),
+  );
+}
+export function voiceAgentCustomConnectorFillerFromJSON(
+  jsonString: string,
+): SafeParseResult<VoiceAgentCustomConnectorFiller, SDKValidationError> {
+  return safeParse(
+    jsonString,
+    (x) => VoiceAgentCustomConnectorFiller$inboundSchema.parse(JSON.parse(x)),
+    `Failed to parse 'VoiceAgentCustomConnectorFiller' from JSON`,
+  );
+}
+
+/** @internal */
 export const VoiceAgentCustomConnector$inboundSchema: z.ZodType<
   VoiceAgentCustomConnector,
   unknown
@@ -106,7 +168,12 @@ export const VoiceAgentCustomConnector$inboundSchema: z.ZodType<
     }),
   ).optional(),
   tool_configuration: z.nullable(ToolConfiguration$inboundSchema).optional(),
-  filler: z.nullable(StaticToolFiller$inboundSchema).optional(),
+  filler: z.nullable(
+    discriminatedUnion("type", {
+      generated: GeneratedToolFiller$inboundSchema,
+      static: StaticToolFiller$inboundSchema,
+    }),
+  ).optional(),
 }).transform((v) => {
   return remap$(v, {
     "connector_id": "connectorId",
@@ -123,7 +190,11 @@ export type VoiceAgentCustomConnector$Outbound = {
     | null
     | undefined;
   tool_configuration?: ToolConfiguration$Outbound | null | undefined;
-  filler?: StaticToolFiller$Outbound | null | undefined;
+  filler?:
+    | GeneratedToolFiller$Outbound
+    | StaticToolFiller$Outbound
+    | null
+    | undefined;
 };
 
 /** @internal */
@@ -137,7 +208,12 @@ export const VoiceAgentCustomConnector$outboundSchema: z.ZodType<
     z.union([APIKeyAuth$outboundSchema, OAuth2TokenAuth$outboundSchema]),
   ).optional(),
   toolConfiguration: z.nullable(ToolConfiguration$outboundSchema).optional(),
-  filler: z.nullable(StaticToolFiller$outboundSchema).optional(),
+  filler: z.nullable(
+    z.union([
+      GeneratedToolFiller$outboundSchema,
+      StaticToolFiller$outboundSchema,
+    ]),
+  ).optional(),
 }).transform((v) => {
   return remap$(v, {
     connectorId: "connector_id",

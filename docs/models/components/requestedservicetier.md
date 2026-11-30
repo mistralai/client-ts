@@ -5,11 +5,11 @@
 ```typescript
 import { RequestedServiceTier } from "@mistralai/mistralai/models/components";
 
-let value: RequestedServiceTier = "standard_only";
+let value: RequestedServiceTier = "fast";
 ```
 
 ## Values
 
 ```typescript
-"auto" | "standard_only"
+"auto" | "priority" | "fast" | "standard_only"
 ```

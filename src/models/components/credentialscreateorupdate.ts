@@ -27,7 +27,7 @@ export type CredentialsCreateOrUpdate = {
    */
   isDefault?: boolean | null | undefined;
   /**
-   * The credential data (headers, bearer_token, or OAuth2 client credentials).
+   * The credential data (headers, query_params, bearer_token, or OAuth2 client credentials).
    */
   credentials?: ConnectionCredentialsInput | null | undefined;
 };

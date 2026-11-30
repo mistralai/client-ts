@@ -6,7 +6,7 @@
 import { ConnectorGetAuthUrlV1Request } from "@mistralai/mistralai/models/operations";
 
 let value: ConnectorGetAuthUrlV1Request = {
-  connectorIdOrName: "e91bdf90-6082-4732-a2be-d790537707c3",
+  connectorIdOrName: "<value>",
 };
 ```
 

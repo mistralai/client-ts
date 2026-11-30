@@ -11,6 +11,7 @@ export const TriggerStatusValue = {
   SubmissionFailed: "SUBMISSION_FAILED",
   Triggered: "TRIGGERED",
   TriggerFailed: "TRIGGER_FAILED",
+  Skipped: "SKIPPED",
 } as const;
 export type TriggerStatusValue = OpenEnum<typeof TriggerStatusValue>;
 

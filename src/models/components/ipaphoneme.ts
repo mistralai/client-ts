@@ -107,6 +107,9 @@ export const IPAPhoneme = {
 export type IPAPhoneme = ClosedEnum<typeof IPAPhoneme>;
 
 /** @internal */
-export const IPAPhoneme$outboundSchema: z.ZodEnum<typeof IPAPhoneme> = z.enum(
+export const IPAPhoneme$inboundSchema: z.ZodEnum<typeof IPAPhoneme> = z.enum(
   IPAPhoneme,
 );
+/** @internal */
+export const IPAPhoneme$outboundSchema: z.ZodEnum<typeof IPAPhoneme> =
+  IPAPhoneme$inboundSchema;

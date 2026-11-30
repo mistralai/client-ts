@@ -30,14 +30,11 @@ import {
   FUNCTION_TOOL_INVALID_PAYLOAD_CODE,
   FUNCTION_TOOL_NO_HANDLER_CODE,
   FUNCTION_TOOL_RPC_METHOD,
-  SESSION_UPDATE_RPC_METHOD,
   type EventCallback,
-  type SessionUpdatePayload,
   type VoiceTransport,
   connectErrorMessage,
   malformedFunctionCallMessage,
   transportDisconnectReason,
-  waitForAgentWithTimeout,
 } from "./transport.js";
 
 export class BrowserTransport implements VoiceTransport {
@@ -154,7 +151,6 @@ export class BrowserTransport implements VoiceTransport {
             malformedFunctionCallMessage(e),
           );
         }
-        // Read the live registry so _addFunctionHandlers takes effect mid-call.
         const tool = this._functionHandlers.find((t) => t.name === call.name);
         if (tool == null) {
           await this._emit("unhandled_tool", {
@@ -195,34 +191,8 @@ export class BrowserTransport implements VoiceTransport {
     }
   }
 
-  _addFunctionHandlers(tools: FunctionHandler[]): void {
-    // Handlers are only ever added or overridden, never dropped: the agent
-    // applies tool changes at the next turn boundary, so a call already in
-    // flight may still target a tool the latest update removed.
-    const names = new Set(tools.map((t) => t.name));
-    this._functionHandlers = [
-      ...this._functionHandlers.filter((t) => !names.has(t.name)),
-      ...tools,
-    ];
-  }
-
   waitForAgent(): Promise<void> {
     return this._agentPresent;
-  }
-
-  async sendSessionUpdate(payload: SessionUpdatePayload): Promise<string> {
-    // start() returns before the agent joins; wait so an early update isn't rejected.
-    await waitForAgentWithTimeout(this.waitForAgent());
-    const room = this._room;
-    if (room == null || this._closing) {
-      throw new VoiceAgentConnectionError("Voice session is not connected");
-    }
-    return room.localParticipant.performRpc({
-      destinationIdentity: findAgentIdentity(room),
-      method: SESSION_UPDATE_RPC_METHOD,
-      payload: JSON.stringify(payload),
-      responseTimeout: 5000,
-    });
   }
 
   async close(): Promise<void> {
@@ -375,11 +345,4 @@ export class BrowserTransport implements VoiceTransport {
   private _emitNowait(event: VoiceEventName, payload: VoiceEvent): void {
     this._emit(event, payload).catch(() => {});
   }
-}
-
-function findAgentIdentity(room: Room): string {
-  for (const participant of room.remoteParticipants.values()) {
-    if (participant.isAgent) return participant.identity;
-  }
-  throw new VoiceAgentConnectionError("No voice agent found in the session");
 }

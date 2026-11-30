@@ -12,7 +12,8 @@ let value: ResponsesInputFileResponsesPromptCacheBreakpoint = {
 
 ## Fields
 
-| Field                  | Type                   | Required               | Description            |
-| ---------------------- | ---------------------- | ---------------------- | ---------------------- |
-| `mode`                 | *"explicit"*           | :heavy_check_mark:     | N/A                    |
-| `additionalProperties` | Record<string, *any*>  | :heavy_minus_sign:     | N/A                    |
+| Field                                                                                | Type                                                                                 | Required                                                                             | Description                                                                          |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| `mode`                                                                               | *"explicit"*                                                                         | :heavy_check_mark:                                                                   | N/A                                                                                  |
+| `ttl`                                                                                | [components.ResponsesInputFileTtl](../../models/components/responsesinputfilettl.md) | :heavy_minus_sign:                                                                   | N/A                                                                                  |
+| `additionalProperties`                                                               | Record<string, *any*>                                                                | :heavy_minus_sign:                                                                   | N/A                                                                                  |

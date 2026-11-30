@@ -3,6 +3,7 @@
  */
 
 import * as z from "zod/v4";
+import { remap as remap$ } from "../../lib/primitives.js";
 import { safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
@@ -14,6 +15,7 @@ export type GoalSpec = {
   max?: number | null | undefined;
   values?: Array<any> | null | undefined;
   metric?: string | null | undefined;
+  minCoverage?: number | null | undefined;
 };
 
 /** @internal */
@@ -24,6 +26,11 @@ export const GoalSpec$inboundSchema: z.ZodType<GoalSpec, unknown> = z.object({
   max: z.nullable(z.number()).optional(),
   values: z.nullable(z.array(z.any())).optional(),
   metric: z.nullable(z.string()).optional(),
+  min_coverage: z.nullable(z.number()).optional(),
+}).transform((v) => {
+  return remap$(v, {
+    "min_coverage": "minCoverage",
+  });
 });
 
 export function goalSpecFromJSON(

@@ -15,6 +15,7 @@
 * [restartDeployment](#restartdeployment) - Restart Deployment
 * [listDeploymentWorkers](#listdeploymentworkers) - List Deployment Workers
 * [getDeploymentArchive](#getdeploymentarchive) - Get Deployment Archive
+* [createDeploymentArchive](#createdeploymentarchive) - Create Deployment Archive
 * [getDeploymentLogs](#getdeploymentlogs) - Get Deployment Logs
 * [streamDeploymentLogs](#streamdeploymentlogs) - Stream Deployment Logs
 
@@ -826,6 +827,82 @@ run();
 ### Response
 
 **Promise\<[components.DeploymentArchiveResponse](../../models/components/deploymentarchiveresponse.md)\>**
+
+### Errors
+
+| Error Type                 | Status Code                | Content Type               |
+| -------------------------- | -------------------------- | -------------------------- |
+| errors.HTTPValidationError | 422                        | application/json           |
+| errors.SDKError            | 4XX, 5XX                   | \*/\*                      |
+
+## createDeploymentArchive
+
+Create an empty archive, with a signed URL to upload the tarball a managed deployment builds from.
+
+PUT the gzipped tar to `upload_url` with `upload_headers`, then pass `archive_id` in the spec on create or update.
+
+### Example Usage
+
+<!-- UsageSnippet language="typescript" operationID="create_deployment_archive_v1_workflows_deployments_archives_post" method="post" path="/v1/workflows/deployments/archives" -->
+```typescript
+import { Mistral } from "@mistralai/mistralai";
+
+const mistral = new Mistral({
+  apiKey: process.env["MISTRAL_API_KEY"] ?? "",
+});
+
+async function run() {
+  const result = await mistral.workflows.deployments.createDeploymentArchive({
+    size: 911758,
+  });
+
+  console.log(result);
+}
+
+run();
+```
+
+### Standalone function
+
+The standalone function version of this method:
+
+```typescript
+import { MistralCore } from "@mistralai/mistralai/core.js";
+import { workflowsDeploymentsCreateDeploymentArchive } from "@mistralai/mistralai/funcs/workflowsDeploymentsCreateDeploymentArchive.js";
+
+// Use `MistralCore` for best tree-shaking performance.
+// You can create one instance of it to use across an application.
+const mistral = new MistralCore({
+  apiKey: process.env["MISTRAL_API_KEY"] ?? "",
+});
+
+async function run() {
+  const res = await workflowsDeploymentsCreateDeploymentArchive(mistral, {
+    size: 911758,
+  });
+  if (res.ok) {
+    const { value: result } = res;
+    console.log(result);
+  } else {
+    console.log("workflowsDeploymentsCreateDeploymentArchive failed:", res.error);
+  }
+}
+
+run();
+```
+
+### Parameters
+
+| Parameter                                                                                                                                                                      | Type                                                                                                                                                                           | Required                                                                                                                                                                       | Description                                                                                                                                                                    |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `request`                                                                                                                                                                      | [components.CreateDeploymentArchiveRequest](../../models/components/createdeploymentarchiverequest.md)                                                                         | :heavy_check_mark:                                                                                                                                                             | The request object to use for the request.                                                                                                                                     |
+| `options`                                                                                                                                                                      | RequestOptions                                                                                                                                                                 | :heavy_minus_sign:                                                                                                                                                             | Used to set various options for making HTTP requests.                                                                                                                          |
+| `options.fetchOptions`                                                                                                                                                         | [RequestInit](https://developer.mozilla.org/en-US/docs/Web/API/Request/Request#options)                                                                                        | :heavy_minus_sign:                                                                                                                                                             | Options that are passed to the underlying HTTP request. This can be used to inject extra headers for examples. All `Request` options, except `method` and `body`, are allowed. |
+| `options.retries`                                                                                                                                                              | [RetryConfig](../../lib/utils/retryconfig.md)                                                                                                                                  | :heavy_minus_sign:                                                                                                                                                             | Enables retrying HTTP requests under certain failure conditions.                                                                                                               |
+
+### Response
+
+**Promise\<[components.DeploymentArchiveUploadResponse](../../models/components/deploymentarchiveuploadresponse.md)\>**
 
 ### Errors
 

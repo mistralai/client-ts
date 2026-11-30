@@ -39,7 +39,7 @@ export type ChatModerationRequestInputs1 =
   | UserMessage;
 
 /**
- * Chat to classify
+ * Chat to classify.
  */
 export type ChatModerationRequestInputs3 =
   | Array<
@@ -59,7 +59,7 @@ export type ChatModerationRequestInputs3 =
 
 export type ChatModerationRequest = {
   /**
-   * Chat to classify
+   * Chat to classify.
    */
   inputs:
     | Array<

@@ -4,13 +4,13 @@
 
 import { betaObservabilityDatasetsCreate } from "../funcs/betaObservabilityDatasetsCreate.js";
 import { betaObservabilityDatasetsCreateRecord } from "../funcs/betaObservabilityDatasetsCreateRecord.js";
+import { betaObservabilityDatasetsCreateRecords } from "../funcs/betaObservabilityDatasetsCreateRecords.js";
 import { betaObservabilityDatasetsDelete } from "../funcs/betaObservabilityDatasetsDelete.js";
 import { betaObservabilityDatasetsExportToJsonl } from "../funcs/betaObservabilityDatasetsExportToJsonl.js";
 import { betaObservabilityDatasetsFetch } from "../funcs/betaObservabilityDatasetsFetch.js";
 import { betaObservabilityDatasetsFetchTask } from "../funcs/betaObservabilityDatasetsFetchTask.js";
 import { betaObservabilityDatasetsImportFromDatasetRecords } from "../funcs/betaObservabilityDatasetsImportFromDatasetRecords.js";
 import { betaObservabilityDatasetsImportFromFile } from "../funcs/betaObservabilityDatasetsImportFromFile.js";
-import { betaObservabilityDatasetsImportFromPlayground } from "../funcs/betaObservabilityDatasetsImportFromPlayground.js";
 import { betaObservabilityDatasetsImportFromSpans } from "../funcs/betaObservabilityDatasetsImportFromSpans.js";
 import { betaObservabilityDatasetsList } from "../funcs/betaObservabilityDatasetsList.js";
 import { betaObservabilityDatasetsListRecords } from "../funcs/betaObservabilityDatasetsListRecords.js";
@@ -134,6 +134,24 @@ export class Datasets extends ClientSDK {
   }
 
   /**
+   * Add several records to the dataset
+   *
+   * @remarks
+   * Creates 1 to 100 records in one transaction: if one record is invalid, none is created. Records are returned in the request order.
+   */
+  async createRecords(
+    request:
+      operations.CreateDatasetRecordsV1ObservabilityDatasetsDatasetIdRecordsBulkPostRequest,
+    options?: RequestOptions,
+  ): Promise<components.CreateDatasetRecordsResponse> {
+    return unwrapAsync(betaObservabilityDatasetsCreateRecords(
+      this,
+      request,
+      options,
+    ));
+  }
+
+  /**
    * Populate the dataset with records from an uploaded file
    */
   async importFromFile(
@@ -142,21 +160,6 @@ export class Datasets extends ClientSDK {
     options?: RequestOptions,
   ): Promise<components.DatasetImportTask> {
     return unwrapAsync(betaObservabilityDatasetsImportFromFile(
-      this,
-      request,
-      options,
-    ));
-  }
-
-  /**
-   * Populate the dataset with records from playground conversations
-   */
-  async importFromPlayground(
-    request:
-      operations.PostDatasetRecordsFromPlaygroundV1ObservabilityDatasetsDatasetIdImportsFromPlaygroundPostRequest,
-    options?: RequestOptions,
-  ): Promise<components.DatasetImportTask> {
-    return unwrapAsync(betaObservabilityDatasetsImportFromPlayground(
       this,
       request,
       options,

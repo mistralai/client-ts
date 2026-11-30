@@ -9,18 +9,22 @@ import { Result as SafeParseResult } from "../../types/fp.js";
 import { smartUnion } from "../../types/smartUnion.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 
-export type MetricValue = number | number;
+export type MetricValue = number | number | Date;
 
 export type AggregationRow = {
   timeBucket?: Date | null | undefined;
   dimensions?: { [k: string]: any } | undefined;
   metricName: string;
-  metricValue?: number | number | null | undefined;
+  metricValue?: number | number | Date | null | undefined;
 };
 
 /** @internal */
 export const MetricValue$inboundSchema: z.ZodType<MetricValue, unknown> =
-  smartUnion([z.number(), z.int()]);
+  smartUnion([
+    z.number(),
+    z.int(),
+    z.iso.datetime({ offset: true }).transform(v => new Date(v)),
+  ]);
 
 export function metricValueFromJSON(
   jsonString: string,
@@ -40,7 +44,13 @@ export const AggregationRow$inboundSchema: z.ZodType<AggregationRow, unknown> =
     ).optional(),
     dimensions: z.record(z.string(), z.any()).optional(),
     metric_name: z.string(),
-    metric_value: z.nullable(smartUnion([z.number(), z.int()])).optional(),
+    metric_value: z.nullable(
+      smartUnion([
+        z.number(),
+        z.int(),
+        z.iso.datetime({ offset: true }).transform(v => new Date(v)),
+      ]),
+    ).optional(),
   }).transform((v) => {
     return remap$(v, {
       "time_bucket": "timeBucket",

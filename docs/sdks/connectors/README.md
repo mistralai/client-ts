@@ -104,10 +104,11 @@ run();
 
 ### Errors
 
-| Error Type                 | Status Code                | Content Type               |
-| -------------------------- | -------------------------- | -------------------------- |
-| errors.HTTPValidationError | 422                        | application/json           |
-| errors.SDKError            | 4XX, 5XX                   | \*/\*                      |
+| Error Type                    | Status Code                   | Content Type                  |
+| ----------------------------- | ----------------------------- | ----------------------------- |
+| errors.ConnectorErrorResponse | 400                           | application/json              |
+| errors.HTTPValidationError    | 422                           | application/json              |
+| errors.SDKError               | 4XX, 5XX                      | \*/\*                         |
 
 ## list
 
@@ -1227,7 +1228,7 @@ run();
 
 ## createCredentials
 
-Create consumer credentials for a given connector and consumer scope (organization, workspace, user)
+Create consumer credentials for a given connector and consumer scope (workspace, user)
 
 ### Example Usage
 
@@ -1242,7 +1243,7 @@ const mistral = new Mistral({
 async function run() {
   const result = await mistral.beta.connectors.createCredentials({
     connectorIdOrName: "b7170011-bca4-40c2-8f3d-4f646a544062",
-    consumerScope: "organization",
+    consumerScope: "workspace",
     credentialsCreateOrUpdate: {
       name: "<value>",
     },
@@ -1271,7 +1272,7 @@ const mistral = new MistralCore({
 async function run() {
   const res = await betaConnectorsCreateCredentials(mistral, {
     connectorIdOrName: "b7170011-bca4-40c2-8f3d-4f646a544062",
-    consumerScope: "organization",
+    consumerScope: "workspace",
     credentialsCreateOrUpdate: {
       name: "<value>",
     },
@@ -1302,10 +1303,11 @@ run();
 
 ### Errors
 
-| Error Type                 | Status Code                | Content Type               |
-| -------------------------- | -------------------------- | -------------------------- |
-| errors.HTTPValidationError | 422                        | application/json           |
-| errors.SDKError            | 4XX, 5XX                   | \*/\*                      |
+| Error Type                    | Status Code                   | Content Type                  |
+| ----------------------------- | ----------------------------- | ----------------------------- |
+| errors.ConnectorErrorResponse | 401                           | application/json              |
+| errors.HTTPValidationError    | 422                           | application/json              |
+| errors.SDKError               | 4XX, 5XX                      | \*/\*                         |
 
 ## updateCredentials
 
@@ -1384,10 +1386,11 @@ run();
 
 ### Errors
 
-| Error Type                 | Status Code                | Content Type               |
-| -------------------------- | -------------------------- | -------------------------- |
-| errors.HTTPValidationError | 422                        | application/json           |
-| errors.SDKError            | 4XX, 5XX                   | \*/\*                      |
+| Error Type                    | Status Code                   | Content Type                  |
+| ----------------------------- | ----------------------------- | ----------------------------- |
+| errors.ConnectorErrorResponse | 401                           | application/json              |
+| errors.HTTPValidationError    | 422                           | application/json              |
+| errors.SDKError               | 4XX, 5XX                      | \*/\*                         |
 
 ## deleteCredentials
 
@@ -1616,10 +1619,11 @@ run();
 
 ### Errors
 
-| Error Type                 | Status Code                | Content Type               |
-| -------------------------- | -------------------------- | -------------------------- |
-| errors.HTTPValidationError | 422                        | application/json           |
-| errors.SDKError            | 4XX, 5XX                   | \*/\*                      |
+| Error Type                    | Status Code                   | Content Type                  |
+| ----------------------------- | ----------------------------- | ----------------------------- |
+| errors.ConnectorErrorResponse | 400                           | application/json              |
+| errors.HTTPValidationError    | 422                           | application/json              |
+| errors.SDKError               | 4XX, 5XX                      | \*/\*                         |
 
 ## delete
 

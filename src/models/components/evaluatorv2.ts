@@ -15,7 +15,16 @@ import {
   ClassificationStatisticSpec,
   ClassificationStatisticSpec$inboundSchema,
 } from "./classificationstatisticspec.js";
+import { DisplaySpec, DisplaySpec$inboundSchema } from "./displayspec.js";
 import { GoalSpec, GoalSpec$inboundSchema } from "./goalspec.js";
+import {
+  MetricDirectionSpec,
+  MetricDirectionSpec$inboundSchema,
+} from "./metricdirectionspec.js";
+import {
+  PassStatisticSpec,
+  PassStatisticSpec$inboundSchema,
+} from "./passstatisticspec.js";
 import {
   PercentileStatisticSpec,
   PercentileStatisticSpec$inboundSchema,
@@ -31,6 +40,8 @@ export type Statistic =
   | (ClassificationStatisticSpec & { kind: "f1" })
   | (SimpleNumericStatisticSpec & { kind: "max" })
   | (SimpleNumericStatisticSpec & { kind: "min" })
+  | (PassStatisticSpec & { kind: "pass_at" })
+  | (PassStatisticSpec & { kind: "pass_k" })
   | PercentileStatisticSpec
   | (ClassificationStatisticSpec & { kind: "precision" })
   | (ClassificationStatisticSpec & { kind: "recall" })
@@ -62,6 +73,8 @@ export type EvaluatorV2 = {
       | (ClassificationStatisticSpec & { kind: "f1" })
       | (SimpleNumericStatisticSpec & { kind: "max" })
       | (SimpleNumericStatisticSpec & { kind: "min" })
+      | (PassStatisticSpec & { kind: "pass_at" })
+      | (PassStatisticSpec & { kind: "pass_k" })
       | PercentileStatisticSpec
       | (ClassificationStatisticSpec & { kind: "precision" })
       | (ClassificationStatisticSpec & { kind: "recall" })
@@ -75,6 +88,9 @@ export type EvaluatorV2 = {
   direction?: EvaluatorV2Direction | null | undefined;
   minValue?: number | null | undefined;
   maxValue?: number | null | undefined;
+  display?: Array<DisplaySpec> | null | undefined;
+  goals?: Array<GoalSpec> | null | undefined;
+  metricDirections?: Array<MetricDirectionSpec> | null | undefined;
 };
 
 /** @internal */
@@ -94,6 +110,12 @@ export const Statistic$inboundSchema: z.ZodType<Statistic, unknown> =
     ),
     min: SimpleNumericStatisticSpec$inboundSchema.and(
       z.object({ kind: z.literal("min") }),
+    ),
+    pass_at: PassStatisticSpec$inboundSchema.and(
+      z.object({ kind: z.literal("pass_at") }),
+    ),
+    pass_k: PassStatisticSpec$inboundSchema.and(
+      z.object({ kind: z.literal("pass_k") }),
     ),
     percentile: PercentileStatisticSpec$inboundSchema,
     precision: ClassificationStatisticSpec$inboundSchema.and(
@@ -157,6 +179,12 @@ export const EvaluatorV2$inboundSchema: z.ZodType<EvaluatorV2, unknown> = z
       min: SimpleNumericStatisticSpec$inboundSchema.and(
         z.object({ kind: z.literal("min") }),
       ),
+      pass_at: PassStatisticSpec$inboundSchema.and(
+        z.object({ kind: z.literal("pass_at") }),
+      ),
+      pass_k: PassStatisticSpec$inboundSchema.and(
+        z.object({ kind: z.literal("pass_k") }),
+      ),
       percentile: PercentileStatisticSpec$inboundSchema,
       precision: ClassificationStatisticSpec$inboundSchema.and(
         z.object({ kind: z.literal("precision") }),
@@ -175,6 +203,10 @@ export const EvaluatorV2$inboundSchema: z.ZodType<EvaluatorV2, unknown> = z
     direction: z.nullable(EvaluatorV2Direction$inboundSchema).optional(),
     min_value: z.nullable(z.number()).optional(),
     max_value: z.nullable(z.number()).optional(),
+    display: z.nullable(z.array(DisplaySpec$inboundSchema)).optional(),
+    goals: z.nullable(z.array(GoalSpec$inboundSchema)).optional(),
+    metric_directions: z.nullable(z.array(MetricDirectionSpec$inboundSchema))
+      .optional(),
   }).transform((v) => {
     return remap$(v, {
       "created_at": "createdAt",
@@ -184,6 +216,7 @@ export const EvaluatorV2$inboundSchema: z.ZodType<EvaluatorV2, unknown> = z
       "aggregate_goal": "aggregateGoal",
       "min_value": "minValue",
       "max_value": "maxValue",
+      "metric_directions": "metricDirections",
     });
   });
 

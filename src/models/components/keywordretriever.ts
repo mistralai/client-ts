@@ -30,6 +30,9 @@ export type KeywordRetrieverFilter = And | Equal | In | Not | Or | Range;
 export type KeywordRetriever = {
   topK?: number | undefined;
   type: "keyword";
+  /**
+   * The query string from which to match keywords: at most 20 whitespace-separated words.
+   */
   query: string;
   operator?: Operator | undefined;
   filter?: And | Equal | In | Not | Or | Range | null | undefined;

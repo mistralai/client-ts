@@ -1,9 +1,4 @@
-import {
-  AudioTurnConfig$outboundSchema,
-  VoiceAgentSessionUpdatedEvent$inboundSchema,
-  type AudioSessionCreateResponse,
-  type AudioTurnConfig,
-} from "../../models/components/index.js";
+import type { AudioSessionCreateResponse } from "../../models/components/index.js";
 
 import type { AudioInterface } from "./audio/audio.js";
 import { VoiceAgentConnectionError, VoiceAgentError } from "./errors.js";
@@ -11,28 +6,17 @@ import type {
   DisconnectReason,
   NodeVoiceEventMap,
   VoiceAgentErrorEvent,
-  VoiceAgentSessionUpdatedEvent,
   VoiceAgentTranscriptEvent,
   VoiceEvent,
   VoiceEventMap,
   VoiceEventName,
 } from "./events.js";
-import { FunctionHandler, toWireTool, type Tool } from "./tools.js";
-import type {
-  EventCallback,
-  SessionUpdatePayload,
-  VoiceTransport,
-} from "./transport/transport.js";
+import type { FunctionHandler } from "./tools.js";
+import type { EventCallback, VoiceTransport } from "./transport/transport.js";
 import { checkFunctionHandlers, errorMessage } from "./utils.js";
 
 type EventHandler = (payload: any) => void | Promise<void>;
 type Unsubscribe = () => void;
-
-export interface SessionUpdateRequest {
-  instructions?: string;
-  tools?: (Tool | FunctionHandler)[];
-  turn?: AudioTurnConfig;
-}
 
 export interface VoiceAgentSessionOptions {
   session: AudioSessionCreateResponse;
@@ -248,51 +232,6 @@ export class VoiceAgentSession<
     }
   }
 
-  /**
-   * Update the live session configuration.
-   *
-   * `instructions` and `tools` take effect at the next turn boundary;
-   * `turn.allowInterruptions` applies immediately. The returned event carries the
-   * full committed config as confirmed by the server. Every client, this
-   * one included, also receives it as a `session_updated` event.
-   */
-  async update(
-    config: SessionUpdateRequest,
-  ): Promise<VoiceAgentSessionUpdatedEvent> {
-    const payload: SessionUpdatePayload = {};
-    if (config.instructions !== undefined) {
-      payload.instructions = config.instructions;
-    }
-    if (config.tools !== undefined) {
-      payload.tools = config.tools.map(toWireTool);
-    }
-    if (config.turn !== undefined) {
-      payload.turn = AudioTurnConfig$outboundSchema.parse(config.turn);
-    }
-
-    const transport = this._requireTransport();
-    const response = await transport.sendSessionUpdate(payload);
-    const result = parseSessionUpdatedEvent(response);
-
-    // The server response is the source of truth for which function tools are
-    // active; register the handlers it confirmed and keep existing ones.
-    const handlersByName = new Map(
-      (config.tools ?? [])
-        .filter((t) => t instanceof FunctionHandler)
-        .map((t) => [t.name, t]),
-    );
-    transport._addFunctionHandlers(
-      (result.session.tools ?? []).flatMap((t) => {
-        const tool =
-          t.type === "function"
-            ? handlersByName.get(t.function.name)
-            : undefined;
-        return tool == null ? [] : [tool];
-      }),
-    );
-    return result;
-  }
-
   async close(reason?: DisconnectReason): Promise<void> {
     if (this._closed) return;
     this._closed = true;
@@ -473,26 +412,4 @@ export class VoiceAgentSession<
       console.error("voice agent cleanup error handler failed:", error);
     }
   }
-}
-
-function parseSessionUpdatedEvent(
-  response: string,
-): VoiceAgentSessionUpdatedEvent {
-  let raw: unknown;
-  try {
-    raw = JSON.parse(response);
-  } catch (error) {
-    throw new VoiceAgentConnectionError(
-      "Invalid session update response: not JSON",
-      { cause: error },
-    );
-  }
-  const parsed = VoiceAgentSessionUpdatedEvent$inboundSchema.safeParse(raw);
-  if (!parsed.success) {
-    throw new VoiceAgentConnectionError(
-      `Invalid session update response: ${parsed.error.message}`,
-      { cause: parsed.error },
-    );
-  }
-  return parsed.data;
 }

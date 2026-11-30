@@ -24,6 +24,7 @@ let value: ModelCapabilities = {};
 | `ocr`                        | *boolean*                    | :heavy_minus_sign:           | N/A                          |
 | `classification`             | *boolean*                    | :heavy_minus_sign:           | N/A                          |
 | `moderation`                 | *boolean*                    | :heavy_minus_sign:           | N/A                          |
+| `embedding`                  | *boolean*                    | :heavy_minus_sign:           | N/A                          |
 | `audio`                      | *boolean*                    | :heavy_minus_sign:           | N/A                          |
 | `audioTranscription`         | *boolean*                    | :heavy_minus_sign:           | N/A                          |
 | `audioTranscriptionRealtime` | *boolean*                    | :heavy_minus_sign:           | N/A                          |

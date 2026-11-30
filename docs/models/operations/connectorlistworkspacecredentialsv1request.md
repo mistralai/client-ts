@@ -6,7 +6,7 @@
 import { ConnectorListWorkspaceCredentialsV1Request } from "@mistralai/mistralai/models/operations";
 
 let value: ConnectorListWorkspaceCredentialsV1Request = {
-  connectorIdOrName: "37422e27-8b24-4e4b-af78-836d8f336792",
+  connectorIdOrName: "<value>",
 };
 ```
 

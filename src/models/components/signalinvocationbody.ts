@@ -33,6 +33,8 @@ export type SignalInvocationBodyInput =
   | SignalInvocationBodyNetworkEncodedInput
   | { [k: string]: any };
 
+export type SignalInvocationBodyCallContext = boolean | number | string;
+
 export type SignalInvocationBody = {
   /**
    * The name of the signal to send
@@ -46,6 +48,10 @@ export type SignalInvocationBody = {
     | { [k: string]: any }
     | null
     | undefined;
+  /**
+   * Cleartext technical values (ids, flags) for the code this call runs, read with `get_call_context()`. Not covered by payload encryption: never put customer content here.
+   */
+  callContext?: { [k: string]: boolean | number | string } | null | undefined;
 };
 
 /** @internal */
@@ -106,6 +112,28 @@ export function signalInvocationBodyInputToJSON(
 }
 
 /** @internal */
+export type SignalInvocationBodyCallContext$Outbound =
+  | boolean
+  | number
+  | string;
+
+/** @internal */
+export const SignalInvocationBodyCallContext$outboundSchema: z.ZodType<
+  SignalInvocationBodyCallContext$Outbound,
+  SignalInvocationBodyCallContext
+> = smartUnion([z.boolean(), z.int(), z.string()]);
+
+export function signalInvocationBodyCallContextToJSON(
+  signalInvocationBodyCallContext: SignalInvocationBodyCallContext,
+): string {
+  return JSON.stringify(
+    SignalInvocationBodyCallContext$outboundSchema.parse(
+      signalInvocationBodyCallContext,
+    ),
+  );
+}
+
+/** @internal */
 export type SignalInvocationBody$Outbound = {
   name: string;
   input?:
@@ -113,6 +141,7 @@ export type SignalInvocationBody$Outbound = {
     | { [k: string]: any }
     | null
     | undefined;
+  call_context?: { [k: string]: boolean | number | string } | null | undefined;
 };
 
 /** @internal */
@@ -127,6 +156,13 @@ export const SignalInvocationBody$outboundSchema: z.ZodType<
       z.record(z.string(), z.any()),
     ]),
   ).optional(),
+  callContext: z.nullable(
+    z.record(z.string(), smartUnion([z.boolean(), z.int(), z.string()])),
+  ).optional(),
+}).transform((v) => {
+  return remap$(v, {
+    callContext: "call_context",
+  });
 });
 
 export function signalInvocationBodyToJSON(

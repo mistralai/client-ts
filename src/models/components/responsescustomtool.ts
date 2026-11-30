@@ -41,6 +41,7 @@ export type ResponsesCustomTool = {
   name: string;
   type: "custom";
   allowedCallers?: Array<ResponsesCustomToolAllowedCaller> | null | undefined;
+  async?: boolean | null | undefined;
   deferLoading?: boolean | null | undefined;
   description?: string | null | undefined;
   format?: ResponsesText | ResponsesGrammar | null | undefined;
@@ -187,6 +188,7 @@ export const ResponsesCustomTool$inboundSchema: z.ZodType<
   allowed_callers: z.nullable(
     z.array(ResponsesCustomToolAllowedCaller$inboundSchema),
   ).optional(),
+  async: z.nullable(z.boolean()).default(null),
   defer_loading: z.nullable(z.boolean()).default(null),
   description: z.nullable(z.string()).default(null),
   format: z.nullable(
@@ -206,6 +208,7 @@ export type ResponsesCustomTool$Outbound = {
   name: string;
   type: "custom";
   allowed_callers?: Array<string> | null | undefined;
+  async: boolean | null;
   defer_loading: boolean | null;
   description: string | null;
   format?:
@@ -226,6 +229,7 @@ export const ResponsesCustomTool$outboundSchema: z.ZodType<
   allowedCallers: z.nullable(
     z.array(ResponsesCustomToolAllowedCaller$outboundSchema),
   ).optional(),
+  async: z.nullable(z.boolean()).default(null),
   deferLoading: z.nullable(z.boolean()).default(null),
   description: z.nullable(z.string()).default(null),
   format: z.nullable(

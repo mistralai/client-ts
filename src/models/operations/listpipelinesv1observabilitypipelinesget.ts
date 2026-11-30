@@ -7,6 +7,8 @@ import { remap as remap$ } from "../../lib/primitives.js";
 
 export type ListPipelinesV1ObservabilityPipelinesGetRequest = {
   enabled?: boolean | null | undefined;
+  from?: Date | null | undefined;
+  to?: Date | null | undefined;
   pageSize?: number | undefined;
   page?: number | undefined;
   q?: string | null | undefined;
@@ -15,6 +17,8 @@ export type ListPipelinesV1ObservabilityPipelinesGetRequest = {
 /** @internal */
 export type ListPipelinesV1ObservabilityPipelinesGetRequest$Outbound = {
   enabled?: boolean | null | undefined;
+  from?: string | null | undefined;
+  to?: string | null | undefined;
   page_size: number;
   page: number;
   q?: string | null | undefined;
@@ -27,6 +31,8 @@ export const ListPipelinesV1ObservabilityPipelinesGetRequest$outboundSchema:
     ListPipelinesV1ObservabilityPipelinesGetRequest
   > = z.object({
     enabled: z.nullable(z.boolean()).optional(),
+    from: z.nullable(z.date().transform(v => v.toISOString())).optional(),
+    to: z.nullable(z.date().transform(v => v.toISOString())).optional(),
     pageSize: z.int().default(50),
     page: z.int().default(1),
     q: z.nullable(z.string()).optional(),

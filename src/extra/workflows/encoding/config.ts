@@ -65,6 +65,7 @@ export type BlobStorageConfig = {
 
   /** GCS: required. Authenticates with Application Default Credentials. */
   bucketId?: string | undefined;
+  apiRoot?: string | undefined;
 
   /** S3: required. Uses the default AWS credential chain unless keys are set. */
   bucketName?: string | undefined;
@@ -127,6 +128,7 @@ const BlobStorageConfigSchema = z.strictObject({
   azureConnectionString: optionalString,
   azureStorageAccountUrl: optionalString,
   bucketId: optionalString,
+  apiRoot: z.url({ protocol: /^https?$/ }).optional(),
   bucketName: optionalString,
   regionName: optionalString,
   endpointUrl: optionalString,

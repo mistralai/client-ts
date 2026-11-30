@@ -6,10 +6,10 @@
 import { TranscriptionStreamEvents } from "@mistralai/mistralai/models/components";
 
 let value: TranscriptionStreamEvents = {
-  event: "transcription.done",
+  event: "turn.end",
   data: {
-    type: "transcription.language",
-    audioLanguage: "<value>",
+    type: "transcription.text.delta",
+    text: "<value>",
   },
 };
 ```

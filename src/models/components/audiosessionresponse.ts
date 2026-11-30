@@ -12,6 +12,10 @@ import { OpenEnum } from "../../types/enums.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 import {
+  AmazonConnectContact,
+  AmazonConnectContact$inboundSchema,
+} from "./amazonconnectcontact.js";
+import {
   AudioAssistantTranscriptTurn,
   AudioAssistantTranscriptTurn$inboundSchema,
 } from "./audioassistanttranscriptturn.js";
@@ -48,6 +52,7 @@ export type AudioSessionResponse = {
   numParticipants: number;
   createdAt: Date;
   phoneCall?: AudioSessionPhoneCall | null | undefined;
+  bridgeMetadata?: AmazonConnectContact | null | undefined;
   /**
    * The turns of the conversation, or null while no transcript has been recorded for this session yet.
    */
@@ -96,6 +101,7 @@ export const AudioSessionResponse$inboundSchema: z.ZodType<
   num_participants: z.int(),
   created_at: z.iso.datetime({ offset: true }).transform(v => new Date(v)),
   phone_call: z.nullable(AudioSessionPhoneCall$inboundSchema).optional(),
+  bridge_metadata: z.nullable(AmazonConnectContact$inboundSchema).optional(),
   transcripts: z.nullable(
     z.array(
       discriminatedUnion("role", {
@@ -110,6 +116,7 @@ export const AudioSessionResponse$inboundSchema: z.ZodType<
     "num_participants": "numParticipants",
     "created_at": "createdAt",
     "phone_call": "phoneCall",
+    "bridge_metadata": "bridgeMetadata",
   });
 });
 

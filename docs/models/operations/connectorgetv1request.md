@@ -6,7 +6,7 @@
 import { ConnectorGetV1Request } from "@mistralai/mistralai/models/operations";
 
 let value: ConnectorGetV1Request = {
-  connectorIdOrName: "1f32c738-f3bd-4166-b30b-6be5e8ac0f8d",
+  connectorIdOrName: "<value>",
 };
 ```
 

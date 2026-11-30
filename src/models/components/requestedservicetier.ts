@@ -7,6 +7,8 @@ import { ClosedEnum } from "../../types/enums.js";
 
 export const RequestedServiceTier = {
   Auto: "auto",
+  Priority: "priority",
+  Fast: "fast",
   StandardOnly: "standard_only",
 } as const;
 export type RequestedServiceTier = ClosedEnum<typeof RequestedServiceTier>;

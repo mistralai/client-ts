@@ -3,6 +3,7 @@
  */
 
 import { workflowsDeploymentsCreateDeployment } from "../funcs/workflowsDeploymentsCreateDeployment.js";
+import { workflowsDeploymentsCreateDeploymentArchive } from "../funcs/workflowsDeploymentsCreateDeploymentArchive.js";
 import { workflowsDeploymentsDeleteDeployment } from "../funcs/workflowsDeploymentsDeleteDeployment.js";
 import { workflowsDeploymentsGetDeployment } from "../funcs/workflowsDeploymentsGetDeployment.js";
 import { workflowsDeploymentsGetDeploymentArchive } from "../funcs/workflowsDeploymentsGetDeploymentArchive.js";
@@ -183,6 +184,25 @@ export class Deployments extends ClientSDK {
     options?: RequestOptions,
   ): Promise<components.DeploymentArchiveResponse> {
     return unwrapAsync(workflowsDeploymentsGetDeploymentArchive(
+      this,
+      request,
+      options,
+    ));
+  }
+
+  /**
+   * Create Deployment Archive
+   *
+   * @remarks
+   * Create an empty archive, with a signed URL to upload the tarball a managed deployment builds from.
+   *
+   * PUT the gzipped tar to `upload_url` with `upload_headers`, then pass `archive_id` in the spec on create or update.
+   */
+  async createDeploymentArchive(
+    request: components.CreateDeploymentArchiveRequest,
+    options?: RequestOptions,
+  ): Promise<components.DeploymentArchiveUploadResponse> {
+    return unwrapAsync(workflowsDeploymentsCreateDeploymentArchive(
       this,
       request,
       options,

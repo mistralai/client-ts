@@ -5,6 +5,7 @@
 import { audioSessionsClose } from "../funcs/audioSessionsClose.js";
 import { audioSessionsCreate } from "../funcs/audioSessionsCreate.js";
 import { audioSessionsGet } from "../funcs/audioSessionsGet.js";
+import { audioSessionsUpdate } from "../funcs/audioSessionsUpdate.js";
 import { ClientSDK, RequestOptions } from "../lib/sdks.js";
 import * as components from "../models/components/index.js";
 import * as operations from "../models/operations/index.js";
@@ -66,6 +67,28 @@ export class AudioSessions extends ClientSDK {
     options?: RequestOptions,
   ): Promise<components.AudioSessionResponse> {
     return unwrapAsync(audioSessionsGet(
+      this,
+      request,
+      options,
+    ));
+  }
+
+  /**
+   * Update a live agent session
+   *
+   * @remarks
+   * Update the instructions, tools or turn handling of a live session.
+   *
+   * The agent applies the update at its next turn boundary, so it is not yet
+   * applied when this returns.
+   * The agent's `session_updated` and `session_update_failed` webhooks report
+   * the outcome to your server.
+   */
+  async update(
+    request: operations.UpdateSessionV1AudioSessionsSessionIdPatchRequest,
+    options?: RequestOptions,
+  ): Promise<components.AudioSessionUpdateResponse> {
+    return unwrapAsync(audioSessionsUpdate(
       this,
       request,
       options,

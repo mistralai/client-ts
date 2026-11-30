@@ -3,85 +3,13 @@
 
 ## Supported Types
 
-### `components.ResponsesCreatedEvent`
+### `components.ResponsesErrorEvent`
 
 ```typescript
-const value: components.ResponsesCreatedEvent = {
-  response: {
-    id: "<id>",
-    createdAt: 1930.59,
-    model: "A4",
-    object: "response",
-    output: [
-      {
-        id: "<id>",
-        content: [
-          {
-            refusal: "<value>",
-            type: "refusal",
-          },
-        ],
-        role: "assistant",
-        status: "incomplete",
-        type: "message",
-        phase: null,
-      },
-    ],
-    parallelToolCalls: false,
-    toolChoice: "none",
-    tools: [
-      {
-        name: "<value>",
-        strict: null,
-        type: "function",
-        deferLoading: null,
-        description: null,
-      },
-    ],
-  },
-  sequenceNumber: 461935,
-  type: "response.created",
-};
-```
-
-### `components.ResponsesInProgressEvent`
-
-```typescript
-const value: components.ResponsesInProgressEvent = {
-  response: {
-    id: "<id>",
-    createdAt: 1930.59,
-    model: "A4",
-    object: "response",
-    output: [
-      {
-        id: "<id>",
-        content: [
-          {
-            refusal: "<value>",
-            type: "refusal",
-          },
-        ],
-        role: "assistant",
-        status: "incomplete",
-        type: "message",
-        phase: null,
-      },
-    ],
-    parallelToolCalls: false,
-    toolChoice: "none",
-    tools: [
-      {
-        name: "<value>",
-        strict: null,
-        type: "function",
-        deferLoading: null,
-        description: null,
-      },
-    ],
-  },
-  sequenceNumber: 922453,
-  type: "response.in_progress",
+const value: components.ResponsesErrorEvent = {
+  message: "<value>",
+  sequenceNumber: 998862,
+  type: "error",
 };
 ```
 
@@ -91,79 +19,101 @@ const value: components.ResponsesInProgressEvent = {
 const value: components.ResponsesCompletedEvent = {
   response: {
     id: "<id>",
-    createdAt: 1930.59,
-    model: "A4",
+    createdAt: 5148.96,
+    model: "ATS",
     object: "response",
     output: [
       {
         id: "<id>",
-        content: [
-          {
-            refusal: "<value>",
-            type: "refusal",
-          },
-        ],
-        role: "assistant",
-        status: "incomplete",
-        type: "message",
-        phase: null,
+        summary: [],
+        type: "reasoning",
+        encryptedContent: null,
+        status: null,
       },
     ],
-    parallelToolCalls: false,
-    toolChoice: "none",
+    parallelToolCalls: true,
+    toolChoice: "auto",
     tools: [
       {
         name: "<value>",
         strict: null,
         type: "function",
+        async: null,
         deferLoading: null,
         description: null,
       },
     ],
   },
-  sequenceNumber: 514896,
+  sequenceNumber: 816982,
   type: "response.completed",
 };
 ```
 
-### `components.ResponsesIncompleteEvent`
+### `components.ResponsesContentPartAddedEvent`
 
 ```typescript
-const value: components.ResponsesIncompleteEvent = {
+const value: components.ResponsesContentPartAddedEvent = {
+  contentIndex: 812409,
+  itemId: "<id>",
+  outputIndex: 364166,
+  part: {
+    text: "<value>",
+    type: "reasoning_text",
+  },
+  sequenceNumber: 33578,
+  type: "response.content_part.added",
+};
+```
+
+### `components.ResponsesContentPartDoneEvent`
+
+```typescript
+const value: components.ResponsesContentPartDoneEvent = {
+  contentIndex: 901573,
+  itemId: "<id>",
+  outputIndex: 275583,
+  part: {
+    text: "<value>",
+    type: "reasoning_text",
+  },
+  sequenceNumber: 509241,
+  type: "response.content_part.done",
+};
+```
+
+### `components.ResponsesCreatedEvent`
+
+```typescript
+const value: components.ResponsesCreatedEvent = {
   response: {
     id: "<id>",
-    createdAt: 1930.59,
-    model: "A4",
+    createdAt: 5148.96,
+    model: "ATS",
     object: "response",
     output: [
       {
         id: "<id>",
-        content: [
-          {
-            refusal: "<value>",
-            type: "refusal",
-          },
-        ],
-        role: "assistant",
-        status: "incomplete",
-        type: "message",
-        phase: null,
+        summary: [],
+        type: "reasoning",
+        encryptedContent: null,
+        status: null,
       },
     ],
-    parallelToolCalls: false,
-    toolChoice: "none",
+    parallelToolCalls: true,
+    toolChoice: "auto",
     tools: [
       {
         name: "<value>",
         strict: null,
         type: "function",
+        async: null,
         deferLoading: null,
         description: null,
       },
     ],
   },
-  sequenceNumber: 146216,
-  type: "response.incomplete",
+  sequenceNumber: 193059,
+  type: "response.created",
 };
 ```
 
@@ -173,31 +123,26 @@ const value: components.ResponsesIncompleteEvent = {
 const value: components.ResponsesFailedEvent = {
   response: {
     id: "<id>",
-    createdAt: 1930.59,
-    model: "A4",
+    createdAt: 5148.96,
+    model: "ATS",
     object: "response",
     output: [
       {
         id: "<id>",
-        content: [
-          {
-            refusal: "<value>",
-            type: "refusal",
-          },
-        ],
-        role: "assistant",
-        status: "incomplete",
-        type: "message",
-        phase: null,
+        summary: [],
+        type: "reasoning",
+        encryptedContent: null,
+        status: null,
       },
     ],
-    parallelToolCalls: false,
-    toolChoice: "none",
+    parallelToolCalls: true,
+    toolChoice: "auto",
     tools: [
       {
         name: "<value>",
         strict: null,
         type: "function",
+        async: null,
         deferLoading: null,
         description: null,
       },
@@ -208,13 +153,99 @@ const value: components.ResponsesFailedEvent = {
 };
 ```
 
-### `components.ResponsesErrorEvent`
+### `components.ResponsesFunctionCallArgumentsDeltaEvent`
 
 ```typescript
-const value: components.ResponsesErrorEvent = {
-  message: "<value>",
-  sequenceNumber: 998862,
-  type: "error",
+const value: components.ResponsesFunctionCallArgumentsDeltaEvent = {
+  delta: "<value>",
+  itemId: "<id>",
+  outputIndex: 77967,
+  sequenceNumber: 864644,
+  type: "response.function_call_arguments.delta",
+};
+```
+
+### `components.ResponsesFunctionCallArgumentsDoneEvent`
+
+```typescript
+const value: components.ResponsesFunctionCallArgumentsDoneEvent = {
+  arguments: "<value>",
+  itemId: "<id>",
+  outputIndex: 735260,
+  sequenceNumber: 73998,
+  type: "response.function_call_arguments.done",
+};
+```
+
+### `components.ResponsesInProgressEvent`
+
+```typescript
+const value: components.ResponsesInProgressEvent = {
+  response: {
+    id: "<id>",
+    createdAt: 5148.96,
+    model: "ATS",
+    object: "response",
+    output: [
+      {
+        id: "<id>",
+        summary: [],
+        type: "reasoning",
+        encryptedContent: null,
+        status: null,
+      },
+    ],
+    parallelToolCalls: true,
+    toolChoice: "auto",
+    tools: [
+      {
+        name: "<value>",
+        strict: null,
+        type: "function",
+        async: null,
+        deferLoading: null,
+        description: null,
+      },
+    ],
+  },
+  sequenceNumber: 922453,
+  type: "response.in_progress",
+};
+```
+
+### `components.ResponsesIncompleteEvent`
+
+```typescript
+const value: components.ResponsesIncompleteEvent = {
+  response: {
+    id: "<id>",
+    createdAt: 5148.96,
+    model: "ATS",
+    object: "response",
+    output: [
+      {
+        id: "<id>",
+        summary: [],
+        type: "reasoning",
+        encryptedContent: null,
+        status: null,
+      },
+    ],
+    parallelToolCalls: true,
+    toolChoice: "auto",
+    tools: [
+      {
+        name: "<value>",
+        strict: null,
+        type: "function",
+        async: null,
+        deferLoading: null,
+        description: null,
+      },
+    ],
+  },
+  sequenceNumber: 146216,
+  type: "response.incomplete",
 };
 ```
 
@@ -263,38 +294,6 @@ const value: components.ResponsesOutputItemDoneEvent = {
   outputIndex: 125329,
   sequenceNumber: 145204,
   type: "response.output_item.done",
-};
-```
-
-### `components.ResponsesContentPartAddedEvent`
-
-```typescript
-const value: components.ResponsesContentPartAddedEvent = {
-  contentIndex: 812409,
-  itemId: "<id>",
-  outputIndex: 364166,
-  part: {
-    text: "<value>",
-    type: "reasoning_text",
-  },
-  sequenceNumber: 33578,
-  type: "response.content_part.added",
-};
-```
-
-### `components.ResponsesContentPartDoneEvent`
-
-```typescript
-const value: components.ResponsesContentPartDoneEvent = {
-  contentIndex: 901573,
-  itemId: "<id>",
-  outputIndex: 275583,
-  part: {
-    text: "<value>",
-    type: "reasoning_text",
-  },
-  sequenceNumber: 509241,
-  type: "response.content_part.done",
 };
 ```
 
@@ -354,31 +353,6 @@ const value: components.ResponsesReasoningTextDoneEvent = {
   sequenceNumber: 216265,
   text: "<value>",
   type: "response.reasoning_text.done",
-};
-```
-
-### `components.ResponsesFunctionCallArgumentsDeltaEvent`
-
-```typescript
-const value: components.ResponsesFunctionCallArgumentsDeltaEvent = {
-  delta: "<value>",
-  itemId: "<id>",
-  outputIndex: 77967,
-  sequenceNumber: 864644,
-  type: "response.function_call_arguments.delta",
-};
-```
-
-### `components.ResponsesFunctionCallArgumentsDoneEvent`
-
-```typescript
-const value: components.ResponsesFunctionCallArgumentsDoneEvent = {
-  arguments: "<value>",
-  itemId: "<id>",
-  name: "<value>",
-  outputIndex: 735260,
-  sequenceNumber: 73998,
-  type: "response.function_call_arguments.done",
 };
 ```
 

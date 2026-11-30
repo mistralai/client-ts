@@ -83,6 +83,10 @@ export type AudioSessionCreateRequest = {
   welcomeMessage?: string | null | undefined;
   agentId?: string | null | undefined;
   agentVersion?: number | null | undefined;
+  /**
+   * Custom worker to dispatch to: omit it for the managed worker, send an empty string for the workspace's default custom worker, or the name a worker registered with. Custom workers must be enabled for the workspace.
+   */
+  workerName?: string | null | undefined;
 };
 
 /** @internal */
@@ -138,6 +142,7 @@ export type AudioSessionCreateRequest$Outbound = {
   welcome_message?: string | null | undefined;
   agent_id?: string | null | undefined;
   agent_version?: number | null | undefined;
+  worker_name?: string | null | undefined;
 };
 
 /** @internal */
@@ -165,11 +170,13 @@ export const AudioSessionCreateRequest$outboundSchema: z.ZodType<
   welcomeMessage: z.nullable(z.string()).optional(),
   agentId: z.nullable(z.string()).optional(),
   agentVersion: z.nullable(z.int()).optional(),
+  workerName: z.nullable(z.string()).optional(),
 }).transform((v) => {
   return remap$(v, {
     welcomeMessage: "welcome_message",
     agentId: "agent_id",
     agentVersion: "agent_version",
+    workerName: "worker_name",
   });
 });
 

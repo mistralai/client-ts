@@ -8,13 +8,16 @@ import { ResponsesStreamFrame } from "@mistralai/mistralai/models/components";
 let value: ResponsesStreamFrame = {
   event: "<value>",
   data: {
-    contentIndex: 932230,
-    delta: "<value>",
-    itemId: "<id>",
-    logprobs: [],
+    item: {
+      id: "<id>",
+      summary: [],
+      type: "reasoning",
+      encryptedContent: null,
+      status: null,
+    },
     outputIndex: 513754,
     sequenceNumber: 282712,
-    type: "response.output_text.delta",
+    type: "response.output_item.added",
   },
 };
 ```
