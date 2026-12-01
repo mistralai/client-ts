@@ -17,6 +17,7 @@ import { Models } from "./models.js";
 import { Ocr } from "./ocr.js";
 import { Realtime } from "./realtime.js";
 import { Responses } from "./responses.js";
+import { Watermarking } from "./watermarking.js";
 import { Workflows } from "./workflows.js";
 
 export class Mistral extends ClientSDK {
@@ -28,6 +29,11 @@ export class Mistral extends ClientSDK {
   private _audio?: Audio;
   get audio(): Audio {
     return (this._audio ??= new Audio(this._options));
+  }
+
+  private _watermarking?: Watermarking;
+  get watermarking(): Watermarking {
+    return (this._watermarking ??= new Watermarking(this._options));
   }
 
   private _models?: Models;

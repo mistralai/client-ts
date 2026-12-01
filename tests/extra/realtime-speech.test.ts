@@ -489,6 +489,7 @@ describe("session options match the generated payload", () => {
     streamingMode: "responsive",
     expressiveness: 1.5,
     phonemeHints: { Mistral: ["m", "i"] },
+    watermarking: true,
   } as const;
 
   it("covers every realtime speech session field in updateSession and connect", async () => {

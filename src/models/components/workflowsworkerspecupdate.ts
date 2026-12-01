@@ -13,6 +13,8 @@ import {
 export type WorkflowsWorkerSpecUpdate = {
   /**
    * Deprecated alias of 'repository_url' for a GitHub repository. Set only 'repository_url'.
+   *
+   * @deprecated field: This will be removed in a future release, please migrate away from it as soon as possible.
    */
   githubUrl?: string | null | undefined;
   /**

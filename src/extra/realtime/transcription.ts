@@ -71,11 +71,10 @@ export class RealtimeTranscription extends ClientSDK {
     let websocket: WebSocket | undefined;
     try {
       websocket = new WebSocket(url, { headers });
-      const { session, initialEvents } = await recvSession(
+      const connection = await recvSession(
         websocket,
         options.timeoutMs ?? this._options.timeoutMs,
       );
-      const connection = new RealtimeConnection(websocket, session, initialEvents);
 
       const sessionOptions: RealtimeSessionOptions = {
         targetStreamingDelayMs: options.targetStreamingDelayMs,
@@ -99,7 +98,7 @@ export class RealtimeTranscription extends ClientSDK {
       }
 
       if (websocket) {
-        websocket.close();
+        closeQuietly(websocket);
       }
 
       throw new RealtimeTranscriptionException(
@@ -187,7 +186,7 @@ export class RealtimeTranscription extends ClientSDK {
 async function recvSession(
   websocket: WebSocket,
   timeoutMs?: number,
-): Promise<{ session: RealtimeTranscriptionSession; initialEvents: RealtimeEvent[] }> {
+): Promise<RealtimeConnection> {
   let timeoutId: ReturnType<typeof setTimeout> | undefined;
   const initialEvents: RealtimeEvent[] = [];
 
@@ -203,11 +202,7 @@ async function recvSession(
 
     const fail = (error: Error) => {
       cleanup();
-      try {
-        websocket.close();
-      } catch (closeError) {
-        void closeError;
-      }
+      closeQuietly(websocket);
       reject(error);
     };
 
@@ -248,7 +243,9 @@ async function recvSession(
 
       if (isSessionCreatedEvent(parsed)) {
         cleanup();
-        resolve({ session: parsed.session, initialEvents });
+        // Built here, not after the await: ws emits the rest of a TCP read synchronously, and
+        // the connection must be listening before then.
+        resolve(new RealtimeConnection(websocket, parsed.session, initialEvents));
       }
     };
 
@@ -308,6 +305,17 @@ function isSessionCreatedEvent(
   return !isUnknownRealtimeEvent(event)
     && "session" in event
     && event.type === "session.created";
+}
+
+// Closing a socket that is still connecting makes ws emit "error"; with no listener left,
+// that error would crash the process.
+function closeQuietly(websocket: WebSocket): void {
+  websocket.addEventListener("error", () => undefined);
+  try {
+    websocket.close();
+  } catch (closeError) {
+    void closeError;
+  }
 }
 
 function normalizeBaseUrl(baseUrl: string): URL {

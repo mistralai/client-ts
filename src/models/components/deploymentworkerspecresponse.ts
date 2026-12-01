@@ -33,7 +33,9 @@ export type BackendSpec =
 
 export type DeploymentWorkerSpecResponse = {
   /**
-   * GitHub repository the worker builds from. Empty for a worker built from an archive.
+   * Deprecated: read 'repository_url'. The GitHub repository the worker builds from, empty for any other source.
+   *
+   * @deprecated field: This will be removed in a future release, please migrate away from it as soon as possible.
    */
   githubUrl: string;
   type: string;

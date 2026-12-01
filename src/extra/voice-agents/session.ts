@@ -142,24 +142,42 @@ export class VoiceAgentSession<
         this._functionHandlers,
       );
       if (configurationError) await this._emit("error", configurationError);
-      this._transport = await this._createTransport(
+      const transport = await this._createTransport(
         this._handleTransportEvent.bind(this),
       );
-      await this._transport.start();
+      if (this._closed) {
+        // close() ran before this transport existed, so it could not close it.
+        await transport.close();
+      } else {
+        this._transport = transport;
+        await transport.start();
+      }
     } catch (error) {
       await this._failStart(error, "transport");
     }
+    this._throwIfClosedWhileConnecting();
     if (this._audioInterface != null) {
       try {
         await this._audioInterface.start();
       } catch (error) {
         await this._failStart(error, "audio_interface");
       }
+      this._throwIfClosedWhileConnecting();
       this._inputAbort = new AbortController();
       void this._pumpInputAudio(this._inputAbort.signal);
     }
     this._warnWithoutAudio();
     await this._emit("connected", { sessionId: this.id });
+  }
+
+  private _throwIfClosedWhileConnecting(): void {
+    // close() ran during connect() (e.g. on a disconnect, whose error was
+    // already emitted): the session never became usable.
+    if (this._closed) {
+      throw new VoiceAgentConnectionError(
+        `Voice session ${this.id} closed while connecting`,
+      );
+    }
   }
 
   private _warnWithoutAudio(): void {

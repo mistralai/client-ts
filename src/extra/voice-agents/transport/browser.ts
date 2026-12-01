@@ -117,23 +117,34 @@ export class BrowserTransport implements VoiceTransport {
       );
     }
 
+    // close() may run during any await below (e.g. the session closes on a
+    // disconnect): stop there instead of opening a microphone nobody releases.
+    if (this._closing) return;
+
     this._registerFunctionHandlers();
     if (this._hasAgentParticipant()) {
       this._markAgentPresent();
     }
 
-    this._localTrack = await createLocalAudioTrack({
+    const track = await createLocalAudioTrack({
       echoCancellation: true,
       noiseSuppression: true,
       autoGainControl: true,
     });
-    await room.localParticipant.publishTrack(
-      this._localTrack.mediaStreamTrack,
-      { source: Track.Source.Microphone },
-    );
+    if (this._closing) {
+      // close() ran before this track existed, so it could not stop it.
+      track.stop();
+      return;
+    }
+    this._localTrack = track;
+    await room.localParticipant.publishTrack(track.mediaStreamTrack, {
+      source: Track.Source.Microphone,
+    });
+    // close() during publishing has already stopped the track.
+    if (this._closing) return;
 
     this._emitNowait("audio_track", {
-      track: this._localTrack.mediaStreamTrack,
+      track: track.mediaStreamTrack,
       source: "local",
     } satisfies AudioTrackEvent);
   }

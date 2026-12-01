@@ -1577,3 +1577,50 @@ Based on:
 - [typescript v4.0.0] .
 ### Releases
 - [NPM v4.0.0] https://www.npmjs.com/package/@mistralai/mistralai/v/4.0.0 - .
+
+## 2026-12-01 21:21:46
+### Generated SDK baseline differences
+The published SDK or generator baseline differs from the baseline used by the OpenAPI changelog.
+
+<details>
+<summary>Generated surface details</summary>
+
+#### Beta surface changes
+Changed types or signatures in beta (6):
+- `And.matches: Array<And | Equal | In | Not | Or | Range> -> Array<And | Contains | Equal | In | Not | Or | Range>`
+- `KeywordRetriever.filter: And | Equal | In | Not | Or | Range | null | undefined -> And | Contains | Equal | In | Not | Or | Range | null | undefined`
+- `NearestNeighbourRetriever.filter: And | Equal | In | Not | Or | Range | null | undefined -> And | Contains | Equal | In | Not | Or | Range | null | undefined`
+- `Not.match: And | Equal | In | Not | Or | Range -> And | Contains | Equal | In | Not | Or | Range`
+- `Or.matches: Array<And | Equal | In | Not | Or | Range> -> Array<And | Contains | Equal | In | Not | Or | Range>`
+- `RRFRetriever.filter: And | Equal | In | Not | Or | Range | null | undefined -> And | Contains | Equal | In | Not | Or | Range | null | undefined`
+</details>
+
+### API changes
+#### Added operations
+
+Stable:
+
+- `sdk.watermarking.detect()`
+- `sdk.watermarking.detectMultipart()`
+
+Beta:
+
+- `sdk.beta.observability.evaluations.runs.compare()`
+
+#### Schema changes
+
+- Added enum values `comparisonWorkLimitExceeded` and `evaluationRunNotInEvaluation` across beta observability datasets, beta observability datasets records, beta observability evaluations, beta observability evaluations projects, beta observability evaluations runs, beta observability evaluations records, beta observability evaluations optimizations, beta observability evaluations scorers, beta observability logs, beta observability traces, beta observability spans (63 operations).
+- Added enum values `oauthClientRegistrationFailed` and `sharedConnectorUrlsLocked` in `sdk.beta.connectors.create()`, `sdk.beta.connectors.createCredentials()`, `sdk.beta.connectors.updateCredentials()`, and `sdk.beta.connectors.update()`.
+- Added request variant `contains` in `sdk.beta.context.searchIndexes.search()`.
+- Changed request field `retriever` in `sdk.beta.context.searchIndexes.search()`.
+- Added request field `watermarking` in `sdk.audio.speech.complete()`, `sdk.chat.complete()`, and `sdk.chat.stream()`.
+- Added request field `stt` in `sdk.audio.sessions.update()`.
+
+### Changes
+Based on:
+- OpenAPI Doc
+- Speakeasy CLI 1.807.0 (2.956.1) https://github.com/speakeasy-api/speakeasy
+### Generated
+- [typescript v4.1.0] .
+### Releases
+- [NPM v4.1.0] https://www.npmjs.com/package/@mistralai/mistralai/v/4.1.0 - .

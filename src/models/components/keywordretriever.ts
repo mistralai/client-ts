@@ -6,6 +6,11 @@ import * as z from "zod/v4";
 import { remap as remap$ } from "../../lib/primitives.js";
 import { ClosedEnum } from "../../types/enums.js";
 import { And, And$Outbound, And$outboundSchema } from "./and.js";
+import {
+  Contains,
+  Contains$Outbound,
+  Contains$outboundSchema,
+} from "./contains.js";
 import { Equal, Equal$Outbound, Equal$outboundSchema } from "./equal.js";
 import { In, In$Outbound, In$outboundSchema } from "./in.js";
 import { Not, Not$Outbound, Not$outboundSchema } from "./not.js";
@@ -18,7 +23,14 @@ export const Operator = {
 } as const;
 export type Operator = ClosedEnum<typeof Operator>;
 
-export type KeywordRetrieverFilter = And | Equal | In | Not | Or | Range;
+export type KeywordRetrieverFilter =
+  | And
+  | Contains
+  | Equal
+  | In
+  | Not
+  | Or
+  | Range;
 
 /**
  * Retrieve document chunks with similar keywords to the given query.
@@ -35,7 +47,7 @@ export type KeywordRetriever = {
    */
   query: string;
   operator?: Operator | undefined;
-  filter?: And | Equal | In | Not | Or | Range | null | undefined;
+  filter?: And | Contains | Equal | In | Not | Or | Range | null | undefined;
   field?: string | null | undefined;
 };
 
@@ -47,6 +59,7 @@ export const Operator$outboundSchema: z.ZodEnum<typeof Operator> = z.enum(
 /** @internal */
 export type KeywordRetrieverFilter$Outbound =
   | And$Outbound
+  | Contains$Outbound
   | Equal$Outbound
   | In$Outbound
   | Not$Outbound
@@ -59,6 +72,7 @@ export const KeywordRetrieverFilter$outboundSchema: z.ZodType<
   KeywordRetrieverFilter
 > = z.union([
   And$outboundSchema,
+  Contains$outboundSchema,
   Equal$outboundSchema,
   In$outboundSchema,
   Not$outboundSchema,
@@ -82,6 +96,7 @@ export type KeywordRetriever$Outbound = {
   operator: string;
   filter?:
     | And$Outbound
+    | Contains$Outbound
     | Equal$Outbound
     | In$Outbound
     | Not$Outbound
@@ -104,6 +119,7 @@ export const KeywordRetriever$outboundSchema: z.ZodType<
   filter: z.nullable(
     z.union([
       And$outboundSchema,
+      Contains$outboundSchema,
       Equal$outboundSchema,
       In$outboundSchema,
       Not$outboundSchema,

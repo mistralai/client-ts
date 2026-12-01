@@ -5,6 +5,11 @@
 import * as z from "zod/v4";
 import { remap as remap$ } from "../../lib/primitives.js";
 import { And, And$Outbound, And$outboundSchema } from "./and.js";
+import {
+  Contains,
+  Contains$Outbound,
+  Contains$outboundSchema,
+} from "./contains.js";
 import { Equal, Equal$Outbound, Equal$outboundSchema } from "./equal.js";
 import { In, In$Outbound, In$outboundSchema } from "./in.js";
 import { Not, Not$Outbound, Not$outboundSchema } from "./not.js";
@@ -13,6 +18,7 @@ import { Range, Range$Outbound, Range$outboundSchema } from "./range.js";
 
 export type NearestNeighbourRetrieverFilter =
   | And
+  | Contains
   | Equal
   | In
   | Not
@@ -28,13 +34,14 @@ export type NearestNeighbourRetriever = {
   query?: string | null | undefined;
   queryEmbedding?: Array<number> | null | undefined;
   field?: string | null | undefined;
-  filter?: And | Equal | In | Not | Or | Range | null | undefined;
+  filter?: And | Contains | Equal | In | Not | Or | Range | null | undefined;
   maxCandidates?: number | null | undefined;
 };
 
 /** @internal */
 export type NearestNeighbourRetrieverFilter$Outbound =
   | And$Outbound
+  | Contains$Outbound
   | Equal$Outbound
   | In$Outbound
   | Not$Outbound
@@ -47,6 +54,7 @@ export const NearestNeighbourRetrieverFilter$outboundSchema: z.ZodType<
   NearestNeighbourRetrieverFilter
 > = z.union([
   And$outboundSchema,
+  Contains$outboundSchema,
   Equal$outboundSchema,
   In$outboundSchema,
   Not$outboundSchema,
@@ -73,6 +81,7 @@ export type NearestNeighbourRetriever$Outbound = {
   field?: string | null | undefined;
   filter?:
     | And$Outbound
+    | Contains$Outbound
     | Equal$Outbound
     | In$Outbound
     | Not$Outbound
@@ -96,6 +105,7 @@ export const NearestNeighbourRetriever$outboundSchema: z.ZodType<
   filter: z.nullable(
     z.union([
       And$outboundSchema,
+      Contains$outboundSchema,
       Equal$outboundSchema,
       In$outboundSchema,
       Not$outboundSchema,

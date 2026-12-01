@@ -31,6 +31,7 @@ export type RealtimeSpeechSession = {
   streamingMode: RealtimeSpeechStreamingMode;
   responseFormat: SpeechOutputFormat;
   expressiveness: number;
+  watermarking?: boolean | undefined;
   phonemeHints?: { [k: string]: Array<IPAPhoneme> } | null | undefined;
 };
 
@@ -46,6 +47,7 @@ export const RealtimeSpeechSession$inboundSchema: z.ZodType<
   streaming_mode: RealtimeSpeechStreamingMode$inboundSchema,
   response_format: SpeechOutputFormat$inboundSchema,
   expressiveness: z.number(),
+  watermarking: z.boolean().default(false),
   phoneme_hints: z.nullable(
     z.record(z.string(), z.array(IPAPhoneme$inboundSchema)),
   ).optional(),
@@ -67,6 +69,7 @@ export type RealtimeSpeechSession$Outbound = {
   streaming_mode: string;
   response_format: string;
   expressiveness: number;
+  watermarking: boolean;
   phoneme_hints?: { [k: string]: Array<string> } | null | undefined;
 };
 
@@ -82,6 +85,7 @@ export const RealtimeSpeechSession$outboundSchema: z.ZodType<
   streamingMode: RealtimeSpeechStreamingMode$outboundSchema,
   responseFormat: SpeechOutputFormat$outboundSchema,
   expressiveness: z.number(),
+  watermarking: z.boolean().default(false),
   phonemeHints: z.nullable(
     z.record(z.string(), z.array(IPAPhoneme$outboundSchema)),
   ).optional(),

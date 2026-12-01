@@ -193,6 +193,10 @@ export type ChatCompletionRequest = {
    */
   serviceTier?: RequestedServiceTier | null | undefined;
   /**
+   * Set to true to watermark the generated text.
+   */
+  watermarking?: boolean | null | undefined;
+  /**
    * Whether to inject a safety prompt before all conversations.
    */
   safePrompt?: boolean | undefined;
@@ -336,6 +340,7 @@ export type ChatCompletionRequest$Outbound = {
   guardrails?: Array<GuardrailConfig$Outbound> | null | undefined;
   prompt_cache_key?: string | null | undefined;
   service_tier?: string | null | undefined;
+  watermarking?: boolean | null | undefined;
   safe_prompt?: boolean | undefined;
 };
 
@@ -394,6 +399,7 @@ export const ChatCompletionRequest$outboundSchema: z.ZodType<
   guardrails: z.nullable(z.array(GuardrailConfig$outboundSchema)).optional(),
   promptCacheKey: z.nullable(z.string()).optional(),
   serviceTier: z.nullable(RequestedServiceTier$outboundSchema).optional(),
+  watermarking: z.nullable(z.boolean()).optional(),
   safePrompt: z.boolean().optional(),
 }).transform((v) => {
   return remap$(v, {

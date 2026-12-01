@@ -12,6 +12,19 @@ const value: components.And = {
 };
 ```
 
+### `components.Contains`
+
+```typescript
+const value: components.Contains = {
+  type: "contains",
+  field: "<value>",
+  values: [
+    8326.99,
+  ],
+  mode: "any",
+};
+```
+
 ### `components.Equal`
 
 ```typescript
@@ -53,8 +66,10 @@ const value: components.Or = {
   type: "or",
   matches: [
     {
-      type: "and",
-      matches: [],
+      type: "contains",
+      field: "<value>",
+      values: [],
+      mode: "any",
     },
   ],
 };

@@ -11,8 +11,10 @@ let value: Or = {
   type: "or",
   matches: [
     {
-      type: "and",
-      matches: [],
+      type: "contains",
+      field: "<value>",
+      values: [],
+      mode: "any",
     },
   ],
 };
