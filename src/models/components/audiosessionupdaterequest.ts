@@ -4,6 +4,11 @@
 
 import * as z from "zod/v4";
 import {
+  AudioSessionSTTUpdate,
+  AudioSessionSTTUpdate$Outbound,
+  AudioSessionSTTUpdate$outboundSchema,
+} from "./audiosessionsttupdate.js";
+import {
   AudioSessionTurnUpdate,
   AudioSessionTurnUpdate$Outbound,
   AudioSessionTurnUpdate$outboundSchema,
@@ -61,6 +66,7 @@ export type AudioSessionUpdateRequest = {
     | null
     | undefined;
   turn?: AudioSessionTurnUpdate | null | undefined;
+  stt?: AudioSessionSTTUpdate | null | undefined;
 };
 
 /** @internal */
@@ -110,6 +116,7 @@ export type AudioSessionUpdateRequest$Outbound = {
     | null
     | undefined;
   turn?: AudioSessionTurnUpdate$Outbound | null | undefined;
+  stt?: AudioSessionSTTUpdate$Outbound | null | undefined;
 };
 
 /** @internal */
@@ -131,6 +138,7 @@ export const AudioSessionUpdateRequest$outboundSchema: z.ZodType<
     ),
   ).optional(),
   turn: z.nullable(AudioSessionTurnUpdate$outboundSchema).optional(),
+  stt: z.nullable(AudioSessionSTTUpdate$outboundSchema).optional(),
 });
 
 export function audioSessionUpdateRequestToJSON(

@@ -444,6 +444,7 @@ We have dedicated SDKs for the following providers:
 #### [Beta.Observability.Evaluations.Runs](docs/sdks/evaluationsruns/README.md)
 
 * [search](docs/sdks/evaluationsruns/README.md#search) - Search evaluation runs with filters
+* [compare](docs/sdks/evaluationsruns/README.md#compare) - Compare candidate runs against a baseline run of the same evaluation
 * [searchAll](docs/sdks/evaluationsruns/README.md#searchall) - Search evaluation runs across all evaluations
 * [get](docs/sdks/evaluationsruns/README.md#get) - Get a specific evaluation run by ID
 * [getStatistics](docs/sdks/evaluationsruns/README.md#getstatistics) - Get statistics for a specific evaluation run
@@ -606,6 +607,11 @@ We have dedicated SDKs for the following providers:
 
 * [create](docs/sdks/responses/README.md#create) - Create Response
 * [countInputTokens](docs/sdks/responses/README.md#countinputtokens) - Count Input Tokens
+
+### [Watermarking](docs/sdks/watermarking/README.md)
+
+* [detect](docs/sdks/watermarking/README.md#detect) - Detections
+* [detectMultipart](docs/sdks/watermarking/README.md#detectmultipart) - Detections
 
 ### [Workflows](docs/sdks/workflows/README.md)
 
@@ -976,9 +982,9 @@ run();
 
 
 **Inherit from [`MistralError`](./src/models/errors/mistralerror.ts)**:
-* [`HTTPValidationError`](./src/models/errors/httpvalidationerror.ts): Validation Error. Status code `422`. Applicable to 189 of 300 methods.*
-* [`ObservabilityError`](./src/models/errors/observabilityerror.ts): Bad Request - Invalid request parameters or data. Applicable to 63 of 300 methods.*
-* [`ConnectorErrorResponse`](./src/models/errors/connectorerrorresponse.ts): Applicable to 4 of 300 methods.*
+* [`HTTPValidationError`](./src/models/errors/httpvalidationerror.ts): Validation Error. Status code `422`. Applicable to 189 of 303 methods.*
+* [`ObservabilityError`](./src/models/errors/observabilityerror.ts): Bad Request - Invalid request parameters or data. Applicable to 64 of 303 methods.*
+* [`ConnectorErrorResponse`](./src/models/errors/connectorerrorresponse.ts): Applicable to 4 of 303 methods.*
 * [`ResponseValidationError`](./src/models/errors/responsevalidationerror.ts): Type mismatch between the data returned from the server and the structure expected by the SDK. See `error.rawValue` for the raw value and `error.pretty()` for a nicely formatted multi-line string.
 
 </details>
@@ -1301,6 +1307,7 @@ To read more about standalone functions, check [FUNCTIONS.md](./FUNCTIONS.md).
 - [`betaObservabilityEvaluationsProjectsList`](docs/sdks/projects/README.md#list) - List projects
 - [`betaObservabilityEvaluationsRecordsGet`](docs/sdks/evaluationsrecords/README.md#get) - Get a specific record from an evaluation run
 - [`betaObservabilityEvaluationsRecordsSearch`](docs/sdks/evaluationsrecords/README.md#search) - Search records for an evaluation run with content filters
+- [`betaObservabilityEvaluationsRunsCompare`](docs/sdks/evaluationsruns/README.md#compare) - Compare candidate runs against a baseline run of the same evaluation
 - [`betaObservabilityEvaluationsRunsComputeStatistics`](docs/sdks/evaluationsruns/README.md#computestatistics) - Compute statistics for a specific evaluation run with optional filters
 - [`betaObservabilityEvaluationsRunsGet`](docs/sdks/evaluationsruns/README.md#get) - Get a specific evaluation run by ID
 - [`betaObservabilityEvaluationsRunsGetStatistics`](docs/sdks/evaluationsruns/README.md#getstatistics) - Get statistics for a specific evaluation run
@@ -1404,6 +1411,8 @@ To read more about standalone functions, check [FUNCTIONS.md](./FUNCTIONS.md).
 - [`realtimeSessionsCreate`](docs/sdks/realtimesessions/README.md#create) - Create Client Session
 - [`responsesCountInputTokens`](docs/sdks/responses/README.md#countinputtokens) - Count Input Tokens
 - [`responsesCreate`](docs/sdks/responses/README.md#create) - Create Response
+- [`watermarkingDetect`](docs/sdks/watermarking/README.md#detect) - Detections
+- [`watermarkingDetectMultipart`](docs/sdks/watermarking/README.md#detectmultipart) - Detections
 - [`workflowsAddWorkflowTags`](docs/sdks/workflows/README.md#addworkflowtags) - Add Workflow Tags
 - [`workflowsArchiveWorkflow`](docs/sdks/workflows/README.md#archiveworkflow) - Archive Workflow
 - [`workflowsBulkArchiveWorkflows`](docs/sdks/workflows/README.md#bulkarchiveworkflows) - Bulk Archive Workflows

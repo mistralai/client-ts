@@ -114,6 +114,12 @@ export function parseRealtimeEventFromData(data: unknown): RealtimeEvent {
   }
 }
 
+type QueueItem = {
+  kind: "message" | "close" | "error";
+  data?: unknown;
+  error?: Error;
+};
+
 /** WebSocket connection for realtime transcription. */
 export class RealtimeConnection implements AsyncIterable<RealtimeEvent> {
   private readonly websocket: WebSocket;
@@ -121,6 +127,10 @@ export class RealtimeConnection implements AsyncIterable<RealtimeEvent> {
   private currentAudioFormat: AudioFormat;
   private currentSession: RealtimeTranscriptionSession;
   private initialEvents: RealtimeEvent[];
+  // Filled from construction on, so events that arrive before (or between) iterations are kept.
+  private readonly queue: QueueItem[] = [];
+  private resolver: ((item: QueueItem) => void) | null = null;
+  private iterating = false;
 
   constructor(
     websocket: WebSocket,
@@ -131,6 +141,9 @@ export class RealtimeConnection implements AsyncIterable<RealtimeEvent> {
     this.currentSession = session;
     this.currentAudioFormat = session.audioFormat;
     this.initialEvents = [...initialEvents];
+    websocket.addEventListener("message", this.handleMessage);
+    websocket.addEventListener("close", this.handleClose);
+    websocket.addEventListener("error", this.handleError);
   }
 
   get requestId(): string {
@@ -158,6 +171,18 @@ export class RealtimeConnection implements AsyncIterable<RealtimeEvent> {
   }
 
   async *events(): AsyncGenerator<RealtimeEvent> {
+    if (this.iterating) {
+      throw new Error("Connection events are already being iterated");
+    }
+    this.iterating = true;
+    try {
+      yield* this.readEvents();
+    } finally {
+      this.iterating = false;
+    }
+  }
+
+  private async *readEvents(): AsyncGenerator<RealtimeEvent> {
     const queued = this.initialEvents;
     this.initialEvents = [];
     for (const event of queued) {
@@ -165,51 +190,15 @@ export class RealtimeConnection implements AsyncIterable<RealtimeEvent> {
       yield event;
     }
 
-    type QueueItem = {
-      kind: "message" | "close" | "error";
-      data?: unknown;
-      error?: Error;
-    };
-    const queue: QueueItem[] = [];
-    let resolver: ((item: QueueItem) => void) | null = null;
-    let done = false;
-
-    const push = (item: QueueItem) => {
-      if (done) {
-        return;
-      }
-      if (resolver) {
-        const resolve = resolver;
-        resolver = null;
-        resolve(item);
-        return;
-      }
-      queue.push(item);
-    };
-
-    const handleMessage = (event: WebSocket.MessageEvent) => {
-      push({ kind: "message", data: event.data });
-    };
-
-    const handleClose = () => {
-      this.closed = true;
-      push({ kind: "close" });
-    };
-
-    const handleError = (event: unknown) => {
-      push({ kind: "error", error: normalizeWsError(event) });
-    };
-
-    this.websocket.addEventListener("message", handleMessage);
-    this.websocket.addEventListener("close", handleClose);
-    this.websocket.addEventListener("error", handleError);
-
     try {
       while (true) {
-        const item = queue.length > 0
-          ? queue.shift()!
+        if (this.queue.length === 0 && this.websocket.readyState === WS_CLOSED) {
+          break;
+        }
+        const item = this.queue.length > 0
+          ? this.queue.shift()!
           : await new Promise<QueueItem>((resolve) => {
-            resolver = resolve;
+            this.resolver = resolve;
           });
 
         if (item.kind === "close") {
@@ -227,16 +216,34 @@ export class RealtimeConnection implements AsyncIterable<RealtimeEvent> {
         yield event;
       }
     } finally {
-      done = true;
-      this.websocket.removeEventListener("message", handleMessage);
-      this.websocket.removeEventListener("close", handleClose);
-      this.websocket.removeEventListener("error", handleError);
-      if (resolver !== null) {
-        const resolve = resolver as (item: QueueItem) => void;
-        resolver = null;
-        resolve({ kind: "close" });
-      }
+      this.resolver = null;
     }
+  }
+
+  private readonly handleMessage = (event: WebSocket.MessageEvent): void => {
+    this.push({ kind: "message", data: event.data });
+  };
+
+  private readonly handleClose = (): void => {
+    this.closed = true;
+    this.websocket.removeEventListener("message", this.handleMessage);
+    this.websocket.removeEventListener("close", this.handleClose);
+    this.websocket.removeEventListener("error", this.handleError);
+    this.push({ kind: "close" });
+  };
+
+  private readonly handleError = (event: unknown): void => {
+    this.push({ kind: "error", error: normalizeWsError(event) });
+  };
+
+  private push(item: QueueItem): void {
+    if (this.resolver) {
+      const resolve = this.resolver;
+      this.resolver = null;
+      resolve(item);
+      return;
+    }
+    this.queue.push(item);
   }
 
   async sendAudio(audioBytes: Uint8Array | ArrayBuffer): Promise<void> {

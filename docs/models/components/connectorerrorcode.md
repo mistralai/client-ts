@@ -13,5 +13,5 @@ let value: ConnectorErrorCode = "server_unreachable";
 ## Values
 
 ```typescript
-"connectors_count_limit_reached" | "credentials_rejected" | "server_unreachable" | "custom_connectors_disabled" | "connector_in_another_workspace" | "connection_in_another_workspace" | Unrecognized<string>
+"connectors_count_limit_reached" | "credentials_rejected" | "oauth_client_registration_failed" | "server_unreachable" | "custom_connectors_disabled" | "connector_in_another_workspace" | "connection_in_another_workspace" | "shared_connector_urls_locked" | Unrecognized<string>
 ```

@@ -4,6 +4,11 @@
 
 import * as z from "zod/v4";
 import { And, And$Outbound, And$outboundSchema } from "./and.js";
+import {
+  Contains,
+  Contains$Outbound,
+  Contains$outboundSchema,
+} from "./contains.js";
 import { Equal, Equal$Outbound, Equal$outboundSchema } from "./equal.js";
 import { In, In$Outbound, In$outboundSchema } from "./in.js";
 import { Not, Not$Outbound, Not$outboundSchema } from "./not.js";
@@ -14,16 +19,17 @@ import { Range, Range$Outbound, Range$outboundSchema } from "./range.js";
  */
 export type Or = {
   type: "or";
-  matches: Array<And | Equal | In | Not | Or | Range>;
+  matches: Array<And | Contains | Equal | In | Not | Or | Range>;
 };
 
-export type OrMatch = And | Equal | In | Not | Or | Range;
+export type OrMatch = And | Contains | Equal | In | Not | Or | Range;
 
 /** @internal */
 export type Or$Outbound = {
   type: "or";
   matches: Array<
     | And$Outbound
+    | Contains$Outbound
     | Equal$Outbound
     | In$Outbound
     | Not$Outbound
@@ -38,6 +44,7 @@ export const Or$outboundSchema: z.ZodType<Or$Outbound, Or> = z.object({
   matches: z.array(
     z.union([
       z.lazy(() => And$outboundSchema),
+      Contains$outboundSchema,
       Equal$outboundSchema,
       In$outboundSchema,
       z.lazy(() => Not$outboundSchema),
@@ -54,6 +61,7 @@ export function orToJSON(or: Or): string {
 /** @internal */
 export type OrMatch$Outbound =
   | And$Outbound
+  | Contains$Outbound
   | Equal$Outbound
   | In$Outbound
   | Not$Outbound
@@ -64,6 +72,7 @@ export type OrMatch$Outbound =
 export const OrMatch$outboundSchema: z.ZodType<OrMatch$Outbound, OrMatch> = z
   .union([
     z.lazy(() => And$outboundSchema),
+    Contains$outboundSchema,
     Equal$outboundSchema,
     In$outboundSchema,
     z.lazy(() => Not$outboundSchema),

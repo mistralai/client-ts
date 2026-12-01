@@ -45,6 +45,10 @@ export type RealtimeSpeechSessionUpdatePayload = {
    */
   expressiveness?: number | null | undefined;
   /**
+   * Apply the server's configured audio watermark. Updates apply before the next synthesis starts.
+   */
+  watermarking?: boolean | null | undefined;
+  /**
    * Pronunciation hints mapping a (case-sensitive) word to its ordered list of IPA phones. Replaces the current hints; an empty object clears them.
    */
   phonemeHints?: { [k: string]: Array<IPAPhoneme> } | null | undefined;
@@ -61,6 +65,7 @@ export const RealtimeSpeechSessionUpdatePayload$inboundSchema: z.ZodType<
     .optional(),
   response_format: z.nullable(SpeechOutputFormat$inboundSchema).optional(),
   expressiveness: z.nullable(z.number()).optional(),
+  watermarking: z.nullable(z.boolean()).optional(),
   phoneme_hints: z.nullable(
     z.record(z.string(), z.array(IPAPhoneme$inboundSchema)),
   ).optional(),
@@ -79,6 +84,7 @@ export type RealtimeSpeechSessionUpdatePayload$Outbound = {
   streaming_mode?: string | null | undefined;
   response_format?: string | null | undefined;
   expressiveness?: number | null | undefined;
+  watermarking?: boolean | null | undefined;
   phoneme_hints?: { [k: string]: Array<string> } | null | undefined;
 };
 
@@ -93,6 +99,7 @@ export const RealtimeSpeechSessionUpdatePayload$outboundSchema: z.ZodType<
     .optional(),
   responseFormat: z.nullable(SpeechOutputFormat$outboundSchema).optional(),
   expressiveness: z.nullable(z.number()).optional(),
+  watermarking: z.nullable(z.boolean()).optional(),
   phonemeHints: z.nullable(
     z.record(z.string(), z.array(IPAPhoneme$outboundSchema)),
   ).optional(),

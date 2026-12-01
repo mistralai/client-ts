@@ -5,6 +5,11 @@
 import * as z from "zod/v4";
 import { remap as remap$ } from "../../lib/primitives.js";
 import { And, And$Outbound, And$outboundSchema } from "./and.js";
+import {
+  Contains,
+  Contains$Outbound,
+  Contains$outboundSchema,
+} from "./contains.js";
 import { Equal, Equal$Outbound, Equal$outboundSchema } from "./equal.js";
 import { In, In$Outbound, In$outboundSchema } from "./in.js";
 import {
@@ -25,7 +30,7 @@ export type RRFRetrieverRetriever =
   | KeywordRetriever
   | NearestNeighbourRetriever;
 
-export type RRFRetrieverFilter = And | Equal | In | Not | Or | Range;
+export type RRFRetrieverFilter = And | Contains | Equal | In | Not | Or | Range;
 
 /**
  * Fuse child retriever rankings via reciprocal rank fusion.
@@ -36,7 +41,7 @@ export type RRFRetriever = {
   retrievers: Array<KeywordRetriever | NearestNeighbourRetriever>;
   weights?: Array<number> | null | undefined;
   rankConstant?: number | undefined;
-  filter?: And | Equal | In | Not | Or | Range | null | undefined;
+  filter?: And | Contains | Equal | In | Not | Or | Range | null | undefined;
 };
 
 /** @internal */
@@ -64,6 +69,7 @@ export function rrfRetrieverRetrieverToJSON(
 /** @internal */
 export type RRFRetrieverFilter$Outbound =
   | And$Outbound
+  | Contains$Outbound
   | Equal$Outbound
   | In$Outbound
   | Not$Outbound
@@ -76,6 +82,7 @@ export const RRFRetrieverFilter$outboundSchema: z.ZodType<
   RRFRetrieverFilter
 > = z.union([
   And$outboundSchema,
+  Contains$outboundSchema,
   Equal$outboundSchema,
   In$outboundSchema,
   Not$outboundSchema,
@@ -102,6 +109,7 @@ export type RRFRetriever$Outbound = {
   rank_constant: number;
   filter?:
     | And$Outbound
+    | Contains$Outbound
     | Equal$Outbound
     | In$Outbound
     | Not$Outbound
@@ -129,6 +137,7 @@ export const RRFRetriever$outboundSchema: z.ZodType<
   filter: z.nullable(
     z.union([
       And$outboundSchema,
+      Contains$outboundSchema,
       Equal$outboundSchema,
       In$outboundSchema,
       Not$outboundSchema,

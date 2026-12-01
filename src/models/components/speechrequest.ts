@@ -55,6 +55,10 @@ export type SpeechRequest = {
     | null
     | undefined;
   responseFormat?: SpeechOutputFormat | undefined;
+  /**
+   * Set to true to mark this output: an audio watermark, plus C2PA content credentials on non-streamed WAV, MP3 and FLAC.
+   */
+  watermarking?: boolean | null | undefined;
   [additionalProperties: string]: unknown;
 };
 
@@ -96,6 +100,7 @@ export type SpeechRequest$Outbound = {
     | null
     | undefined;
   response_format?: string | undefined;
+  watermarking?: boolean | null | undefined;
   [additionalProperties: string]: unknown;
 };
 
@@ -124,6 +129,7 @@ export const SpeechRequest$outboundSchema: z.ZodType<
     ),
   ).optional(),
   responseFormat: SpeechOutputFormat$outboundSchema.optional(),
+  watermarking: z.nullable(z.boolean()).optional(),
 }).catchall(z.any()).transform((v) => {
   return {
     ...remap$(v, {

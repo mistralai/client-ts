@@ -9,10 +9,12 @@ import { OpenEnum } from "../../types/enums.js";
 export const ConnectorErrorCode = {
   ConnectorsCountLimitReached: "connectors_count_limit_reached",
   CredentialsRejected: "credentials_rejected",
+  OauthClientRegistrationFailed: "oauth_client_registration_failed",
   ServerUnreachable: "server_unreachable",
   CustomConnectorsDisabled: "custom_connectors_disabled",
   ConnectorInAnotherWorkspace: "connector_in_another_workspace",
   ConnectionInAnotherWorkspace: "connection_in_another_workspace",
+  SharedConnectorUrlsLocked: "shared_connector_urls_locked",
 } as const;
 export type ConnectorErrorCode = OpenEnum<typeof ConnectorErrorCode>;
 

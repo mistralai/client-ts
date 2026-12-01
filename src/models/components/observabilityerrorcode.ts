@@ -60,6 +60,8 @@ export const ObservabilityErrorCode = {
   ScorerAlreadyExists: "SCORER_ALREADY_EXISTS",
   ScorerConfigKindMismatch: "SCORER_CONFIG_KIND_MISMATCH",
   EvaluationNameAlreadyExists: "EVALUATION_NAME_ALREADY_EXISTS",
+  EvaluationRunNotInEvaluation: "EVALUATION_RUN_NOT_IN_EVALUATION",
+  ComparisonWorkLimitExceeded: "COMPARISON_WORK_LIMIT_EXCEEDED",
   OptimizationNotFound: "OPTIMIZATION_NOT_FOUND",
   OptimizationTrialKeyAlreadyExists: "OPTIMIZATION_TRIAL_KEY_ALREADY_EXISTS",
   OptimizationTrialObservationAlreadyExists:

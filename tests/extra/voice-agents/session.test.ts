@@ -209,3 +209,63 @@ test("connect() failing deletes the remote session", async () => {
 
   expect(deleteSession).toHaveBeenCalledOnce();
 });
+
+test("connect() fails when the session closes while the transport starts", async () => {
+  let session!: VoiceAgentSession;
+  const connected = vi.fn();
+  session = new VoiceAgentSession({
+    session: connection,
+    createTransport: async () =>
+      new (class extends StubTransport {
+        override async start(): Promise<void> {
+          await session.close("error");
+        }
+      })(),
+    deleteSession: async () => {},
+  });
+  session.on("connected", connected);
+
+  await expect(session.connect()).rejects.toThrow(
+    "Voice session session-1 closed while connecting",
+  );
+  expect(connected).not.toHaveBeenCalled();
+});
+
+test("a transport built after the session closed is closed and never started", async () => {
+  const transport = new StubTransport();
+  const start = vi.spyOn(transport, "start");
+  const close = vi.spyOn(transport, "close");
+  let session!: VoiceAgentSession;
+  session = new VoiceAgentSession({
+    session: connection,
+    createTransport: async () => {
+      await session.close();
+      return transport;
+    },
+    deleteSession: async () => {},
+  });
+
+  await expect(session.connect()).rejects.toThrow("closed while connecting");
+  expect(start).not.toHaveBeenCalled();
+  expect(close).toHaveBeenCalledOnce();
+});
+
+test("connect() fails when the session closes while the audio interface starts", async () => {
+  let session!: VoiceAgentSession;
+  const connected = vi.fn();
+  session = new VoiceAgentSession({
+    session: connection,
+    createTransport: async () => new StubTransport(),
+    deleteSession: async () => {},
+    audioInterface: {
+      ...silentAudioInterface,
+      async start() {
+        await session.close("error");
+      },
+    },
+  });
+  session.on("connected", connected);
+
+  await expect(session.connect()).rejects.toThrow("closed while connecting");
+  expect(connected).not.toHaveBeenCalled();
+});
