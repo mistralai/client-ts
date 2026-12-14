@@ -28,14 +28,16 @@ import { APICall, APIPromise } from "../types/async.js";
 import { Result } from "../types/fp.js";
 
 /**
- * Stop an agent session
+ * Close an agent session
  *
  * @remarks
- * Stop an audio agent session and release its resources.
+ * Close an audio agent session: the agent leaves and a phone call hangs up.
+ *
+ * The session stays readable. Closing a closed session succeeds.
  */
 export function audioSessionsClose(
   client: MistralCore,
-  request: operations.DeleteSessionV1AudioSessionsSessionIdDeleteRequest,
+  request: operations.AudioV1SessionsCloseRequest,
   options?: RequestOptions,
 ): APIPromise<
   Result<
@@ -60,7 +62,7 @@ export function audioSessionsClose(
 
 async function $do(
   client: MistralCore,
-  request: operations.DeleteSessionV1AudioSessionsSessionIdDeleteRequest,
+  request: operations.AudioV1SessionsCloseRequest,
   options?: RequestOptions,
 ): Promise<
   [
@@ -82,9 +84,7 @@ async function $do(
   const parsed = safeParse(
     request,
     (value) =>
-      operations
-        .DeleteSessionV1AudioSessionsSessionIdDeleteRequest$outboundSchema
-        .parse(value),
+      operations.AudioV1SessionsCloseRequest$outboundSchema.parse(value),
     "Input validation failed",
   );
   if (!parsed.ok) {
@@ -99,7 +99,7 @@ async function $do(
       charEncoding: "percent",
     }),
   };
-  const path = pathToFunc("/v1/audio/sessions/{session_id}")(pathParams);
+  const path = pathToFunc("/v1/audio/sessions/{session_id}/close")(pathParams);
 
   const headers = new Headers(compactMap({
     Accept: "application/json",
@@ -112,7 +112,7 @@ async function $do(
   const context = {
     options: client._options,
     baseURL: options?.serverURL ?? client._baseURL ?? "",
-    operationID: "delete_session_v1_audio_sessions__session_id__delete",
+    operationID: "audio_v1_sessions_close",
     oAuth2Scopes: null,
 
     resolvedSecurity: requestSecurity,
@@ -126,7 +126,7 @@ async function $do(
 
   const requestRes = client._createRequest(context, {
     security: requestSecurity,
-    method: "DELETE",
+    method: "POST",
     baseURL: options?.serverURL,
     path: path,
     headers: headers,

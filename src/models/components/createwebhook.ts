@@ -29,7 +29,7 @@ export type CreateWebhook = {
    */
   name: string;
   /**
-   * What this webhook is used for
+   * What this webhook is used for. Surrounding whitespace is trimmed; a blank value is stored as null.
    */
   description?: string | null | undefined;
   /**

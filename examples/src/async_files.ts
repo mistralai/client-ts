@@ -1,25 +1,22 @@
-import * as fs from "fs";
 import { Mistral } from "@mistralai/mistralai";
-import path from "path";
-import { fileURLToPath } from "url";
 
 const apiKey = process.env["MISTRAL_API_KEY"];
 if (!apiKey) {
   throw new Error("missing MISTRAL_API_KEY environment variable");
 }
 
-// Get the absolute directory path
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
 const client = new Mistral({ apiKey: apiKey });
 
-// Create a new file
-const filePath = path.join(__dirname, "file.jsonl");
-const blob = new Blob([fs.readFileSync(filePath)], {
-  type: "application/json",
+// Create a new file: one Batch API request per line, a custom_id and the request body.
+const createdFile = await client.files.upload({
+  file: {
+    fileName: "batch_file.jsonl",
+    content: new TextEncoder().encode(
+      '{"custom_id": "0", "body": {"messages": [{"role": "user", "content": "What is the best French cheese?"}]}}\n',
+    ),
+  },
+  purpose: "batch",
 });
-const createdFile = await client.files.upload({ file: blob });
 
 console.log(createdFile);
 

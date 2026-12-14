@@ -3,6 +3,14 @@
 
 ## Supported Types
 
+### `components.AmazonConnectDestination`
+
+```typescript
+const value: components.AmazonConnectDestination = {
+  type: "amazon_connect",
+};
+```
+
 ### `components.PhoneDestination`
 
 ```typescript

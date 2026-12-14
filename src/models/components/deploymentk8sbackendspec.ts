@@ -9,7 +9,9 @@ import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 
 /**
- * Worker configuration for the Kubernetes backend.
+ * Deprecated: no managed deployment runs on Kubernetes any more, and abraxas never returns this arm.
+ *
+ * @deprecated class: This will be removed in a future release, please migrate away from it as soon as possible.
  */
 export type DeploymentK8sBackendSpec = {
   type: "kubernetes";

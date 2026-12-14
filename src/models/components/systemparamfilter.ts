@@ -9,28 +9,60 @@ import {
   SystemParamOperator$outboundSchema,
 } from "./systemparamoperator.js";
 
-export type SystemParamFilterValue = number | string | boolean;
+export type SystemParamFilterValue1 = number | string | boolean;
+
+export type SystemParamFilterValue2 =
+  | number
+  | string
+  | boolean
+  | Array<number | string | boolean>;
 
 export type SystemParamFilter = {
   key: string;
   operator: SystemParamOperator;
-  value: number | string | boolean;
+  value: number | string | boolean | Array<number | string | boolean>;
 };
 
 /** @internal */
-export type SystemParamFilterValue$Outbound = number | string | boolean;
+export type SystemParamFilterValue1$Outbound = number | string | boolean;
 
 /** @internal */
-export const SystemParamFilterValue$outboundSchema: z.ZodType<
-  SystemParamFilterValue$Outbound,
-  SystemParamFilterValue
+export const SystemParamFilterValue1$outboundSchema: z.ZodType<
+  SystemParamFilterValue1$Outbound,
+  SystemParamFilterValue1
 > = smartUnion([z.number(), z.string(), z.boolean()]);
 
-export function systemParamFilterValueToJSON(
-  systemParamFilterValue: SystemParamFilterValue,
+export function systemParamFilterValue1ToJSON(
+  systemParamFilterValue1: SystemParamFilterValue1,
 ): string {
   return JSON.stringify(
-    SystemParamFilterValue$outboundSchema.parse(systemParamFilterValue),
+    SystemParamFilterValue1$outboundSchema.parse(systemParamFilterValue1),
+  );
+}
+
+/** @internal */
+export type SystemParamFilterValue2$Outbound =
+  | number
+  | string
+  | boolean
+  | Array<number | string | boolean>;
+
+/** @internal */
+export const SystemParamFilterValue2$outboundSchema: z.ZodType<
+  SystemParamFilterValue2$Outbound,
+  SystemParamFilterValue2
+> = smartUnion([
+  z.number(),
+  z.string(),
+  z.boolean(),
+  z.array(smartUnion([z.number(), z.string(), z.boolean()])),
+]);
+
+export function systemParamFilterValue2ToJSON(
+  systemParamFilterValue2: SystemParamFilterValue2,
+): string {
+  return JSON.stringify(
+    SystemParamFilterValue2$outboundSchema.parse(systemParamFilterValue2),
   );
 }
 
@@ -38,7 +70,7 @@ export function systemParamFilterValueToJSON(
 export type SystemParamFilter$Outbound = {
   key: string;
   operator: string;
-  value: number | string | boolean;
+  value: number | string | boolean | Array<number | string | boolean>;
 };
 
 /** @internal */
@@ -48,7 +80,12 @@ export const SystemParamFilter$outboundSchema: z.ZodType<
 > = z.object({
   key: z.string(),
   operator: SystemParamOperator$outboundSchema,
-  value: smartUnion([z.number(), z.string(), z.boolean()]),
+  value: smartUnion([
+    z.number(),
+    z.string(),
+    z.boolean(),
+    z.array(smartUnion([z.number(), z.string(), z.boolean()])),
+  ]),
 });
 
 export function systemParamFilterToJSON(

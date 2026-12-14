@@ -4,6 +4,7 @@
 
 import { audioSessionsClose } from "../funcs/audioSessionsClose.js";
 import { audioSessionsCreate } from "../funcs/audioSessionsCreate.js";
+import { audioSessionsDelete } from "../funcs/audioSessionsDelete.js";
 import { audioSessionsGet } from "../funcs/audioSessionsGet.js";
 import { audioSessionsUpdate } from "../funcs/audioSessionsUpdate.js";
 import { ClientSDK, RequestOptions } from "../lib/sdks.js";
@@ -99,10 +100,31 @@ export class AudioSessions extends ClientSDK {
    * Stop an agent session
    *
    * @remarks
-   * Stop an audio agent session and release its resources.
+   * Use POST /v1/audio/sessions/{session_id}/close instead.
+   *
+   * @deprecated method: Use POST /v1/audio/sessions/{session_id}/close instead.. Use close instead.
+   */
+  async delete(
+    request: operations.DeleteSessionV1AudioSessionsSessionIdDeleteRequest,
+    options?: RequestOptions,
+  ): Promise<void> {
+    return unwrapAsync(audioSessionsDelete(
+      this,
+      request,
+      options,
+    ));
+  }
+
+  /**
+   * Close an agent session
+   *
+   * @remarks
+   * Close an audio agent session: the agent leaves and a phone call hangs up.
+   *
+   * The session stays readable. Closing a closed session succeeds.
    */
   async close(
-    request: operations.DeleteSessionV1AudioSessionsSessionIdDeleteRequest,
+    request: operations.AudioV1SessionsCloseRequest,
     options?: RequestOptions,
   ): Promise<void> {
     return unwrapAsync(audioSessionsClose(

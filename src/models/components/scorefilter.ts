@@ -10,23 +10,23 @@ import {
   ScoreOperator$outboundSchema,
 } from "./scoreoperator.js";
 
-export type ScoreFilterValue = number | string;
+export type ScoreFilterValue = number | string | Array<string>;
 
 export type ScoreFilter = {
   evaluatorName: string;
   metric: string;
   operator: ScoreOperator;
-  value: number | string;
+  value: number | string | Array<string>;
 };
 
 /** @internal */
-export type ScoreFilterValue$Outbound = number | string;
+export type ScoreFilterValue$Outbound = number | string | Array<string>;
 
 /** @internal */
 export const ScoreFilterValue$outboundSchema: z.ZodType<
   ScoreFilterValue$Outbound,
   ScoreFilterValue
-> = smartUnion([z.number(), z.string()]);
+> = smartUnion([z.number(), z.string(), z.array(z.string())]);
 
 export function scoreFilterValueToJSON(
   scoreFilterValue: ScoreFilterValue,
@@ -41,7 +41,7 @@ export type ScoreFilter$Outbound = {
   evaluator_name: string;
   metric: string;
   operator: string;
-  value: number | string;
+  value: number | string | Array<string>;
 };
 
 /** @internal */
@@ -52,7 +52,7 @@ export const ScoreFilter$outboundSchema: z.ZodType<
   evaluatorName: z.string(),
   metric: z.string(),
   operator: ScoreOperator$outboundSchema,
-  value: smartUnion([z.number(), z.string()]),
+  value: smartUnion([z.number(), z.string(), z.array(z.string())]),
 }).transform((v) => {
   return remap$(v, {
     evaluatorName: "evaluator_name",

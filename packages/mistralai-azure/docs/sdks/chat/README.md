@@ -9,7 +9,7 @@ Chat Completion API.
 ### Available Operations
 
 - [stream](#stream) - Stream chat completion
-- [create](#create) - Chat Completion
+- [complete](#complete) - Chat Completion
 
 ## stream
 
@@ -64,7 +64,7 @@ run();
 | --------------- | ----------- | ------------ |
 | errors.SDKError | 4xx-5xx     | _/_          |
 
-## create
+## complete
 
 Chat Completion
 

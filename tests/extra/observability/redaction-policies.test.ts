@@ -245,6 +245,44 @@ describe("RegexRedactionPolicy", () => {
     expect(value as string).toContain(DEFAULT_REDACTED_VALUE);
   });
 
+  test.each([
+    "4111111111111111",
+    "4111 1111 1111 1111",
+    "4111-1111-1111-1111",
+    "378282246310005",
+    "3782 822463 10005",
+    "4222222222222",
+  ])("card number redacted: %s", (card) => {
+    const out = new RegexRedactionPolicy().redactAttributes({
+      v: `card ${card} here`,
+    });
+    expect(out["v"]).toBe("card [REDACTED] here");
+  });
+
+  test.each([
+    "12345678-9012-4567-8c9d-0123456789ab",
+    "12345678-9012-4567-1234-0123456789ab",
+    "abcdef01-2345-4678-9012-345678901234",
+    "12345678-1234-1234-1234-123456789012",
+    "93436555-6574-4404-bdb9-43bde50280d2",
+    "21424302-6977-4687-9c02-ddf7850c6012",
+  ])("UUID with digit groups kept: %s", (uuid) => {
+    const out = new RegexRedactionPolicy().redactAttributes({
+      v: `execution ${uuid} failed`,
+    });
+    expect(out["v"]).toBe(`execution ${uuid} failed`);
+  });
+
+  test.each([
+    "ref 123456789012 ok",
+    "ref 12345678901234567 ok",
+    "ref ORD4111111111111111 ok",
+    "ref 4111111111111111x ok",
+  ])("digit run that is not a card number kept: %s", (value) => {
+    const out = new RegexRedactionPolicy().redactAttributes({ v: value });
+    expect(out["v"]).toBe(value);
+  });
+
   test("string sequence scanned preserving container", () => {
     const out = new RegexRedactionPolicy().redactAttributes({
       msgs: ["hello", "reach me at a@b.com"],

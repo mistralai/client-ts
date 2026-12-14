@@ -2,6 +2,12 @@ import type WebSocket from "ws";
 import type { RealtimeTranscriptionSession } from "../../src/extra/realtime/index.js";
 import { RealtimeTranscriptionWSError } from "../../src/extra/realtime/errors.js";
 import * as wsMock from "ws";
+import * as components from "../../src/models/components/index.js";
+
+// Flush and verbatim are in the preview SDK only: each side runs where it applies.
+const HAS_FLUSH = "RealtimeTranscriptionInputAudioFlushNow$outboundSchema" in components;
+const HAS_VERBATIM = "verbatim"
+  in components.RealtimeTranscriptionSessionUpdatePayload$outboundSchema.parse({ verbatim: true });
 
 vi.mock("ws", () => {
   class MockWebSocket {
@@ -336,6 +342,63 @@ describe("RealtimeConnection.updateSession", () => {
 
     await expect(connection.updateSession()).rejects.toThrow(
       "At least one session field must be provided",
+    );
+    expect(ws.sent).toEqual([]);
+  });
+});
+
+describe("Preview-only transcription features", () => {
+  function newConnection() {
+    const { MockWebSocket } = getMockModule();
+    const ws = new MockWebSocket();
+    const connection = new RealtimeConnection(ws as unknown as WebSocket, makeSession());
+    return { ws, connection };
+  }
+
+  it.runIf(HAS_FLUSH)("flushNow sends input_audio.flush_now", async () => {
+    const { ws, connection } = newConnection();
+
+    await connection.flushNow();
+
+    expect(ws.sent.map((message) => JSON.parse(message))).toEqual([
+      { type: "input_audio.flush_now" },
+    ]);
+  });
+
+  it.skipIf(HAS_FLUSH)("flushNow needs the preview SDK", async () => {
+    const { ws, connection } = newConnection();
+
+    await expect(connection.flushNow()).rejects.toThrow("only available in the preview SDK");
+    expect(ws.sent).toEqual([]);
+  });
+
+  it("parses transcription.flush_done", async () => {
+    const { ws, connection } = newConnection();
+    const iterator = connection[Symbol.asyncIterator]();
+
+    const result = await collectNext(iterator, ws, { type: "transcription.flush_done" });
+
+    expect(result.value).toEqual({ type: "transcription.flush_done" });
+    const donePromise = iterator.next();
+    ws.close();
+    await donePromise;
+  });
+
+  it.runIf(HAS_VERBATIM)("sends verbatim", async () => {
+    const { ws, connection } = newConnection();
+
+    await connection.updateSession(undefined, { verbatim: true });
+
+    expect(ws.sent.map((message) => JSON.parse(message))).toEqual([
+      { type: "session.update", session: { verbatim: true } },
+    ]);
+  });
+
+  it.skipIf(HAS_VERBATIM)("verbatim needs the preview SDK", async () => {
+    const { ws, connection } = newConnection();
+
+    await expect(connection.updateSession(undefined, { verbatim: true })).rejects.toThrow(
+      "verbatim: only available in the preview SDK",
     );
     expect(ws.sent).toEqual([]);
   });

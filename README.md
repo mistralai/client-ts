@@ -255,7 +255,8 @@ We have dedicated SDKs for the following providers:
 * [create](docs/sdks/audiosessions/README.md#create) - Create an agent session
 * [get](docs/sdks/audiosessions/README.md#get) - Get session status
 * [update](docs/sdks/audiosessions/README.md#update) - Update a live agent session
-* [close](docs/sdks/audiosessions/README.md#close) - Stop an agent session
+* [~~delete~~](docs/sdks/audiosessions/README.md#delete) - Stop an agent session :warning: **Deprecated** Use [close](docs/sdks/audiosessions/README.md#close) instead.
+* [close](docs/sdks/audiosessions/README.md#close) - Close an agent session
 
 ### [Audio.Speech](docs/sdks/speech/README.md)
 
@@ -299,10 +300,15 @@ We have dedicated SDKs for the following providers:
 * [listVersionAliases](docs/sdks/betaagents/README.md#listversionaliases) - List all aliases for an agent.
 * [deleteVersionAlias](docs/sdks/betaagents/README.md#deleteversionalias) - Delete an agent version alias.
 
+### [Beta.ApiKeys](docs/sdks/apikeys/README.md)
+
+* [selfRevoke](docs/sdks/apikeys/README.md#selfrevoke) - Permanently revoke the API key making this request
+
 ### [Beta.Billing](docs/sdks/billing/README.md)
 
-* [getBudget](docs/sdks/billing/README.md#getbudget) - Get Budget
 * [getSubscription](docs/sdks/billing/README.md#getsubscription) - Get Subscription
+* [getBudget](docs/sdks/billing/README.md#getbudget) - Get Budget
+* [getMySpendingLimits](docs/sdks/billing/README.md#getmyspendinglimits) - Get My Spending Limits
 
 ### [Beta.Connectors](docs/sdks/connectors/README.md)
 
@@ -338,6 +344,8 @@ We have dedicated SDKs for the following providers:
 * [delete](docs/sdks/searchindexes/README.md#delete) - Delete a managed index
 * [ingestDocuments](docs/sdks/searchindexes/README.md#ingestdocuments) - Ingest documents into a managed index
 * [deleteDocuments](docs/sdks/searchindexes/README.md#deletedocuments) - Delete documents from a managed index
+* [deleteDocumentsByFilter](docs/sdks/searchindexes/README.md#deletedocumentsbyfilter) - Delete the documents of a search index that match a filter
+* [updateDocument](docs/sdks/searchindexes/README.md#updatedocument) - Update a document's fields in a managed index
 * [search](docs/sdks/searchindexes/README.md#search) - Search a managed index
 * [navigate](docs/sdks/searchindexes/README.md#navigate) - Navigate to adjacent chunks
 * [read](docs/sdks/searchindexes/README.md#read) - Read chunks within a span
@@ -444,7 +452,6 @@ We have dedicated SDKs for the following providers:
 #### [Beta.Observability.Evaluations.Runs](docs/sdks/evaluationsruns/README.md)
 
 * [search](docs/sdks/evaluationsruns/README.md#search) - Search evaluation runs with filters
-* [compare](docs/sdks/evaluationsruns/README.md#compare) - Compare candidate runs against a baseline run of the same evaluation
 * [searchAll](docs/sdks/evaluationsruns/README.md#searchall) - Search evaluation runs across all evaluations
 * [get](docs/sdks/evaluationsruns/README.md#get) - Get a specific evaluation run by ID
 * [getStatistics](docs/sdks/evaluationsruns/README.md#getstatistics) - Get statistics for a specific evaluation run
@@ -456,6 +463,10 @@ We have dedicated SDKs for the following providers:
 * [create](docs/sdks/scorers/README.md#create) - Create a scorer
 * [get](docs/sdks/scorers/README.md#get) - Get a scorer by slug
 * [update](docs/sdks/scorers/README.md#update) - Edit a scorer
+* [delete](docs/sdks/scorers/README.md#delete) - Delete a scorer
+* [getVersion](docs/sdks/scorers/README.md#getversion) - Get one version of a scorer
+* [listTemplates](docs/sdks/scorers/README.md#listtemplates) - List Mistral scorer templates
+* [getTemplate](docs/sdks/scorers/README.md#gettemplate) - Get a Mistral scorer template by slug
 
 ### [Beta.Observability.Logs](docs/sdks/logs/README.md)
 
@@ -513,6 +524,8 @@ We have dedicated SDKs for the following providers:
 * [get](docs/sdks/serviceaccounts/README.md#get) - Get Service Account
 * [update](docs/sdks/serviceaccounts/README.md#update) - Update Service Account
 * [delete](docs/sdks/serviceaccounts/README.md#delete) - Delete Service Account
+* [suspend](docs/sdks/serviceaccounts/README.md#suspend) - Suspend Service Account
+* [resume](docs/sdks/serviceaccounts/README.md#resume) - Resume Service Account
 * [setRoles](docs/sdks/serviceaccounts/README.md#setroles) - Set Service Account Roles
 * [listRoles](docs/sdks/serviceaccounts/README.md#listroles) - List Service Account Roles
 
@@ -535,6 +548,8 @@ We have dedicated SDKs for the following providers:
 * [get](docs/sdks/triggers/README.md#get) - Get Trigger
 * [delete](docs/sdks/triggers/README.md#delete) - Delete Trigger
 * [listEvents](docs/sdks/triggers/README.md#listevents) - List Trigger Events
+* [deactivate](docs/sdks/triggers/README.md#deactivate) - Deactivate Trigger
+* [activate](docs/sdks/triggers/README.md#activate) - Activate Trigger
 
 ### [Beta.Users](docs/sdks/users/README.md)
 
@@ -679,6 +694,7 @@ We have dedicated SDKs for the following providers:
 * [listRuns](docs/sdks/workflowsruns/README.md#listruns) - List Runs
 * [getRun](docs/sdks/workflowsruns/README.md#getrun) - Get Run
 * [getRunHistory](docs/sdks/workflowsruns/README.md#getrunhistory) - Get Run History
+* [streamRunHistory](docs/sdks/workflowsruns/README.md#streamrunhistory) - Stream Run History
 
 #### [Workflows.Schedules](docs/sdks/schedules/README.md)
 
@@ -847,6 +863,18 @@ run();
 ```
 <!-- End File uploads [file-upload] -->
 
+### Uploading large files
+
+On Node.js, pass large files as a file-backed `Blob` from `openAsBlob` (as in the example above), not as `{ fileName, content }`. The SDK reads a `content` given as a `ReadableStream` or as bytes fully into memory before sending it, and keeps a copy of the request body so that it can retry. Measured with `files.upload` and a 300 MB file on Node 22 (`@mistralai/mistralai` 3.5.0), the process's memory rose by:
+
+| how the file is passed | memory added during the upload |
+| --- | --- |
+| `await openAsBlob(path)` | about 320 MB (about 1x the file) |
+| `{ fileName, content: Readable.toWeb(createReadStream(path)) }` | about 1490 MB (about 5x the file) |
+| `{ fileName, content: await readFile(path) }` | about 1180 MB on top of the 300 MB already read (about 4x the file) |
+
+This applies to every method that takes a file: `files.upload`, `audio.transcriptions.complete`, `audio.transcriptions.stream`, `beta.libraries.documents.upload` and `watermarking.detectMultipart`.
+
 <!-- Start Retries [retries] -->
 ## Retries
 
@@ -969,7 +997,7 @@ run();
 **Primary error:**
 * [`MistralError`](./src/models/errors/mistralerror.ts): The base class for HTTP error responses.
 
-<details><summary>Less common errors (9)</summary>
+<details><summary>Less common errors (12)</summary>
 
 <br />
 
@@ -982,9 +1010,12 @@ run();
 
 
 **Inherit from [`MistralError`](./src/models/errors/mistralerror.ts)**:
-* [`HTTPValidationError`](./src/models/errors/httpvalidationerror.ts): Validation Error. Status code `422`. Applicable to 189 of 303 methods.*
-* [`ObservabilityError`](./src/models/errors/observabilityerror.ts): Bad Request - Invalid request parameters or data. Applicable to 64 of 303 methods.*
-* [`ConnectorErrorResponse`](./src/models/errors/connectorerrorresponse.ts): Applicable to 4 of 303 methods.*
+* [`HTTPValidationError`](./src/models/errors/httpvalidationerror.ts): Status code `422`. Applicable to 197 of 316 methods.*
+* [`ObservabilityError`](./src/models/errors/observabilityerror.ts): Bad Request - Invalid request parameters or data. Applicable to 67 of 316 methods.*
+* [`ConnectorErrorResponse`](./src/models/errors/connectorerrorresponse.ts): Applicable to 4 of 316 methods.*
+* [`DocumentNotFoundResponseError`](./src/models/errors/documentnotfoundresponseerror.ts): The index holds no document with this id. Status code `404`. Applicable to 1 of 316 methods.*
+* [`IndexNotFoundResponseError`](./src/models/errors/indexnotfoundresponseerror.ts): The index does not exist, or the caller may not see it. Status code `404`. Applicable to 1 of 316 methods.*
+* [`IndexRefusedResponseError`](./src/models/errors/indexrefusedresponseerror.ts): The index refused the request; the detail says why. Applicable to 1 of 316 methods.*
 * [`ResponseValidationError`](./src/models/errors/responsevalidationerror.ts): Type mismatch between the data returned from the server and the structure expected by the SDK. See `error.rawValue` for the raw value and `error.pretty()` for a nicely formatted multi-line string.
 
 </details>
@@ -1179,7 +1210,7 @@ To read more about standalone functions, check [FUNCTIONS.md](./FUNCTIONS.md).
 - [`audioAgentsListSessions`](docs/sdks/audioagents/README.md#listsessions) - List audio agent sessions
 - [`audioAgentsListVersions`](docs/sdks/audioagents/README.md#listversions) - List audio agent versions
 - [`audioAgentsUpdate`](docs/sdks/audioagents/README.md#update) - Update an audio agent
-- [`audioSessionsClose`](docs/sdks/audiosessions/README.md#close) - Stop an agent session
+- [`audioSessionsClose`](docs/sdks/audiosessions/README.md#close) - Close an agent session
 - [`audioSessionsCreate`](docs/sdks/audiosessions/README.md#create) - Create an agent session
 - [`audioSessionsGet`](docs/sdks/audiosessions/README.md#get) - Get session status
 - [`audioSessionsUpdate`](docs/sdks/audiosessions/README.md#update) - Update a live agent session
@@ -1208,7 +1239,9 @@ To read more about standalone functions, check [FUNCTIONS.md](./FUNCTIONS.md).
 - [`betaAgentsListVersions`](docs/sdks/betaagents/README.md#listversions) - List all versions of an agent.
 - [`betaAgentsUpdate`](docs/sdks/betaagents/README.md#update) - Update an agent entity.
 - [`betaAgentsUpdateVersion`](docs/sdks/betaagents/README.md#updateversion) - Update an agent version.
+- [`betaApiKeysSelfRevoke`](docs/sdks/apikeys/README.md#selfrevoke) - Permanently revoke the API key making this request
 - [`betaBillingGetBudget`](docs/sdks/billing/README.md#getbudget) - Get Budget
+- [`betaBillingGetMySpendingLimits`](docs/sdks/billing/README.md#getmyspendinglimits) - Get My Spending Limits
 - [`betaBillingGetSubscription`](docs/sdks/billing/README.md#getsubscription) - Get Subscription
 - [`betaConnectorsActivateForConsumer`](docs/sdks/connectors/README.md#activateforconsumer) - Activate a connector for the given consumer (organization, workspace, user).
 - [`betaConnectorsCreate`](docs/sdks/connectors/README.md#create) - Create a new connector.
@@ -1234,6 +1267,7 @@ To read more about standalone functions, check [FUNCTIONS.md](./FUNCTIONS.md).
 - [`betaContextSearchIndexesCreate`](docs/sdks/searchindexes/README.md#create) - Create a managed index
 - [`betaContextSearchIndexesDelete`](docs/sdks/searchindexes/README.md#delete) - Delete a managed index
 - [`betaContextSearchIndexesDeleteDocuments`](docs/sdks/searchindexes/README.md#deletedocuments) - Delete documents from a managed index
+- [`betaContextSearchIndexesDeleteDocumentsByFilter`](docs/sdks/searchindexes/README.md#deletedocumentsbyfilter) - Delete the documents of a search index that match a filter
 - [`betaContextSearchIndexesGenerateIndexSummary`](docs/sdks/searchindexes/README.md#generateindexsummary) - Generate a summary field for a managed index
 - [`betaContextSearchIndexesGet`](docs/sdks/searchindexes/README.md#get) - Get a managed index
 - [`betaContextSearchIndexesGetChunk`](docs/sdks/searchindexes/README.md#getchunk) - Get a single chunk by id
@@ -1246,6 +1280,7 @@ To read more about standalone functions, check [FUNCTIONS.md](./FUNCTIONS.md).
 - [`betaContextSearchIndexesSearch`](docs/sdks/searchindexes/README.md#search) - Search a managed index
 - [`betaContextSearchIndexesSetIndexSummary`](docs/sdks/searchindexes/README.md#setindexsummary) - Set Managed Index Summary
 - [`betaContextSearchIndexesUpdate`](docs/sdks/searchindexes/README.md#update) - Update a managed index schema
+- [`betaContextSearchIndexesUpdateDocument`](docs/sdks/searchindexes/README.md#updatedocument) - Update a document's fields in a managed index
 - [`betaConversationsAppend`](docs/sdks/conversations/README.md#append) - Append new entries to an existing conversation.
 - [`betaConversationsAppendStream`](docs/sdks/conversations/README.md#appendstream) - Append new entries to an existing conversation.
 - [`betaConversationsDelete`](docs/sdks/conversations/README.md#delete) - Delete a conversation.
@@ -1307,15 +1342,18 @@ To read more about standalone functions, check [FUNCTIONS.md](./FUNCTIONS.md).
 - [`betaObservabilityEvaluationsProjectsList`](docs/sdks/projects/README.md#list) - List projects
 - [`betaObservabilityEvaluationsRecordsGet`](docs/sdks/evaluationsrecords/README.md#get) - Get a specific record from an evaluation run
 - [`betaObservabilityEvaluationsRecordsSearch`](docs/sdks/evaluationsrecords/README.md#search) - Search records for an evaluation run with content filters
-- [`betaObservabilityEvaluationsRunsCompare`](docs/sdks/evaluationsruns/README.md#compare) - Compare candidate runs against a baseline run of the same evaluation
 - [`betaObservabilityEvaluationsRunsComputeStatistics`](docs/sdks/evaluationsruns/README.md#computestatistics) - Compute statistics for a specific evaluation run with optional filters
 - [`betaObservabilityEvaluationsRunsGet`](docs/sdks/evaluationsruns/README.md#get) - Get a specific evaluation run by ID
 - [`betaObservabilityEvaluationsRunsGetStatistics`](docs/sdks/evaluationsruns/README.md#getstatistics) - Get statistics for a specific evaluation run
 - [`betaObservabilityEvaluationsRunsSearch`](docs/sdks/evaluationsruns/README.md#search) - Search evaluation runs with filters
 - [`betaObservabilityEvaluationsRunsSearchAll`](docs/sdks/evaluationsruns/README.md#searchall) - Search evaluation runs across all evaluations
 - [`betaObservabilityEvaluationsScorersCreate`](docs/sdks/scorers/README.md#create) - Create a scorer
+- [`betaObservabilityEvaluationsScorersDelete`](docs/sdks/scorers/README.md#delete) - Delete a scorer
 - [`betaObservabilityEvaluationsScorersGet`](docs/sdks/scorers/README.md#get) - Get a scorer by slug
+- [`betaObservabilityEvaluationsScorersGetTemplate`](docs/sdks/scorers/README.md#gettemplate) - Get a Mistral scorer template by slug
+- [`betaObservabilityEvaluationsScorersGetVersion`](docs/sdks/scorers/README.md#getversion) - Get one version of a scorer
 - [`betaObservabilityEvaluationsScorersList`](docs/sdks/scorers/README.md#list) - List scorers
+- [`betaObservabilityEvaluationsScorersListTemplates`](docs/sdks/scorers/README.md#listtemplates) - List Mistral scorer templates
 - [`betaObservabilityEvaluationsScorersUpdate`](docs/sdks/scorers/README.md#update) - Edit a scorer
 - [`betaObservabilityEvaluationsUpdatePipeline`](docs/sdks/evaluations/README.md#updatepipeline) - Update a pipeline
 - [`betaObservabilityLogsFetchOptions`](docs/sdks/logs/README.md#fetchoptions) - Get options for a log field
@@ -1357,7 +1395,9 @@ To read more about standalone functions, check [FUNCTIONS.md](./FUNCTIONS.md).
 - [`betaServiceAccountsList`](docs/sdks/serviceaccounts/README.md#list) - List Service Accounts
 - [`betaServiceAccountsListAssignableRoles`](docs/sdks/serviceaccounts/README.md#listassignableroles) - List Assignable Service Account Roles
 - [`betaServiceAccountsListRoles`](docs/sdks/serviceaccounts/README.md#listroles) - List Service Account Roles
+- [`betaServiceAccountsResume`](docs/sdks/serviceaccounts/README.md#resume) - Resume Service Account
 - [`betaServiceAccountsSetRoles`](docs/sdks/serviceaccounts/README.md#setroles) - Set Service Account Roles
+- [`betaServiceAccountsSuspend`](docs/sdks/serviceaccounts/README.md#suspend) - Suspend Service Account
 - [`betaServiceAccountsUpdate`](docs/sdks/serviceaccounts/README.md#update) - Update Service Account
 - [`betaSkillsCreate`](docs/sdks/skills/README.md#create) - CreateSkill
 - [`betaSkillsCreateVersion`](docs/sdks/skills/README.md#createversion) - CreateSkillVersion
@@ -1368,7 +1408,9 @@ To read more about standalone functions, check [FUNCTIONS.md](./FUNCTIONS.md).
 - [`betaSkillsListVersions`](docs/sdks/skills/README.md#listversions) - ListSkillVersions
 - [`betaSkillsUpdateMetadata`](docs/sdks/skills/README.md#updatemetadata) - UpdateSkill
 - [`betaSkillsUpdateVersionMetadata`](docs/sdks/skills/README.md#updateversionmetadata) - UpdateSkillVersionMetadata
+- [`betaTriggersActivate`](docs/sdks/triggers/README.md#activate) - Activate Trigger
 - [`betaTriggersCreate`](docs/sdks/triggers/README.md#create) - Create Trigger
+- [`betaTriggersDeactivate`](docs/sdks/triggers/README.md#deactivate) - Deactivate Trigger
 - [`betaTriggersDelete`](docs/sdks/triggers/README.md#delete) - Delete Trigger
 - [`betaTriggersGet`](docs/sdks/triggers/README.md#get) - Get Trigger
 - [`betaTriggersList`](docs/sdks/triggers/README.md#list) - List Triggers
@@ -1457,6 +1499,7 @@ To read more about standalone functions, check [FUNCTIONS.md](./FUNCTIONS.md).
 - [`workflowsRunsGetRun`](docs/sdks/workflowsruns/README.md#getrun) - Get Run
 - [`workflowsRunsGetRunHistory`](docs/sdks/workflowsruns/README.md#getrunhistory) - Get Run History
 - [`workflowsRunsListRuns`](docs/sdks/workflowsruns/README.md#listruns) - List Runs
+- [`workflowsRunsStreamRunHistory`](docs/sdks/workflowsruns/README.md#streamrunhistory) - Stream Run History
 - [`workflowsSchedulesGetSchedule`](docs/sdks/schedules/README.md#getschedule) - Get Schedule
 - [`workflowsSchedulesGetSchedules`](docs/sdks/schedules/README.md#getschedules) - Get Schedules
 - [`workflowsSchedulesPauseSchedule`](docs/sdks/schedules/README.md#pauseschedule) - Pause Schedule
@@ -1467,6 +1510,7 @@ To read more about standalone functions, check [FUNCTIONS.md](./FUNCTIONS.md).
 - [`workflowsSchedulesUpdateSchedule`](docs/sdks/schedules/README.md#updateschedule) - Update Schedule
 - [`workflowsUnarchiveWorkflow`](docs/sdks/workflows/README.md#unarchiveworkflow) - Unarchive Workflow
 - [`workflowsUpdateWorkflow`](docs/sdks/workflows/README.md#updateworkflow) - Update Workflow
+- ~~[`audioSessionsDelete`](docs/sdks/audiosessions/README.md#delete)~~ - Stop an agent session :warning: **Deprecated** Use [`audioSessionsClose`](docs/sdks/audiosessions/README.md#close) instead.
 - ~~[`audioVoicesList`](docs/sdks/voices/README.md#list)~~ - List all voices :warning: **Deprecated** Use [`audioVoicesSearch`](docs/sdks/voices/README.md#search) instead.
 - ~~[`betaAgentsList`](docs/sdks/betaagents/README.md#list)~~ - List agent entities. :warning: **Deprecated** Use [`betaAgentsListPages`](docs/sdks/betaagents/README.md#listpages) instead.
 - ~~[`betaConnectorsCallTool`](docs/sdks/connectors/README.md#calltool)~~ - Call Connector Tool :warning: **Deprecated**

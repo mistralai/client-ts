@@ -3,6 +3,7 @@
  */
 
 import { betaBillingGetBudget } from "../funcs/betaBillingGetBudget.js";
+import { betaBillingGetMySpendingLimits } from "../funcs/betaBillingGetMySpendingLimits.js";
 import { betaBillingGetSubscription } from "../funcs/betaBillingGetSubscription.js";
 import { ClientSDK, RequestOptions } from "../lib/sdks.js";
 import * as components from "../models/components/index.js";
@@ -11,12 +12,31 @@ import { unwrapAsync } from "../types/fp.js";
 
 export class Billing extends ClientSDK {
   /**
+   * Get Subscription
+   *
+   * @remarks
+   * Return the organization's plan and whether pay-as-you-go is enabled.
+   */
+  async getSubscription(
+    security: operations.BillingApiPublicGetSubscriptionSecurity,
+    options?: RequestOptions,
+  ): Promise<components.GetSubscriptionResponse> {
+    return unwrapAsync(betaBillingGetSubscription(
+      this,
+      security,
+      options,
+    ));
+  }
+
+  /**
    * Get Budget
    *
    * @remarks
-   * Return the organization's API and Vibe budgets for the current billing period.
+   * Return the API and Vibe budgets for the current billing period.
    *
-   * Requires the `see_org_inference_usage` permission.
+   * With the `see_org_inference_usage` permission, the organization's budgets. Without it, the user's own on a plan
+   * with seats, once each seat's month applies: each budget is the month of the seat they hold, as on a plan without
+   * seats. A user with no seat, or none to show yet, gets a 403.
    */
   async getBudget(
     security: operations.BillingApiPublicGetBudgetSecurity,
@@ -30,16 +50,19 @@ export class Billing extends ClientSDK {
   }
 
   /**
-   * Get Subscription
+   * Get My Spending Limits
    *
    * @remarks
-   * Return the organization's plan and whether pay-as-you-go is enabled.
+   * Return the spending limits that apply to the caller, with what was spent toward each.
+   *
+   * With an API key: the key's limits and its owner's. Not the organization's, workspaces' or user groups' shared
+   * limits, though `blocked` says when one of them refuses requests.
    */
-  async getSubscription(
-    security: operations.BillingApiPublicGetSubscriptionSecurity,
+  async getMySpendingLimits(
+    security: operations.BillingApiPublicGetMySpendingLimitsSecurity,
     options?: RequestOptions,
-  ): Promise<components.GetSubscriptionResponse> {
-    return unwrapAsync(betaBillingGetSubscription(
+  ): Promise<components.GetMySpendingLimitsResponse> {
+    return unwrapAsync(betaBillingGetMySpendingLimits(
       this,
       security,
       options,

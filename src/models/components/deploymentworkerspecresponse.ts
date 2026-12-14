@@ -18,12 +18,18 @@ import {
   DeploymentMistralCloudBackendSpec$inboundSchema,
 } from "./deploymentmistralcloudbackendspec.js";
 import {
+  DeploymentSecretBinding,
+  DeploymentSecretBinding$inboundSchema,
+} from "./deploymentsecretbinding.js";
+import {
   GitCommitMetadata,
   GitCommitMetadata$inboundSchema,
 } from "./gitcommitmetadata.js";
 
 /**
- * Backend-specific configuration. 'mistral_cloud' is Mistral Cloud; 'kubernetes' is a deployment that already runs on Kubernetes.
+ * Deprecated: read 'build_directory', 'dockerfile_path' and 'secrets' on the spec instead. Always 'mistral_cloud'.
+ *
+ * @deprecated class: This will be removed in a future release, please migrate away from it as soon as possible.
  */
 export type BackendSpec =
   | (DeploymentMistralCloudBackendSpec & { type: "koyeb" })
@@ -49,7 +55,33 @@ export type DeploymentWorkerSpecResponse = {
    */
   archiveId?: string | null | undefined;
   /**
-   * Backend-specific configuration. 'mistral_cloud' is Mistral Cloud; 'kubernetes' is a deployment that already runs on Kubernetes.
+   * Prebuilt Docker image the worker runs, if any.
+   */
+  image?: string | null | undefined;
+  /**
+   * Secret the image is pulled with, as 'secret:workspace:<name>', if any.
+   */
+  registrySecret?: string | null | undefined;
+  /**
+   * Docker build context, as a path in the repo. Defaults to the repo root.
+   */
+  buildDirectory?: string | null | undefined;
+  /**
+   * Path to the Dockerfile, relative to 'build_directory'. Defaults to 'Dockerfile'.
+   */
+  dockerfilePath?: string | null | undefined;
+  /**
+   * Skip initializing git submodules when the builder clones the repository. Set it when the repository has private submodules the build cannot fetch. Applies to a repository source only: an archive is the build context, with no submodules to skip.
+   */
+  skipSubmodules?: boolean | null | undefined;
+  /**
+   * Secrets to bind to the worker, as 'secret:workspace:<NAME>' references. Each is available during build and run: as a Dockerfile build arg (declare a matching 'ARG') and as an env var. On update, the field carries the complete set: send the full list to rebind, an empty list to unbind all, omit it to leave the bindings unchanged.
+   */
+  secrets?: Array<DeploymentSecretBinding> | null | undefined;
+  /**
+   * Deprecated: read 'build_directory', 'dockerfile_path' and 'secrets' on the spec instead. Always 'mistral_cloud'.
+   *
+   * @deprecated field: This will be removed in a future release, please migrate away from it as soon as possible.
    */
   backendSpec:
     | (DeploymentMistralCloudBackendSpec & { type: "koyeb" })
@@ -93,6 +125,13 @@ export const DeploymentWorkerSpecResponse$inboundSchema: z.ZodType<
   repository_url: z.nullable(z.string()).optional(),
   revision: z.nullable(z.string()).optional(),
   archive_id: z.nullable(z.string()).optional(),
+  image: z.nullable(z.string()).optional(),
+  registry_secret: z.nullable(z.string()).optional(),
+  build_directory: z.nullable(z.string()).optional(),
+  dockerfile_path: z.nullable(z.string()).optional(),
+  skip_submodules: z.nullable(z.boolean()).optional(),
+  secrets: z.nullable(z.array(DeploymentSecretBinding$inboundSchema))
+    .optional(),
   backend_spec: discriminatedUnion("type", {
     koyeb: DeploymentMistralCloudBackendSpec$inboundSchema.and(
       z.object({ type: z.literal("koyeb") }),
@@ -110,6 +149,10 @@ export const DeploymentWorkerSpecResponse$inboundSchema: z.ZodType<
     "github_url": "githubUrl",
     "repository_url": "repositoryUrl",
     "archive_id": "archiveId",
+    "registry_secret": "registrySecret",
+    "build_directory": "buildDirectory",
+    "dockerfile_path": "dockerfilePath",
+    "skip_submodules": "skipSubmodules",
     "backend_spec": "backendSpec",
     "restarted_at": "restartedAt",
     "requested_roles": "requestedRoles",

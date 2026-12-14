@@ -11,5 +11,5 @@ let value: ScoreOperator = "gt";
 ## Values
 
 ```typescript
-"gt" | "gte" | "lt" | "lte" | "eq"
+"gt" | "gte" | "lt" | "lte" | "eq" | "in"
 ```

@@ -68,6 +68,8 @@ export type EvaluationRunV2WithRefsResponse = {
   optimization?: RunOptimizationRef | null | undefined;
   evaluation?: RunEvaluationSummary | null | undefined;
   project?: RunProjectSummary | null | undefined;
+  organizationId?: string | null | undefined;
+  workspaceId?: string | null | undefined;
 };
 
 /** @internal */
@@ -107,6 +109,8 @@ export const EvaluationRunV2WithRefsResponse$inboundSchema: z.ZodType<
   optimization: z.nullable(RunOptimizationRef$inboundSchema).optional(),
   evaluation: z.nullable(RunEvaluationSummary$inboundSchema).optional(),
   project: z.nullable(RunProjectSummary$inboundSchema).optional(),
+  organization_id: z.nullable(z.string()).optional(),
+  workspace_id: z.nullable(z.string()).optional(),
 }).transform((v) => {
   return remap$(v, {
     "created_at": "createdAt",
@@ -125,6 +129,8 @@ export const EvaluationRunV2WithRefsResponse$inboundSchema: z.ZodType<
     "run_evaluators": "runEvaluators",
     "goal_results": "goalResults",
     "run_scores": "runScores",
+    "organization_id": "organizationId",
+    "workspace_id": "workspaceId",
   });
 });
 

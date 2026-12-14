@@ -43,7 +43,8 @@ import {
  * admin (`organization_admin`) role instead.
  *
  * ``q`` narrows the list to accounts whose name or description contains it. ``order``
- * sorts by creation time (ascending by default).
+ * sorts by creation time (ascending by default). ``kind`` narrows the list to one
+ * kind of service account; omitted, every kind is returned.
  */
 export function betaServiceAccountsList(
   client: MistralCore,
@@ -114,6 +115,7 @@ async function $do(
 
   const query = encodeFormQuery({
     "include_deleted": payload.include_deleted,
+    "kind": payload.kind,
     "limit": payload.limit,
     "offset": payload.offset,
     "order": payload.order,

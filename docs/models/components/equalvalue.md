@@ -3,6 +3,12 @@
 
 ## Supported Types
 
+### `boolean`
+
+```typescript
+const value: boolean = true;
+```
+
 ### `number`
 
 ```typescript

@@ -40,7 +40,8 @@ export function betaContextSearchIndexesCreate(
 ): APIPromise<
   Result<
     operations.CreateIndexV1ContextSearchIndexesPostResponse,
-    | errors.HTTPValidationError
+    | errors.IndexRefusedResponseError
+    | errors.UnprocessableEntity
     | MistralError
     | ResponseValidationError
     | ConnectionError
@@ -66,7 +67,8 @@ async function $do(
   [
     Result<
       operations.CreateIndexV1ContextSearchIndexesPostResponse,
-      | errors.HTTPValidationError
+      | errors.IndexRefusedResponseError
+      | errors.UnprocessableEntity
       | MistralError
       | ResponseValidationError
       | ConnectionError
@@ -149,7 +151,8 @@ async function $do(
 
   const [result] = await M.match<
     operations.CreateIndexV1ContextSearchIndexesPostResponse,
-    | errors.HTTPValidationError
+    | errors.IndexRefusedResponseError
+    | errors.UnprocessableEntity
     | MistralError
     | ResponseValidationError
     | ConnectionError
@@ -164,8 +167,9 @@ async function $do(
       operations.CreateIndexV1ContextSearchIndexesPostResponse$inboundSchema,
       { hdrs: true, key: "Result" },
     ),
-    M.jsonErr(422, errors.HTTPValidationError$inboundSchema),
-    M.fail([403, 409, "4XX"]),
+    M.jsonErr(409, errors.IndexRefusedResponseError$inboundSchema),
+    M.jsonErr(422, errors.UnprocessableEntity$inboundSchema),
+    M.fail([403, "4XX"]),
     M.fail([503, "5XX"]),
   )(response, req, { extraFields: responseFields });
   if (!result.ok) {

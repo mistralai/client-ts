@@ -1,6 +1,7 @@
 import { Hooks } from "./types.js";
 import { CustomUserAgentHook } from "./custom_user_agent.js";
 import { DeprecationWarningHook } from "./deprecation_warning.js";
+import { MergeWorkerBuildFieldsHook } from "./merge_worker_build_fields.js";
 import { ServiceAccountAuthHook } from "./service_account_auth.js";
 import { TraceparentInjectionHook } from "./traceparent.js";
 import { TracingHook } from "./tracing.js";
@@ -18,6 +19,8 @@ export function initHooks(hooks: Hooks) {
     // Add hooks by calling hooks.register{ClientInit/BeforeCreateRequest/BeforeRequest/AfterSuccess/AfterError}Hook
     // with an instance of a hook that implements that specific Hook interface
     // Hooks are registered per SDK instance, and are valid for the lifetime of the SDK instance
+    hooks.registerBeforeCreateRequestHook(new MergeWorkerBuildFieldsHook())
+
     const serviceAccountAuthHook = new ServiceAccountAuthHook();
     hooks.registerBeforeRequestHook(serviceAccountAuthHook)
 

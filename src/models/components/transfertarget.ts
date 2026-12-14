@@ -9,6 +9,12 @@ import { discriminatedUnion } from "../../types/discriminatedUnion.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 import {
+  AmazonConnectDestination,
+  AmazonConnectDestination$inboundSchema,
+  AmazonConnectDestination$Outbound,
+  AmazonConnectDestination$outboundSchema,
+} from "./amazonconnectdestination.js";
+import {
   PhoneDestination,
   PhoneDestination$inboundSchema,
   PhoneDestination$Outbound,
@@ -22,6 +28,7 @@ import {
 } from "./sipdestination.js";
 
 export type Destination =
+  | AmazonConnectDestination
   | PhoneDestination
   | SipDestination
   | discriminatedUnionTypes.Unknown<"type">;
@@ -38,6 +45,7 @@ export type TransferTarget = {
   id: string;
   condition: string;
   destination:
+    | AmazonConnectDestination
     | PhoneDestination
     | SipDestination
     | discriminatedUnionTypes.Unknown<"type">;
@@ -46,11 +54,13 @@ export type TransferTarget = {
 /** @internal */
 export const Destination$inboundSchema: z.ZodType<Destination, unknown> =
   discriminatedUnion("type", {
+    amazon_connect: AmazonConnectDestination$inboundSchema,
     phone: PhoneDestination$inboundSchema,
     sip: SipDestination$inboundSchema,
   });
 /** @internal */
 export type Destination$Outbound =
+  | AmazonConnectDestination$Outbound
   | PhoneDestination$Outbound
   | SipDestination$Outbound;
 
@@ -58,7 +68,11 @@ export type Destination$Outbound =
 export const Destination$outboundSchema: z.ZodType<
   Destination$Outbound,
   Destination
-> = z.union([PhoneDestination$outboundSchema, SipDestination$outboundSchema]);
+> = z.union([
+  AmazonConnectDestination$outboundSchema,
+  PhoneDestination$outboundSchema,
+  SipDestination$outboundSchema,
+]);
 
 export function destinationToJSON(destination: Destination): string {
   return JSON.stringify(Destination$outboundSchema.parse(destination));
@@ -79,6 +93,7 @@ export const TransferTarget$inboundSchema: z.ZodType<TransferTarget, unknown> =
     id: z.string(),
     condition: z.string(),
     destination: discriminatedUnion("type", {
+      amazon_connect: AmazonConnectDestination$inboundSchema,
       phone: PhoneDestination$inboundSchema,
       sip: SipDestination$inboundSchema,
     }),
@@ -87,7 +102,10 @@ export const TransferTarget$inboundSchema: z.ZodType<TransferTarget, unknown> =
 export type TransferTarget$Outbound = {
   id: string;
   condition: string;
-  destination: PhoneDestination$Outbound | SipDestination$Outbound;
+  destination:
+    | AmazonConnectDestination$Outbound
+    | PhoneDestination$Outbound
+    | SipDestination$Outbound;
 };
 
 /** @internal */
@@ -98,6 +116,7 @@ export const TransferTarget$outboundSchema: z.ZodType<
   id: z.string(),
   condition: z.string(),
   destination: z.union([
+    AmazonConnectDestination$outboundSchema,
     PhoneDestination$outboundSchema,
     SipDestination$outboundSchema,
   ]),

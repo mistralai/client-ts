@@ -398,7 +398,7 @@
       },
       "nonces": [],
       "expected": {
-        "b64payload": "eyJmbG9hdHMiOlswLjUsLTEuMjUsMC4xLDFlLTA1LDEuNWUtMDYsMWUtMDcsMTIzNDU2Ljc4OSwxZS0zMDBdLCJpbnRzIjpbMCwtNyw5MDA3MTk5MjU0NzQwOTkxLDEwMDAwMDAwMDAwMDAwMDAwMDAwMDBdLCJ0aW55Ijo1ZS0zMjR9",
+        "b64payload": "eyJmbG9hdHMiOlswLjUsLTEuMjUsMC4xLDAuMDAwMDEsMS41ZS02LDFlLTcsMTIzNDU2Ljc4OSwxZS0zMDBdLCJpbnRzIjpbMCwtNyw5MDA3MTk5MjU0NzQwOTkxLDEwMDAwMDAwMDAwMDAwMDAwMDAwMDBdLCJ0aW55Ijo1ZS0zMjR9",
         "encoding_options": [],
         "empty": false
       }
@@ -763,6 +763,36 @@
       }
     },
     {
+      "name": "partial/no_encrypted_fields_kept_as_is",
+      "config": {
+        "mode": "partial",
+        "main_key": "main"
+      },
+      "data_b64": "IHsiYSIgOiAxLjUwLCAiYiI6ICJcdTAwMWJbMG0iLCAiYyI6ICJmaWVsZF90eXBlIn0K",
+      "nonces": [],
+      "expected": {
+        "data_b64": "IHsiYSIgOiAxLjUwLCAiYiI6ICJcdTAwMWJbMG0iLCAiYyI6ICJmaWVsZF90eXBlIn0K",
+        "encoding_options": []
+      }
+    },
+    {
+      "name": "partial/escaped_marker",
+      "config": {
+        "mode": "partial",
+        "main_key": "main"
+      },
+      "data_b64": "eyJlIjogeyJmaWVsZF90eXBlIjogIlx1MDA1Rl9lbmNyeXB0ZWRfc3RyXHUwMDVmXyIsICJkYXRhIjogIngifX0=",
+      "nonces": [
+        "33d26b2fabaf40b35cd30650"
+      ],
+      "expected": {
+        "data_b64": "eyJlIjp7ImZpZWxkX3R5cGUiOiJfX2VuY3J5cHRlZF9zdHJfXyIsImRhdGEiOiJNOUpyTDZ1dlFMTmMwd1pRZTBPTjVZQmtyKzZ3Y05yUmsrajV6cWs9In19",
+        "encoding_options": [
+          "encrypted-partial"
+        ]
+      }
+    },
+    {
       "name": "partial/not_json",
       "config": {
         "mode": "partial",
@@ -855,6 +885,40 @@
       ],
       "expected": {
         "data_b64": "j4za+a5UBtD48CauxKgDaGHqx1GbF/6pfG94MAnvOWNh+92aJpBvzPHeNXppUsmVag1GvTY9q2vy",
+        "encoding_options": [
+          "encrypted"
+        ]
+      }
+    },
+    {
+      "name": "full/no_encrypted_fields_kept_as_is",
+      "config": {
+        "mode": "full",
+        "main_key": "main"
+      },
+      "data_b64": "IHsiYSIgOiAxLjUwLCAiYiI6ICJcdTAwMWJbMG0iLCAiYyI6ICJmaWVsZF90eXBlIn0K",
+      "nonces": [
+        "25b1c15e9624efaf4d103cda"
+      ],
+      "expected": {
+        "data_b64": "JbHBXpYk769NEDza1ttLVVy7VBFePYAQX/E2ZTVgvpI7YVJ65KmZ6+l1K+nZ6fB9PJDUkNa/oUHdvslgi0ooxaLl8QD3ssUz7CS0PaU2ow==",
+        "encoding_options": [
+          "encrypted"
+        ]
+      }
+    },
+    {
+      "name": "full/escaped_marker",
+      "config": {
+        "mode": "full",
+        "main_key": "main"
+      },
+      "data_b64": "eyJlIjogeyJmaWVsZF90eXBlIjogIlx1MDA1Rl9lbmNyeXB0ZWRfc3RyXHUwMDVmXyIsICJkYXRhIjogIngifX0=",
+      "nonces": [
+        "33d6fe70802885b713bef505"
+      ],
+      "expected": {
+        "data_b64": "M9b+cIAohbcTvvUFK+sYRWUWO2kf9ZFS/PEJdJaC24C+cwdcRLkVHDnRuuQMap3xxcDLuAEKYiNbNtqtxXV1ExMOCtUKsQ/zi5zF07i85hWxC+Ui9iwpH+CdMLre",
         "encoding_options": [
           "encrypted"
         ]

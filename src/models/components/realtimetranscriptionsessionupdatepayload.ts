@@ -20,6 +20,9 @@ import {
   TurnDetectionConfig$outboundSchema,
 } from "./turndetectionconfig.js";
 
+/**
+ * An invalid update returns an error event and keeps the previous config; the session stays open.
+ */
 export type RealtimeTranscriptionSessionUpdatePayload = {
   /**
    * Set before sending audio. Audio format updates are rejected after audio starts.
@@ -46,7 +49,7 @@ export type RealtimeTranscriptionSessionUpdatePayload = {
    */
   speakerReferences?: { [k: string]: string } | null | undefined;
   /**
-   * Emit turn.start, turn.eager_end, turn.resume and turn.end events derived from the model's semantic voice activity detection. Set before sending audio.
+   * Emit turn.start, turn.eager_end, turn.resume and turn.end events derived from the model's semantic voice activity detection. Replaces the current config. Can be updated after audio starts and applies from the next audio chunk — or from the next utterance if it was not enabled before audio started.
    */
   turnDetection?: TurnDetectionConfig | null | undefined;
 };

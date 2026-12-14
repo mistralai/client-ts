@@ -5,10 +5,6 @@
 import * as z from "zod/v4";
 import { remap as remap$ } from "../../lib/primitives.js";
 import {
-  NumericScoreMetric,
-  NumericScoreMetric$outboundSchema,
-} from "./numericscoremetric.js";
-import {
   SortDirection,
   SortDirection$outboundSchema,
 } from "./sortdirection.js";
@@ -16,7 +12,7 @@ import {
 export type ScoreSortInput = {
   kind: "score";
   evaluatorName: string;
-  metric?: NumericScoreMetric | undefined;
+  metric?: string | undefined;
   direction?: SortDirection | undefined;
 };
 
@@ -24,7 +20,7 @@ export type ScoreSortInput = {
 export type ScoreSortInput$Outbound = {
   kind: "score";
   evaluator_name: string;
-  metric?: string | undefined;
+  metric: string;
   direction?: string | undefined;
 };
 
@@ -35,7 +31,7 @@ export const ScoreSortInput$outboundSchema: z.ZodType<
 > = z.object({
   kind: z.literal("score"),
   evaluatorName: z.string(),
-  metric: NumericScoreMetric$outboundSchema.optional(),
+  metric: z.string().default("avg"),
   direction: SortDirection$outboundSchema.optional(),
 }).transform((v) => {
   return remap$(v, {

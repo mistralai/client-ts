@@ -107,6 +107,69 @@ export type ParsedChatCompletionResponse<T extends z.ZodTypeAny> = Omit<componen
 };
 
 
+// The helpers below walk Zod schemas of both majors: v4 keeps its definition in
+// `_zod.def` (with a `type`), v3 in `_def` (with a `typeName`).
+/* eslint-disable @typescript-eslint/no-explicit-any -- duck-typing Zod v3 and v4 internals */
+function unwrapZod(schema: any): any {
+  for (let depth = 0; schema && depth < 32; depth++) {
+    const def = schema._zod?.def ?? schema._def;
+    const inner = def?.innerType // optional, nullable, default, catch, readonly...
+      ?? def?.schema // v3 refine/transform (ZodEffects)
+      ?? def?.in // pipe, v4 transform
+      ?? (def?.typeName === 'ZodBranded' ? def.type : undefined)
+      ?? (typeof def?.getter === 'function' ? def.getter() : undefined); // lazy
+    if (!inner) return schema;
+    schema = inner;
+  }
+  return schema;
+}
+
+function zodObjectShape(schema: any): Record<string, any> | undefined {
+  const s = unwrapZod(schema);
+  if (s?._zod) return s._zod.def.type === 'object' ? s._zod.def.shape : undefined;
+  return s?._def?.typeName === 'ZodObject' ? s._def.shape() : undefined;
+}
+
+function zodArrayElement(schema: any): any {
+  const s = unwrapZod(schema);
+  if (s?._zod) return s._zod.def.type === 'array' ? s._zod.def.element : undefined;
+  return s?._def?.typeName === 'ZodArray' ? s._def.type : undefined;
+}
+
+/**
+ * Validates the model's answer against the caller's schema.
+ * makeStrictJsonSchema sends optional properties as required and nullable, so a
+ * valid answer may hold `null` where the Zod schema expects the key to be absent.
+ * When validation fails, drop each `null` that Zod rejected on a property the
+ * object schema declares optional, and validate again. Any other `null` (a
+ * required field, a record value, one a refinement rejects) still fails.
+ */
+function parseStrictOutput<T extends z.ZodTypeAny>(schema: T, data: unknown): z.infer<T> | undefined {
+  const first = schema.safeParse(data);
+  if (first.success) return first.data;
+  let dropped = false;
+  for (const issue of first.error.issues) {
+    const path = issue.path as PropertyKey[];
+    // A refinement's rejection (`custom`) is the caller's rule, not a missing key.
+    if (issue.code === 'custom' || path.length === 0) continue;
+    let parent: any = data;
+    let parentSchema: any = schema;
+    for (const key of path.slice(0, -1)) {
+      parent = parent?.[key];
+      parentSchema = typeof key === 'number' ? zodArrayElement(parentSchema) : zodObjectShape(parentSchema)?.[key as string];
+    }
+    const key = path[path.length - 1];
+    if (typeof key !== 'string') continue;
+    const field = zodObjectShape(parentSchema)?.[key];
+    if (field && parent?.[key] === null && field.safeParse(undefined).success) {
+      delete parent[key];
+      dropped = true;
+    }
+  }
+  return dropped ? schema.safeParse(data).data : undefined;
+}
+/* eslint-enable @typescript-eslint/no-explicit-any */
+
 export function convertToParsedChatCompletionResponse<T extends z.ZodTypeAny>(response: components.ChatCompletionResponse, responseFormat: T): ParsedChatCompletionResponse<T> {
   if (response.choices === undefined || response.choices.length === 0) {
     return {
@@ -125,7 +188,7 @@ export function convertToParsedChatCompletionResponse<T extends z.ZodTypeAny>(re
     ) {
       let parsed: z.infer<T> | undefined;
       try {
-        parsed = responseFormat.safeParse(JSON.parse(_choice.message.content)).data;
+        parsed = parseStrictOutput(responseFormat, JSON.parse(_choice.message.content));
       } catch {
         // JSON.parse can throw if the model returns malformed JSON
         // (e.g. truncated output when finish_reason is "length").

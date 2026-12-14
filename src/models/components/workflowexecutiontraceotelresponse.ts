@@ -8,6 +8,10 @@ import { safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 import {
+  ExecutionError,
+  ExecutionError$inboundSchema,
+} from "./executionerror.js";
+import {
   TempoGetTraceResponse,
   TempoGetTraceResponse$inboundSchema,
 } from "./tempogettraceresponse.js";
@@ -74,6 +78,10 @@ export type WorkflowExecutionTraceOTelResponse = {
    */
   searchKeys?: { [k: string]: string | null } | null | undefined;
   /**
+   * Why the execution stopped, when the API can tell. Today only WF_1116: Billing's spend check terminated its latest run before any worker ran it.
+   */
+  error?: ExecutionError | null | undefined;
+  /**
    * The data source of the trace
    */
   dataSource: string;
@@ -109,6 +117,7 @@ export const WorkflowExecutionTraceOTelResponse$inboundSchema: z.ZodType<
   result: z.nullable(z.any()),
   search_keys: z.nullable(z.record(z.string(), z.nullable(z.string())))
     .optional(),
+  error: z.nullable(ExecutionError$inboundSchema).optional(),
   data_source: z.string(),
   otel_trace_id: z.nullable(z.string()).optional(),
   otel_trace_data: z.nullable(TempoGetTraceResponse$inboundSchema).optional(),

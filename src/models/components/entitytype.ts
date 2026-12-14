@@ -12,6 +12,7 @@ import { OpenEnum } from "../../types/enums.js";
 export const EntityType = {
   User: "User",
   Workspace: "Workspace",
+  Group: "Group",
 } as const;
 /**
  * The type of entity, used to share a library.

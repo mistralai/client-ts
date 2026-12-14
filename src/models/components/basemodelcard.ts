@@ -6,6 +6,7 @@ import * as z from "zod/v4";
 import { remap as remap$ } from "../../lib/primitives.js";
 import { safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
+import { RFCDate } from "../../types/rfcdate.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 import {
   AudioSpeechCapabilities,
@@ -47,6 +48,7 @@ export type BaseModelCard = {
     | null
     | undefined;
   audioSpeechCapabilities?: AudioSpeechCapabilities | null | undefined;
+  releasedAt?: RFCDate | null | undefined;
 };
 
 /** @internal */
@@ -74,6 +76,8 @@ export const BaseModelCard$inboundSchema: z.ZodType<BaseModelCard, unknown> = z
     ).optional(),
     audio_speech_capabilities: z.nullable(AudioSpeechCapabilities$inboundSchema)
       .optional(),
+    released_at: z.nullable(z.string().transform(v => new RFCDate(v)))
+      .optional(),
   }).transform((v) => {
     return remap$(v, {
       "owned_by": "ownedBy",
@@ -83,6 +87,7 @@ export const BaseModelCard$inboundSchema: z.ZodType<BaseModelCard, unknown> = z
       "billing_model_name": "billingModelName",
       "audio_transcription_capabilities": "audioTranscriptionCapabilities",
       "audio_speech_capabilities": "audioSpeechCapabilities",
+      "released_at": "releasedAt",
     });
   });
 

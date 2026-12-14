@@ -59,6 +59,7 @@ export type {
 export type {
   RealtimeEvent,
   RealtimeSessionOptions,
+  TranscriptionFlushDoneEvent,
   UnknownRealtimeEvent,
 } from "./connection.js";
 export { RealtimeConnection } from "./connection.js";

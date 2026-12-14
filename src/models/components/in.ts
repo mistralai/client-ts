@@ -5,7 +5,7 @@
 import * as z from "zod/v4";
 import { smartUnion } from "../../types/smartUnion.js";
 
-export type InValue = number | number | Date | string;
+export type InValue = boolean | number | number | Date | string;
 
 /**
  * Field is one of a set of values.
@@ -13,15 +13,16 @@ export type InValue = number | number | Date | string;
 export type In = {
   type: "in";
   field: string;
-  values: Array<number | number | Date | string>;
+  values: Array<boolean | number | number | Date | string>;
 };
 
 /** @internal */
-export type InValue$Outbound = number | number | string | string;
+export type InValue$Outbound = boolean | number | number | string | string;
 
 /** @internal */
 export const InValue$outboundSchema: z.ZodType<InValue$Outbound, InValue> =
   smartUnion([
+    z.boolean(),
     z.int(),
     z.number(),
     z.date().transform(v => v.toISOString()),
@@ -36,7 +37,7 @@ export function inValueToJSON(inValue: InValue): string {
 export type In$Outbound = {
   type: "in";
   field: string;
-  values: Array<number | number | string | string>;
+  values: Array<boolean | number | number | string | string>;
 };
 
 /** @internal */
@@ -45,6 +46,7 @@ export const In$outboundSchema: z.ZodType<In$Outbound, In> = z.object({
   field: z.string(),
   values: z.array(
     smartUnion([
+      z.boolean(),
       z.int(),
       z.number(),
       z.date().transform(v => v.toISOString()),

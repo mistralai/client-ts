@@ -10,6 +10,16 @@ let value: BudgetDetail = {
   initialBudget: 300,
   currency: "EUR",
   resetAt: new Date("2026-08-01T00:00:00Z"),
+  windows: [
+    {
+      name: "week",
+      countsFor: "user",
+      amount: 2578.08,
+      used: 851.64,
+      usagePercentage: 40,
+      resetsAt: new Date("2026-12-14T09:00:00Z"),
+    },
+  ],
 };
 ```
 
@@ -22,3 +32,4 @@ let value: BudgetDetail = {
 | `currency`                                                                                                                                                                         | *string*                                                                                                                                                                           | :heavy_minus_sign:                                                                                                                                                                 | ISO 4217 currency code of the budget (e.g. EUR, USD). The applicable budget is lazily materialized for the requested period, so this is only null when no budget could be derived. | EUR                                                                                                                                                                                |
 | `resetAt`                                                                                                                                                                          | [Date](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date)                                                                                      | :heavy_check_mark:                                                                                                                                                                 | Timestamp at which the requested billing period resets (start of the next period).                                                                                                 | 2026-08-01T00:00:00Z                                                                                                                                                               |
 | `paygEnabled`                                                                                                                                                                      | *boolean*                                                                                                                                                                          | :heavy_minus_sign:                                                                                                                                                                 | Whether pay-as-you-go overage is enabled for this budget type. Only meaningful for the Vibe budget.                                                                                | false                                                                                                                                                                              |
+| `windows`                                                                                                                                                                          | [components.BudgetWindow](../../models/components/budgetwindow.md)[]                                                                                                               | :heavy_minus_sign:                                                                                                                                                                 | The budget's windows: its billing period (`month`), then, on the Vibe budget for a user whose plan applies them, their own windows inside it (`week`, `5h`).                       |                                                                                                                                                                                    |

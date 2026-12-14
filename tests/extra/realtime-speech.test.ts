@@ -2,6 +2,13 @@ import type WebSocket from "ws";
 import * as wsMock from "ws";
 import { RealtimeSpeechSessionUpdatePayload$inboundSchema } from "../../src/models/components/realtimespeechsessionupdatepayload.js";
 import { RealtimeTranscriptionSessionUpdatePayload$inboundSchema } from "../../src/models/components/realtimetranscriptionsessionupdatepayload.js";
+import {
+  RealtimeTranscriptionSessionUpdatePayload$outboundSchema,
+} from "../../src/models/components/realtimetranscriptionsessionupdatepayload.js";
+
+// verbatim is in the preview SDK only.
+const HAS_VERBATIM = "verbatim"
+  in RealtimeTranscriptionSessionUpdatePayload$outboundSchema.parse({ verbatim: true });
 
 vi.mock("ws", () => {
   class MockWebSocket {
@@ -493,7 +500,9 @@ describe("session options match the generated payload", () => {
   } as const;
 
   it("covers every realtime speech session field in updateSession and connect", async () => {
-    const expected = wireFields(RealtimeSpeechSessionUpdatePayload$inboundSchema);
+    // Contextual TTS was dropped, so the helpers don't take its history.
+    const expected = wireFields(RealtimeSpeechSessionUpdatePayload$inboundSchema)
+      .filter((name) => name !== "conversation_history");
     expect(expected.length).toBeGreaterThan(0);
 
     const { ws, connection } = newConnection();
@@ -523,6 +532,7 @@ describe("session options match the generated payload", () => {
         language: "en",
         speakerReferences: { alice: "UklGRg==" },
         turnDetection: {},
+        ...(HAS_VERBATIM ? { verbatim: true } : {}),
       },
     );
 

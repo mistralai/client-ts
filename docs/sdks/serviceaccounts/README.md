@@ -10,6 +10,8 @@
 * [get](#get) - Get Service Account
 * [update](#update) - Update Service Account
 * [delete](#delete) - Delete Service Account
+* [suspend](#suspend) - Suspend Service Account
+* [resume](#resume) - Resume Service Account
 * [setRoles](#setroles) - Set Service Account Roles
 * [listRoles](#listroles) - List Service Account Roles
 
@@ -98,7 +100,8 @@ it. Omitting the workspace lists the whole organization and requires the Organiz
 admin (`organization_admin`) role instead.
 
 ``q`` narrows the list to accounts whose name or description contains it. ``order``
-sorts by creation time (ascending by default).
+sorts by creation time (ascending by default). ``kind`` narrows the list to one
+kind of service account; omitted, every kind is returned.
 
 ### Example Usage
 
@@ -474,6 +477,158 @@ run();
 ### Response
 
 **Promise\<void\>**
+
+### Errors
+
+| Error Type                 | Status Code                | Content Type               |
+| -------------------------- | -------------------------- | -------------------------- |
+| errors.HTTPValidationError | 422                        | application/json           |
+| errors.SDKError            | 4XX, 5XX                   | \*/\*                      |
+
+## suspend
+
+Suspend a service account so it can no longer authenticate, until it is resumed.
+
+Requires the Workspace admin (`workspace_admin`) role.
+
+### Example Usage
+
+<!-- UsageSnippet language="typescript" operationID="suspend_service_account_v1_service_accounts__service_account_id__suspend_post" method="post" path="/v1/service-accounts/{service_account_id}/suspend" -->
+```typescript
+import { Mistral } from "@mistralai/mistralai";
+
+const mistral = new Mistral({
+  apiKey: process.env["MISTRAL_API_KEY"] ?? "",
+});
+
+async function run() {
+  const result = await mistral.beta.serviceAccounts.suspend({
+    serviceAccountId: "3c42ecbb-0a52-433e-854e-d9cf3503a63a",
+  });
+
+  console.log(result);
+}
+
+run();
+```
+
+### Standalone function
+
+The standalone function version of this method:
+
+```typescript
+import { MistralCore } from "@mistralai/mistralai/core.js";
+import { betaServiceAccountsSuspend } from "@mistralai/mistralai/funcs/betaServiceAccountsSuspend.js";
+
+// Use `MistralCore` for best tree-shaking performance.
+// You can create one instance of it to use across an application.
+const mistral = new MistralCore({
+  apiKey: process.env["MISTRAL_API_KEY"] ?? "",
+});
+
+async function run() {
+  const res = await betaServiceAccountsSuspend(mistral, {
+    serviceAccountId: "3c42ecbb-0a52-433e-854e-d9cf3503a63a",
+  });
+  if (res.ok) {
+    const { value: result } = res;
+    console.log(result);
+  } else {
+    console.log("betaServiceAccountsSuspend failed:", res.error);
+  }
+}
+
+run();
+```
+
+### Parameters
+
+| Parameter                                                                                                                                                                                  | Type                                                                                                                                                                                       | Required                                                                                                                                                                                   | Description                                                                                                                                                                                |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `request`                                                                                                                                                                                  | [operations.SuspendServiceAccountV1ServiceAccountsServiceAccountIdSuspendPostRequest](../../models/operations/suspendserviceaccountv1serviceaccountsserviceaccountidsuspendpostrequest.md) | :heavy_check_mark:                                                                                                                                                                         | The request object to use for the request.                                                                                                                                                 |
+| `options`                                                                                                                                                                                  | RequestOptions                                                                                                                                                                             | :heavy_minus_sign:                                                                                                                                                                         | Used to set various options for making HTTP requests.                                                                                                                                      |
+| `options.fetchOptions`                                                                                                                                                                     | [RequestInit](https://developer.mozilla.org/en-US/docs/Web/API/Request/Request#options)                                                                                                    | :heavy_minus_sign:                                                                                                                                                                         | Options that are passed to the underlying HTTP request. This can be used to inject extra headers for examples. All `Request` options, except `method` and `body`, are allowed.             |
+| `options.retries`                                                                                                                                                                          | [RetryConfig](../../lib/utils/retryconfig.md)                                                                                                                                              | :heavy_minus_sign:                                                                                                                                                                         | Enables retrying HTTP requests under certain failure conditions.                                                                                                                           |
+
+### Response
+
+**Promise\<[components.ServiceAccount](../../models/components/serviceaccount.md)\>**
+
+### Errors
+
+| Error Type                 | Status Code                | Content Type               |
+| -------------------------- | -------------------------- | -------------------------- |
+| errors.HTTPValidationError | 422                        | application/json           |
+| errors.SDKError            | 4XX, 5XX                   | \*/\*                      |
+
+## resume
+
+Resume a suspended service account so it can authenticate again.
+
+Requires the Workspace admin (`workspace_admin`) role.
+
+### Example Usage
+
+<!-- UsageSnippet language="typescript" operationID="resume_service_account_v1_service_accounts__service_account_id__resume_post" method="post" path="/v1/service-accounts/{service_account_id}/resume" -->
+```typescript
+import { Mistral } from "@mistralai/mistralai";
+
+const mistral = new Mistral({
+  apiKey: process.env["MISTRAL_API_KEY"] ?? "",
+});
+
+async function run() {
+  const result = await mistral.beta.serviceAccounts.resume({
+    serviceAccountId: "5fad029a-52c3-4f3c-a9bf-4775b56bce94",
+  });
+
+  console.log(result);
+}
+
+run();
+```
+
+### Standalone function
+
+The standalone function version of this method:
+
+```typescript
+import { MistralCore } from "@mistralai/mistralai/core.js";
+import { betaServiceAccountsResume } from "@mistralai/mistralai/funcs/betaServiceAccountsResume.js";
+
+// Use `MistralCore` for best tree-shaking performance.
+// You can create one instance of it to use across an application.
+const mistral = new MistralCore({
+  apiKey: process.env["MISTRAL_API_KEY"] ?? "",
+});
+
+async function run() {
+  const res = await betaServiceAccountsResume(mistral, {
+    serviceAccountId: "5fad029a-52c3-4f3c-a9bf-4775b56bce94",
+  });
+  if (res.ok) {
+    const { value: result } = res;
+    console.log(result);
+  } else {
+    console.log("betaServiceAccountsResume failed:", res.error);
+  }
+}
+
+run();
+```
+
+### Parameters
+
+| Parameter                                                                                                                                                                              | Type                                                                                                                                                                                   | Required                                                                                                                                                                               | Description                                                                                                                                                                            |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `request`                                                                                                                                                                              | [operations.ResumeServiceAccountV1ServiceAccountsServiceAccountIdResumePostRequest](../../models/operations/resumeserviceaccountv1serviceaccountsserviceaccountidresumepostrequest.md) | :heavy_check_mark:                                                                                                                                                                     | The request object to use for the request.                                                                                                                                             |
+| `options`                                                                                                                                                                              | RequestOptions                                                                                                                                                                         | :heavy_minus_sign:                                                                                                                                                                     | Used to set various options for making HTTP requests.                                                                                                                                  |
+| `options.fetchOptions`                                                                                                                                                                 | [RequestInit](https://developer.mozilla.org/en-US/docs/Web/API/Request/Request#options)                                                                                                | :heavy_minus_sign:                                                                                                                                                                     | Options that are passed to the underlying HTTP request. This can be used to inject extra headers for examples. All `Request` options, except `method` and `body`, are allowed.         |
+| `options.retries`                                                                                                                                                                      | [RetryConfig](../../lib/utils/retryconfig.md)                                                                                                                                          | :heavy_minus_sign:                                                                                                                                                                     | Enables retrying HTTP requests under certain failure conditions.                                                                                                                       |
+
+### Response
+
+**Promise\<[components.ServiceAccount](../../models/components/serviceaccount.md)\>**
 
 ### Errors
 

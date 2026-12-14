@@ -7,6 +7,7 @@ import {
 } from "../../src/extra/structChat.js";
 import { ResponseFormat } from "../../src/models/components/responseformat.js";
 import { z } from "zod";
+import { z as zv4 } from "zod/v4";
 import * as components from "../../src/models/components/index.js";
 
 const Explanation = z.object({
@@ -318,6 +319,100 @@ describe("convertToParsedChatCompletionResponse", () => {
     );
 
     expect(result.choices).toBeUndefined();
+  });
+});
+
+describe("convertToParsedChatCompletionResponse with optional fields", () => {
+  // The strict schema sent to the model makes optional fields required and
+  // nullable, so the model may answer null where the Zod schema expects no key.
+  const responseWithContent = (content: string): components.ChatCompletionResponse => ({
+    id: "test-optional-null",
+    object: "chat.completion",
+    model: "mistral-tiny-latest",
+    usage: { promptTokens: 10, completionTokens: 5, totalTokens: 15 },
+    created: 1700000000,
+    choices: [
+      {
+        index: 0,
+        message: { content, toolCalls: null, prefix: false, role: "assistant" },
+        finishReason: "stop",
+      },
+    ],
+  });
+  const parsedOf = (content: string, schema: z.ZodTypeAny) =>
+    convertToParsedChatCompletionResponse(responseWithContent(content), schema)
+      .choices![0].message!.parsed;
+
+  const Person = z.object({
+    name: z.string(),
+    nickname: z.string().optional(),
+    note: z.string().nullable(),
+    pets: z.array(z.object({ kind: z.string(), age: z.number().optional() })),
+    address: z.object({ city: z.string(), zip: z.string().optional() }).optional(),
+  });
+
+  it("sends optional fields as required and nullable", () => {
+    const schema = (responseFormatFromZodObject(Person) as any).jsonSchema.schemaDefinition;
+    expect(schema.required).toContain("nickname");
+    expect(schema.properties.nickname.type).toEqual(["string", "null"]);
+  });
+
+  it("parses null for optional fields, at the top level and nested", () => {
+    const content = JSON.stringify({
+      name: "Ada",
+      nickname: null,
+      note: null,
+      pets: [{ kind: "cat", age: null }, { kind: "dog", age: 3 }],
+      address: { city: "London", zip: null },
+    });
+    expect(parsedOf(content, Person)).toStrictEqual({
+      name: "Ada",
+      note: null,
+      pets: [{ kind: "cat" }, { kind: "dog", age: 3 }],
+      address: { city: "London" },
+    });
+  });
+
+  it("parses null for an optional nested object", () => {
+    const content = JSON.stringify({ name: "Ada", nickname: "A", note: "n", pets: [], address: null });
+    expect(parsedOf(content, Person)).toStrictEqual({ name: "Ada", nickname: "A", note: "n", pets: [] });
+  });
+
+  it("parses null for optional fields of a zod v4 schema", () => {
+    const PersonV4 = zv4.object({ name: zv4.string(), nickname: zv4.string().optional() });
+    const content = JSON.stringify({ name: "Ada", nickname: null });
+    expect(parsedOf(content, PersonV4 as any)).toStrictEqual({ name: "Ada" });
+  });
+
+  it("applies the default of an optional field answered null", () => {
+    const WithDefault = z.object({ name: z.string(), lang: z.string().default("en") });
+    expect(parsedOf('{"name":"Ada","lang":null}', WithDefault)).toStrictEqual({ name: "Ada", lang: "en" });
+  });
+
+  it("parses null for optional enum, literal and union fields", () => {
+    const Choices = z.object({
+      color: z.enum(["red", "blue"]).optional(),
+      kind: z.literal("a").optional(),
+      id: z.union([z.string(), z.number()]).optional(),
+    });
+    expect(parsedOf('{"color":null,"kind":null,"id":null}', Choices)).toStrictEqual({});
+    const ChoicesV4 = zv4.object({ color: zv4.enum(["red", "blue"]).optional(), kind: zv4.literal("a").optional() });
+    expect(parsedOf('{"color":null,"kind":null}', ChoicesV4 as any)).toStrictEqual({});
+  });
+
+  it("still rejects null for a record value", () => {
+    const Tags = z.object({ tags: z.record(z.string()) });
+    expect(parsedOf('{"tags":{"a":"x","b":null}}', Tags)).toBeUndefined();
+  });
+
+  it("still rejects null that a refinement of an optional field rejects", () => {
+    const Refined = z.object({ nickname: z.string().nullish().refine((v) => v !== null) });
+    expect(parsedOf('{"nickname":null}', Refined)).toBeUndefined();
+  });
+
+  it("still rejects null for a required field", () => {
+    const content = JSON.stringify({ name: null, nickname: null, note: null, pets: [], address: null });
+    expect(parsedOf(content, Person)).toBeUndefined();
   });
 });
 

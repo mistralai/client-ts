@@ -152,8 +152,9 @@ export const DEFAULT_PII_SECRET_PATTERNS: readonly RegExp[] = [
   ...DEFAULT_TOKEN_PATTERNS,
   // Email addresses
   /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g,
-  // Credit-card-like sequences (13-16 digits, optional spaces/dashes)
-  /\b(?:\d[ -]?){13,16}\b/g,
+  // Credit-card-like sequences (13-16 digits, optional spaces/dashes). Not next to a
+  // letter, digit, underscore or dash, so the digit-only groups of a UUID are kept.
+  /(?<![\w-])(?:\d[ -]?){12,15}\d(?![\w-])/g,
   // IPv4 addresses
   /\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b/g,
 ];

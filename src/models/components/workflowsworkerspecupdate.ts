@@ -9,6 +9,11 @@ import {
   DeploymentMistralCloudBackendSpec$Outbound,
   DeploymentMistralCloudBackendSpec$outboundSchema,
 } from "./deploymentmistralcloudbackendspec.js";
+import {
+  DeploymentSecretBinding,
+  DeploymentSecretBinding$Outbound,
+  DeploymentSecretBinding$outboundSchema,
+} from "./deploymentsecretbinding.js";
 
 export type WorkflowsWorkerSpecUpdate = {
   /**
@@ -27,7 +32,33 @@ export type WorkflowsWorkerSpecUpdate = {
    */
   archiveId?: string | null | undefined;
   /**
-   * Backend-specific configuration for the Mistral Cloud backend.
+   * Run this prebuilt Docker image, dropping 'repository_url', 'archive_id' and 'revision'. Sending another source instead moves the worker back to a build and drops the image. Needs a platform version that supports prebuilt images: an older one rejects a create that sets it alone with a 422, and drops it on an update. Check your platform version before relying on it.
+   */
+  image?: string | null | undefined;
+  /**
+   * Workspace secret, as 'secret:workspace:<name>', holding the Docker config JSON the image is pulled with. Omit it for a public image. Only valid with 'image'. Needs a platform version that supports prebuilt images: an older one rejects a create that sets it alone with a 422, and drops it on an update. Check your platform version before relying on it.
+   */
+  registrySecret?: string | null | undefined;
+  /**
+   * Docker build context, as a path in the repo. Defaults to the repo root.
+   */
+  buildDirectory?: string | null | undefined;
+  /**
+   * Path to the Dockerfile, relative to 'build_directory'. Defaults to 'Dockerfile'.
+   */
+  dockerfilePath?: string | null | undefined;
+  /**
+   * Skip initializing git submodules when the builder clones the repository. Set it when the repository has private submodules the build cannot fetch. Applies to a repository source only: an archive is the build context, with no submodules to skip.
+   */
+  skipSubmodules?: boolean | null | undefined;
+  /**
+   * Secrets to bind to the worker, as 'secret:workspace:<NAME>' references. Each is available during build and run: as a Dockerfile build arg (declare a matching 'ARG') and as an env var. On update, the field carries the complete set: send the full list to rebind, an empty list to unbind all, omit it to leave the bindings unchanged.
+   */
+  secrets?: Array<DeploymentSecretBinding> | null | undefined;
+  /**
+   * Deprecated: set 'build_directory', 'dockerfile_path' and 'secrets' on the spec instead. Each field set here must match the field of the same name on the spec when both are set.
+   *
+   * @deprecated field: This will be removed in a future release, please migrate away from it as soon as possible.
    */
   backendSpec?: DeploymentMistralCloudBackendSpec | null | undefined;
   /**
@@ -42,6 +73,12 @@ export type WorkflowsWorkerSpecUpdate$Outbound = {
   repository_url?: string | null | undefined;
   revision?: string | null | undefined;
   archive_id?: string | null | undefined;
+  image?: string | null | undefined;
+  registry_secret?: string | null | undefined;
+  build_directory?: string | null | undefined;
+  dockerfile_path?: string | null | undefined;
+  skip_submodules?: boolean | null | undefined;
+  secrets?: Array<DeploymentSecretBinding$Outbound> | null | undefined;
   backend_spec?: DeploymentMistralCloudBackendSpec$Outbound | null | undefined;
   requested_roles?: Array<string> | null | undefined;
 };
@@ -55,6 +92,13 @@ export const WorkflowsWorkerSpecUpdate$outboundSchema: z.ZodType<
   repositoryUrl: z.nullable(z.string()).optional(),
   revision: z.nullable(z.string()).optional(),
   archiveId: z.nullable(z.string()).optional(),
+  image: z.nullable(z.string()).optional(),
+  registrySecret: z.nullable(z.string()).optional(),
+  buildDirectory: z.nullable(z.string()).optional(),
+  dockerfilePath: z.nullable(z.string()).optional(),
+  skipSubmodules: z.nullable(z.boolean()).optional(),
+  secrets: z.nullable(z.array(DeploymentSecretBinding$outboundSchema))
+    .optional(),
   backendSpec: z.nullable(DeploymentMistralCloudBackendSpec$outboundSchema)
     .optional(),
   requestedRoles: z.nullable(z.array(z.string())).optional(),
@@ -63,6 +107,10 @@ export const WorkflowsWorkerSpecUpdate$outboundSchema: z.ZodType<
     githubUrl: "github_url",
     repositoryUrl: "repository_url",
     archiveId: "archive_id",
+    registrySecret: "registry_secret",
+    buildDirectory: "build_directory",
+    dockerfilePath: "dockerfile_path",
+    skipSubmodules: "skip_submodules",
     backendSpec: "backend_spec",
     requestedRoles: "requested_roles",
   });
