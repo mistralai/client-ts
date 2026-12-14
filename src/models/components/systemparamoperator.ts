@@ -12,6 +12,7 @@ export const SystemParamOperator = {
   Gte: "gte",
   Lt: "lt",
   Lte: "lte",
+  In: "in",
 } as const;
 export type SystemParamOperator = ClosedEnum<typeof SystemParamOperator>;
 

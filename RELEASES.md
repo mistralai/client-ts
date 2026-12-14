@@ -1624,3 +1624,138 @@ Based on:
 - [typescript v4.1.0] .
 ### Releases
 - [NPM v4.1.0] https://www.npmjs.com/package/@mistralai/mistralai/v/4.1.0 - .
+
+## 2026-12-14 14:32:59
+### Generated SDK baseline differences
+The published SDK or generator baseline differs from the baseline used by the OpenAPI changelog.
+
+<details>
+<summary>Generated surface details</summary>
+
+#### Stable type changes
+Changed types or signatures on the stable surface (3):
+- `AudioSessions.close(): async (request: operations.DeleteSessionV1AudioSessionsSessionIdDeleteRequest, options?: RequestOptions): Promise<void> -> async (request: operations.AudioV1SessionsCloseRequest, options?: RequestOptions): Promise<void>`
+- `TransferTarget.destination: | PhoneDestination | SipDestination | discriminatedUnionTypes.Unknown<"type"> -> | AmazonConnectDestination | PhoneDestination | SipDestination | discriminatedUnionTypes.Unknown<"type">`
+- `audioSessionsClose(): (client: MistralCore, request: operations.DeleteSessionV1AudioSessionsSessionIdDeleteRequest, options?: RequestOptions): APIPromise< Result< void, | errors.HTTPValidationError | MistralError | ResponseValidationError | ConnectionError | RequestAbortedError | RequestTimeoutError | InvalidRequestError | UnexpectedClientError | SDKValidationError > > -> (client: MistralCore, request: operations.AudioV1SessionsCloseRequest, options?: RequestOptions): APIPromise< Result< void, | errors.HTTPValidationError | MistralError | ResponseValidationError | ConnectionError | RequestAbortedError | RequestTimeoutError | InvalidRequestError | UnexpectedClientError | SDKValidationError > >`
+#### Beta surface changes
+Removed from the beta surface (117):
+- `ComparabilityCheckCode`
+- `ComparisonEvidenceMethod`
+- `ComparisonGateDecision`
+- `ComparisonGateReasonCode`
+- `ComparisonGoalOperator`
+- `ComparisonMetricDirection`
+- `ComparisonVerdict`
+- `NumericScoreMetric`
+- `betaObservabilityEvaluationsRunsCompare`
+- `comparabilityCheckFromJSON`
+- `compareEvaluationRunsRequestToJSON`
+- `compareEvaluationRunsV2V1ObservabilityEvaluationsV2EvaluationSlugRunsComparePostRequestToJSON`
+- `comparedCandidateFromJSON`
+- `comparedRunFromJSON`
+- `comparisonEvidenceFromJSON`
+- `comparisonExclusionsFromJSON`
+- `comparisonFlipsFromJSON`
+- `comparisonGateFromJSON`
+- `comparisonGateReasonFromJSON`
+- `comparisonGoalFromJSON`
+- `comparisonGoalRuleFromJSON`
+- `comparisonGoalSideFromJSON`
+- `comparisonMetricFromJSON`
+- `comparisonMetricIdFromJSON`
+- `comparisonRecordCountsFromJSON`
+- ...and 92 more
+
+Changed types or signatures in beta (10):
+- `Equal.value: number | number | Date | string -> boolean | number | number | Date | string`
+- `EvaluationsRuns.get(): async (request: operations.GetEvaluationRunV2V1ObservabilityEvaluationRunsV2RunIdGetRequest, options?: RequestOptions): Promise<components.EvaluationRunV2Response> -> async (request: operations.GetEvaluationRunV2V1ObservabilityEvaluationRunsV2RunIdGetRequest, options?: RequestOptions): Promise<components.EvaluationRunV2WithRefsResponse>`
+- `In.values: Array<number | number | Date | string> -> Array<boolean | number | number | Date | string>`
+- `MetadataFilter.value: number | string | boolean -> number | string | boolean | Array<number | string | boolean>`
+- `ScoreFilter.value: number | string -> number | string | Array<string>`
+- `ScoreSortInput.metric: NumericScoreMetric | undefined -> string | undefined`
+- `StreamEventSsePayload.timestamp: Date | undefined -> Date | null | undefined`
+- `SystemParamFilter.value: number | string | boolean -> number | string | boolean | Array<number | string | boolean>`
+- `betaContextSearchIndexesCreate(): (client: MistralCore, request: components.CreateManagedIndexRequest, options?: RequestOptions): APIPromise< Result< operations.CreateIndexV1ContextSearchIndexesPostResponse, | errors.HTTPValidationError | MistralError | ResponseValidationError | ConnectionError | RequestAbortedError | RequestTimeoutError | InvalidRequestError | UnexpectedClientError | SDKValidationError > > -> (client: MistralCore, request: components.CreateManagedIndexRequest, options?: RequestOptions): APIPromise< Result< operations.CreateIndexV1ContextSearchIndexesPostResponse, | errors.IndexRefusedResponseError | errors.UnprocessableEntity | MistralError | ResponseValidationError | ConnectionError | RequestAbortedError | RequestTimeoutError | InvalidRequestError | UnexpectedClientError | SDKValidationError > >`
+- `betaObservabilityEvaluationsRunsGet(): (client: MistralCore, request: operations.GetEvaluationRunV2V1ObservabilityEvaluationRunsV2RunIdGetRequest, options?: RequestOptions): APIPromise< Result< components.EvaluationRunV2Response, | errors.ObservabilityError | MistralError | ResponseValidationError | ConnectionError | RequestAbortedError | RequestTimeoutError | InvalidRequestError | UnexpectedClientError | SDKValidationError > > -> (client: MistralCore, request: operations.GetEvaluationRunV2V1ObservabilityEvaluationRunsV2RunIdGetRequest, options?: RequestOptions): APIPromise< Result< components.EvaluationRunV2WithRefsResponse, | errors.ObservabilityError | MistralError | ResponseValidationError | ConnectionError | RequestAbortedError | RequestTimeoutError | InvalidRequestError | UnexpectedClientError | SDKValidationError > >`
+
+Now required on an existing beta model (4):
+- `ServiceAccount.kind`
+- `ServiceAccount.ownerId`
+- `ServiceAccount.ownerType`
+- `ServiceAccount.suspendedAt`
+</details>
+
+### API changes
+#### Breaking changes
+
+- Changed field `timestamp` in `sdk.workflows.executions.stream()`, `sdk.workflows.events.getStreamEvents()`, and `sdk.events.getStreamEvents()`.
+
+#### Beta API changes
+
+- Removed beta operations: `sdk.beta.observability.evaluations.runs.compare()`.
+- Changed field `metric` in `sdk.beta.observability.evaluations.runs.computeStatistics()` and `sdk.beta.observability.evaluations.records.search()`.
+- Changed field `evaluationRunRecordFilterInput` in `sdk.beta.observability.evaluations.runs.computeStatistics()` and `sdk.beta.observability.evaluations.records.search()`.
+- Changed field `error` in `sdk.beta.context.searchIndexes.create()`.
+
+#### Added operations
+
+Stable:
+
+- `sdk.audio.sessions.delete()`
+- `sdk.workflows.runs.streamRunHistory()`
+
+Beta:
+
+- `sdk.beta.observability.evaluations.scorers.delete()`
+- `sdk.beta.observability.evaluations.scorers.getVersion()`
+- `sdk.beta.observability.evaluations.scorers.listTemplates()`
+- `sdk.beta.observability.evaluations.scorers.getTemplate()`
+- `sdk.beta.context.searchIndexes.deleteDocumentsByFilter()`
+- `sdk.beta.context.searchIndexes.updateDocument()`
+- `sdk.beta.triggers.deactivate()`
+- `sdk.beta.triggers.activate()`
+- `sdk.beta.billing.getMySpendingLimits()`
+- `sdk.beta.serviceAccounts.resume()`
+- `sdk.beta.apiKeys.selfRevoke()`
+- `sdk.beta.serviceAccounts.suspend()`
+
+#### Schema changes
+
+- Added request enum value `in` in `sdk.beta.observability.evaluations.runs.computeStatistics()`, `sdk.beta.observability.evaluations.records.search()`, `sdk.beta.observability.evaluations.runs.search()`, and `sdk.beta.observability.evaluations.runs.searchAll()`.
+- Added request variant `Array<string>` in `sdk.beta.observability.evaluations.runs.computeStatistics()`, `sdk.beta.observability.evaluations.records.search()`, `sdk.beta.observability.evaluations.runs.search()`, and `sdk.beta.observability.evaluations.runs.searchAll()`.
+- Added response field `histogram` across beta observability evaluations runs, beta observability evaluations records, beta observability evaluations optimizations (8 operations).
+- Added enum values `comparisonRunsChanged`, `scorerInUse`, `scorerTemplateNotFound`, and `workspaceNotFound` across beta observability evaluations runs, beta observability evaluations records, beta observability evaluations optimizations, beta observability evaluations scorers, beta observability datasets, beta observability datasets records, beta observability evaluations, beta observability evaluations projects, beta observability spans, beta observability logs, beta observability traces (63 operations).
+- Added response field `timestampUnixNano` in `sdk.workflows.executions.stream()`, `sdk.workflows.events.getStreamEvents()`, and `sdk.events.getStreamEvents()`.
+- Added request field `kind` in `sdk.beta.serviceAccounts.list()`.
+- Added response fields `kind`, `ownerId`, `ownerType`, and `suspendedAt` in `sdk.beta.serviceAccounts.list()`, `sdk.beta.serviceAccounts.create()`, `sdk.beta.serviceAccounts.get()`, and `sdk.beta.serviceAccounts.update()`.
+- Added request enum value `group` in `sdk.beta.libraries.accesses.updateOrCreate()` and `sdk.beta.libraries.accesses.delete()`.
+- Added request variant `Array<>` in `sdk.beta.observability.evaluations.runs.search()` and `sdk.beta.observability.evaluations.runs.searchAll()`.
+- Added request fields `statuses` and `updatedSince` in `sdk.beta.observability.evaluations.runs.search()` and `sdk.beta.observability.evaluations.runs.searchAll()`.
+- Changed request field `evaluationRunFilterInput` in `sdk.beta.observability.evaluations.runs.search()` and `sdk.beta.observability.evaluations.runs.searchAll()`.
+- Added response fields `organizationId` and `workspaceId` in `sdk.beta.observability.evaluations.runs.searchAll()` and `sdk.beta.observability.evaluations.runs.get()`.
+- Added response fields `evaluation` and `project` in `sdk.beta.observability.evaluations.runs.get()`.
+- Added field `status[404]` in `sdk.beta.rag.ingestionPipelineConfigurations.updateRunInfo()`.
+- Added field `status[400]` in `sdk.beta.context.searchIndexes.list()`.
+- Added request variant `boolean` in `sdk.beta.context.searchIndexes.search()`.
+- Changed request field `matches[]` in `sdk.beta.context.searchIndexes.search()`.
+- Added response fields `deactivatedAt`, `description`, `metadata`, and `state` in `sdk.beta.triggers.list()`, `sdk.beta.triggers.create()`, and `sdk.beta.triggers.get()`.
+- Added response enum value `googlePubsub` across beta triggers, beta webhooks (6 operations).
+- Added request fields `description` and `metadata` in `sdk.beta.triggers.create()`.
+- Added request enum value `googlePubsub` in `sdk.beta.webhooks.create()`.
+- Added response field `windows` in `sdk.beta.billing.getBudget()`.
+- Added request variant `amazon_connect` in `sdk.audio.sessions.create()`, `sdk.audio.sessions.update()`, `sdk.audio.agents.create()`, and `sdk.audio.agents.update()`.
+- Added response variant `amazon_connect` across audio agents (5 operations).
+- Added response field `releasedAt` in `sdk.models.list()` and `sdk.models.retrieve()`.
+- Added response field `error` across workflows, workflows executions, workflows runs (7 operations).
+- Added response fields `buildDirectory`, `dockerfilePath`, `image`, `registrySecret`, `secrets`, and `skipSubmodules` across workflows deployments (8 operations).
+- Added request fields `buildDirectory`, `dockerfilePath`, `image`, `registrySecret`, `secrets`, and `skipSubmodules` in `sdk.workflows.deployments.createDeployment()` and `sdk.workflows.deployments.updateDeployment()`.
+- Changed request field `spec` in `sdk.workflows.deployments.updateDeployment()`.
+
+### Changes
+Based on:
+- OpenAPI Doc
+- Speakeasy CLI 1.807.0 (2.956.1) https://github.com/speakeasy-api/speakeasy
+### Generated
+- [typescript v4.2.0] .
+### Releases
+- [NPM v4.2.0] https://www.npmjs.com/package/@mistralai/mistralai/v/4.2.0 - .

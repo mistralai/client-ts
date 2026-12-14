@@ -35,7 +35,9 @@ function buildClient() {
           body: await request.clone().text(),
           request,
         });
-        if (request.method === "DELETE") return new Response(null, { status: 204 });
+        if (new URL(request.url).pathname.endsWith("/close")) {
+          return new Response(null, { status: 204 });
+        }
         return new Response(JSON.stringify(SESSION), {
           status: 200,
           headers: { "content-type": "application/json" },
@@ -94,13 +96,14 @@ test("a null agentVersion does not satisfy the agentId requirement", async () =>
   ).rejects.toThrow("agentVersion requires agentId");
 });
 
-test("close deletes a session that was never connected", async () => {
+test("close closes a session that was never connected", async () => {
   const { client, calls } = buildClient();
 
   const session = await client.audio.sessions.init({});
   await session.close();
 
-  expect(calls.map((call) => call.method)).toEqual(["POST", "DELETE"]);
+  expect(calls.map((call) => call.method)).toEqual(["POST", "POST"]);
+  expect(calls[1]?.url).toMatch(/\/v1\/audio\/sessions\/session-1\/close$/);
 });
 
 test.each([
@@ -155,7 +158,8 @@ test("close reuses every create option except the abort signal", async () => {
   controller.abort();
   await session.close();
 
-  expect(calls[1]?.method).toBe("DELETE");
+  expect(calls[1]?.method).toBe("POST");
+  expect(calls[1]?.url).toMatch(/\/v1\/audio\/sessions\/session-1\/close$/);
   expect(calls[1]?.request.credentials).toBe("include");
   expect(calls[1]?.request.signal.aborted).toBe(false);
 });

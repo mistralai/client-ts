@@ -5,7 +5,7 @@
 import * as z from "zod/v4";
 import { smartUnion } from "../../types/smartUnion.js";
 
-export type EqualValue = number | number | Date | string;
+export type EqualValue = boolean | number | number | Date | string;
 
 /**
  * Field equals a scalar value.
@@ -13,17 +13,18 @@ export type EqualValue = number | number | Date | string;
 export type Equal = {
   type: "equal";
   field: string;
-  value: number | number | Date | string;
+  value: boolean | number | number | Date | string;
 };
 
 /** @internal */
-export type EqualValue$Outbound = number | number | string | string;
+export type EqualValue$Outbound = boolean | number | number | string | string;
 
 /** @internal */
 export const EqualValue$outboundSchema: z.ZodType<
   EqualValue$Outbound,
   EqualValue
 > = smartUnion([
+  z.boolean(),
   z.int(),
   z.number(),
   z.date().transform(v => v.toISOString()),
@@ -38,7 +39,7 @@ export function equalValueToJSON(equalValue: EqualValue): string {
 export type Equal$Outbound = {
   type: "equal";
   field: string;
-  value: number | number | string | string;
+  value: boolean | number | number | string | string;
 };
 
 /** @internal */
@@ -46,6 +47,7 @@ export const Equal$outboundSchema: z.ZodType<Equal$Outbound, Equal> = z.object({
   type: z.literal("equal"),
   field: z.string(),
   value: smartUnion([
+    z.boolean(),
     z.int(),
     z.number(),
     z.date().transform(v => v.toISOString()),

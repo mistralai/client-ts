@@ -7,6 +7,7 @@ import { remap as remap$ } from "../../lib/primitives.js";
 import { safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
+import { HistogramBin, HistogramBin$inboundSchema } from "./histogrambin.js";
 import {
   ScalarStatisticValue,
   ScalarStatisticValue$inboundSchema,
@@ -25,6 +26,7 @@ export type NumericStatistics = {
   taskErrorCount?: number | null | undefined;
   scorerErrorCount?: number | null | undefined;
   stdError?: number | null | undefined;
+  histogram?: Array<HistogramBin> | null | undefined;
 };
 
 /** @internal */
@@ -44,6 +46,7 @@ export const NumericStatistics$inboundSchema: z.ZodType<
   task_error_count: z.nullable(z.int()).optional(),
   scorer_error_count: z.nullable(z.int()).optional(),
   std_error: z.nullable(z.number()).optional(),
+  histogram: z.nullable(z.array(HistogramBin$inboundSchema)).optional(),
 }).transform((v) => {
   return remap$(v, {
     "sample_count": "sampleCount",

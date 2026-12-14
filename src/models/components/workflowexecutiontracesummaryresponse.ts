@@ -8,6 +8,10 @@ import { safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 import {
+  ExecutionError,
+  ExecutionError$inboundSchema,
+} from "./executionerror.js";
+import {
   WorkflowExecutionStatus,
   WorkflowExecutionStatus$inboundSchema,
 } from "./workflowexecutionstatus.js";
@@ -74,6 +78,10 @@ export type WorkflowExecutionTraceSummaryResponse = {
    */
   searchKeys?: { [k: string]: string | null } | null | undefined;
   /**
+   * Why the execution stopped, when the API can tell. Today only WF_1116: Billing's spend check terminated its latest run before any worker ran it.
+   */
+  error?: ExecutionError | null | undefined;
+  /**
    * The root span of the trace
    */
   spanTree?: WorkflowExecutionTraceSummarySpan | null | undefined;
@@ -101,6 +109,7 @@ export const WorkflowExecutionTraceSummaryResponse$inboundSchema: z.ZodType<
   result: z.nullable(z.any()),
   search_keys: z.nullable(z.record(z.string(), z.nullable(z.string())))
     .optional(),
+  error: z.nullable(ExecutionError$inboundSchema).optional(),
   span_tree: z.nullable(WorkflowExecutionTraceSummarySpan$inboundSchema)
     .optional(),
 }).transform((v) => {

@@ -11,6 +11,8 @@
 * [delete](#delete) - Delete a managed index
 * [ingestDocuments](#ingestdocuments) - Ingest documents into a managed index
 * [deleteDocuments](#deletedocuments) - Delete documents from a managed index
+* [deleteDocumentsByFilter](#deletedocumentsbyfilter) - Delete the documents of a search index that match a filter
+* [updateDocument](#updatedocument) - Update a document's fields in a managed index
 * [search](#search) - Search a managed index
 * [navigate](#navigate) - Navigate to adjacent chunks
 * [read](#read) - Read chunks within a span
@@ -103,10 +105,12 @@ run();
 
 ### Errors
 
-| Error Type                 | Status Code                | Content Type               |
-| -------------------------- | -------------------------- | -------------------------- |
-| errors.HTTPValidationError | 422                        | application/json           |
-| errors.SDKError            | 4XX, 5XX                   | \*/\*                      |
+| Error Type                       | Status Code                      | Content Type                     |
+| -------------------------------- | -------------------------------- | -------------------------------- |
+| errors.IndexRefusedResponseError | 409                              | application/json                 |
+| errors.HTTPValidationError       | 422                              | application/json                 |
+| errors.IndexRefusedResponseError | 422                              | application/json                 |
+| errors.SDKError                  | 4XX, 5XX                         | \*/\*                            |
 
 ## list
 
@@ -576,6 +580,182 @@ run();
 | -------------------------- | -------------------------- | -------------------------- |
 | errors.HTTPValidationError | 422                        | application/json           |
 | errors.SDKError            | 4XX, 5XX                   | \*/\*                      |
+
+## deleteDocumentsByFilter
+
+Deletes every document with at least one chunk matching `filter`, in `document_id` order, up to 1000 documents per request. The filter takes the same form as a search filter. While `has_more` is true, send the request again to delete the next documents.
+
+### Example Usage
+
+<!-- UsageSnippet language="typescript" operationID="delete_documents_by_filter_v1_context_search_indexes__index_name__documents_delete_post" method="post" path="/v1/context/search-indexes/{index_name}/documents/delete" -->
+```typescript
+import { Mistral } from "@mistralai/mistralai";
+
+const mistral = new Mistral({
+  apiKey: process.env["MISTRAL_API_KEY"] ?? "",
+});
+
+async function run() {
+  const result = await mistral.beta.context.searchIndexes.deleteDocumentsByFilter({
+    indexName: "<value>",
+    deleteDocumentsByFilterRequest: {
+      filter: {
+        type: "in",
+        field: "<value>",
+        values: [],
+      },
+    },
+  });
+
+  console.log(result);
+}
+
+run();
+```
+
+### Standalone function
+
+The standalone function version of this method:
+
+```typescript
+import { MistralCore } from "@mistralai/mistralai/core.js";
+import { betaContextSearchIndexesDeleteDocumentsByFilter } from "@mistralai/mistralai/funcs/betaContextSearchIndexesDeleteDocumentsByFilter.js";
+
+// Use `MistralCore` for best tree-shaking performance.
+// You can create one instance of it to use across an application.
+const mistral = new MistralCore({
+  apiKey: process.env["MISTRAL_API_KEY"] ?? "",
+});
+
+async function run() {
+  const res = await betaContextSearchIndexesDeleteDocumentsByFilter(mistral, {
+    indexName: "<value>",
+    deleteDocumentsByFilterRequest: {
+      filter: {
+        type: "in",
+        field: "<value>",
+        values: [],
+      },
+    },
+  });
+  if (res.ok) {
+    const { value: result } = res;
+    console.log(result);
+  } else {
+    console.log("betaContextSearchIndexesDeleteDocumentsByFilter failed:", res.error);
+  }
+}
+
+run();
+```
+
+### Parameters
+
+| Parameter                                                                                                                                                                                                  | Type                                                                                                                                                                                                       | Required                                                                                                                                                                                                   | Description                                                                                                                                                                                                |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `request`                                                                                                                                                                                                  | [operations.DeleteDocumentsByFilterV1ContextSearchIndexesIndexNameDocumentsDeletePostRequest](../../models/operations/deletedocumentsbyfilterv1contextsearchindexesindexnamedocumentsdeletepostrequest.md) | :heavy_check_mark:                                                                                                                                                                                         | The request object to use for the request.                                                                                                                                                                 |
+| `options`                                                                                                                                                                                                  | RequestOptions                                                                                                                                                                                             | :heavy_minus_sign:                                                                                                                                                                                         | Used to set various options for making HTTP requests.                                                                                                                                                      |
+| `options.fetchOptions`                                                                                                                                                                                     | [RequestInit](https://developer.mozilla.org/en-US/docs/Web/API/Request/Request#options)                                                                                                                    | :heavy_minus_sign:                                                                                                                                                                                         | Options that are passed to the underlying HTTP request. This can be used to inject extra headers for examples. All `Request` options, except `method` and `body`, are allowed.                             |
+| `options.retries`                                                                                                                                                                                          | [RetryConfig](../../lib/utils/retryconfig.md)                                                                                                                                                              | :heavy_minus_sign:                                                                                                                                                                                         | Enables retrying HTTP requests under certain failure conditions.                                                                                                                                           |
+
+### Response
+
+**Promise\<[components.DeleteDocumentsByFilterResponse](../../models/components/deletedocumentsbyfilterresponse.md)\>**
+
+### Errors
+
+| Error Type                 | Status Code                | Content Type               |
+| -------------------------- | -------------------------- | -------------------------- |
+| errors.HTTPValidationError | 422                        | application/json           |
+| errors.SDKError            | 4XX, 5XX                   | \*/\*                      |
+
+## updateDocument
+
+Sets the given document fields on every chunk of the document, leaving its content, embeddings and other fields as they are. Only fields the index's `document_fields` declare can be set; any other field fails the request with 422, and nothing is written. Ingesting the document again replaces all its chunks, so it drops the values set here unless it carries them.
+
+### Example Usage
+
+<!-- UsageSnippet language="typescript" operationID="update_document_v1_context_search_indexes__index_name__documents__document_id__patch" method="patch" path="/v1/context/search-indexes/{index_name}/documents/{document_id}" -->
+```typescript
+import { Mistral } from "@mistralai/mistralai";
+
+const mistral = new Mistral({
+  apiKey: process.env["MISTRAL_API_KEY"] ?? "",
+});
+
+async function run() {
+  const result = await mistral.beta.context.searchIndexes.updateDocument({
+    indexName: "<value>",
+    documentId: "<id>",
+    requestBody: {
+      "key": "<value>",
+      "key1": "<value>",
+      "key2": "<value>",
+    },
+  });
+
+  console.log(result);
+}
+
+run();
+```
+
+### Standalone function
+
+The standalone function version of this method:
+
+```typescript
+import { MistralCore } from "@mistralai/mistralai/core.js";
+import { betaContextSearchIndexesUpdateDocument } from "@mistralai/mistralai/funcs/betaContextSearchIndexesUpdateDocument.js";
+
+// Use `MistralCore` for best tree-shaking performance.
+// You can create one instance of it to use across an application.
+const mistral = new MistralCore({
+  apiKey: process.env["MISTRAL_API_KEY"] ?? "",
+});
+
+async function run() {
+  const res = await betaContextSearchIndexesUpdateDocument(mistral, {
+    indexName: "<value>",
+    documentId: "<id>",
+    requestBody: {
+      "key": "<value>",
+      "key1": "<value>",
+      "key2": "<value>",
+    },
+  });
+  if (res.ok) {
+    const { value: result } = res;
+    console.log(result);
+  } else {
+    console.log("betaContextSearchIndexesUpdateDocument failed:", res.error);
+  }
+}
+
+run();
+```
+
+### Parameters
+
+| Parameter                                                                                                                                                                                          | Type                                                                                                                                                                                               | Required                                                                                                                                                                                           | Description                                                                                                                                                                                        |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `request`                                                                                                                                                                                          | [operations.UpdateDocumentV1ContextSearchIndexesIndexNameDocumentsDocumentIdPatchRequest](../../models/operations/updatedocumentv1contextsearchindexesindexnamedocumentsdocumentidpatchrequest.md) | :heavy_check_mark:                                                                                                                                                                                 | The request object to use for the request.                                                                                                                                                         |
+| `options`                                                                                                                                                                                          | RequestOptions                                                                                                                                                                                     | :heavy_minus_sign:                                                                                                                                                                                 | Used to set various options for making HTTP requests.                                                                                                                                              |
+| `options.fetchOptions`                                                                                                                                                                             | [RequestInit](https://developer.mozilla.org/en-US/docs/Web/API/Request/Request#options)                                                                                                            | :heavy_minus_sign:                                                                                                                                                                                 | Options that are passed to the underlying HTTP request. This can be used to inject extra headers for examples. All `Request` options, except `method` and `body`, are allowed.                     |
+| `options.retries`                                                                                                                                                                                  | [RetryConfig](../../lib/utils/retryconfig.md)                                                                                                                                                      | :heavy_minus_sign:                                                                                                                                                                                 | Enables retrying HTTP requests under certain failure conditions.                                                                                                                                   |
+
+### Response
+
+**Promise\<[components.UpdateDocumentResponse](../../models/components/updatedocumentresponse.md)\>**
+
+### Errors
+
+| Error Type                           | Status Code                          | Content Type                         |
+| ------------------------------------ | ------------------------------------ | ------------------------------------ |
+| errors.DocumentNotFoundResponseError | 404                                  | application/json                     |
+| errors.IndexNotFoundResponseError    | 404                                  | application/json                     |
+| errors.HTTPValidationError           | 422                                  | application/json                     |
+| errors.SDKError                      | 4XX, 5XX                             | \*/\*                                |
 
 ## search
 

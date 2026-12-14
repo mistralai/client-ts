@@ -11,7 +11,7 @@ let value: Webhook = {
   organizationId: "23bfdaea-f922-40b0-9fbb-2be0ab31fa7f",
   workspaceId: "f9388db4-cbc6-445a-a245-4bc298ff6ef8",
   ownerType: "user",
-  provider: "linear",
+  provider: "microsoft",
   name: "<value>",
   url: "https://silver-boulevard.info/",
   httpMethod: "<value>",

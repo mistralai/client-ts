@@ -15,5 +15,5 @@ let value: EntityType = "User";
 ## Values
 
 ```typescript
-"User" | "Workspace" | Unrecognized<string>
+"User" | "Workspace" | "Group" | Unrecognized<string>
 ```

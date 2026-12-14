@@ -17,6 +17,10 @@ export type ListServiceAccountsV1ServiceAccountsGetRequest = {
    * Direction to sort a service-account listing by creation time.
    */
   order?: components.SortOrder | undefined;
+  /**
+   * Immutable kind of a service account, set at creation.
+   */
+  kind?: components.ServiceAccountKind | null | undefined;
   offset: number;
   limit: number;
 };
@@ -31,6 +35,7 @@ export type ListServiceAccountsV1ServiceAccountsGetRequest$Outbound = {
   include_deleted: boolean;
   q?: string | null | undefined;
   order?: string | undefined;
+  kind?: string | null | undefined;
   offset: number;
   limit: number;
 };
@@ -45,6 +50,7 @@ export const ListServiceAccountsV1ServiceAccountsGetRequest$outboundSchema:
     includeDeleted: z.boolean().default(false),
     q: z.nullable(z.string()).optional(),
     order: components.SortOrder$outboundSchema.optional(),
+    kind: z.nullable(components.ServiceAccountKind$outboundSchema).optional(),
     offset: z.int(),
     limit: z.int(),
   }).transform((v) => {

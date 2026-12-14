@@ -37,6 +37,11 @@ export type ManagedDeploymentResponse = {
   deployedAt?: Date | null | undefined;
   isHardened: boolean;
   runtimeCredentialId?: string | null | undefined;
+  /**
+   * Deprecated: every managed deployment runs as a service account. 'service_account' when a runtime credential exists, null otherwise.
+   *
+   * @deprecated field: This will be removed in a future release, please migrate away from it as soon as possible.
+   */
   runtimePrincipalType?: PrincipalType | null | undefined;
 };
 

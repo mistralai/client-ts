@@ -34,6 +34,14 @@ export type CreateTrigger = {
    * Human-readable title of the trigger
    */
   title: string;
+  /**
+   * What this trigger is for. Surrounding whitespace is trimmed; a blank value is stored as null.
+   */
+  description?: string | null | undefined;
+  /**
+   * Optional key-value metadata for this trigger, at most 16 KiB as JSON.
+   */
+  metadata?: { [k: string]: any } | undefined;
 };
 
 /** @internal */
@@ -44,6 +52,8 @@ export type CreateTrigger$Outbound = {
   filters?: string | null | undefined;
   owner_type: string;
   title: string;
+  description?: string | null | undefined;
+  metadata?: { [k: string]: any } | undefined;
 };
 
 /** @internal */
@@ -57,6 +67,8 @@ export const CreateTrigger$outboundSchema: z.ZodType<
   filters: z.nullable(z.string()).optional(),
   ownerType: TriggersOwnerType$outboundSchema,
   title: z.string(),
+  description: z.nullable(z.string()).optional(),
+  metadata: z.record(z.string(), z.any()).optional(),
 }).transform((v) => {
   return remap$(v, {
     eventSourceId: "event_source_id",

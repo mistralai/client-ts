@@ -7,7 +7,8 @@
 * [create](#create) - Create an agent session
 * [get](#get) - Get session status
 * [update](#update) - Update a live agent session
-* [close](#close) - Stop an agent session
+* [~~delete~~](#delete) - Stop an agent session :warning: **Deprecated** Use [close](docs/sdks/audiosessions/README.md#close) instead.
+* [close](#close) - Close an agent session
 
 ## create
 
@@ -234,9 +235,11 @@ run();
 | errors.HTTPValidationError | 422                        | application/json           |
 | errors.SDKError            | 4XX, 5XX                   | \*/\*                      |
 
-## close
+## ~~delete~~
 
-Stop an audio agent session and release its resources.
+Use POST /v1/audio/sessions/{session_id}/close instead.
+
+> :warning: **DEPRECATED**: Use POST /v1/audio/sessions/{session_id}/close instead.. Use `close` instead.
 
 ### Example Usage
 
@@ -249,8 +252,84 @@ const mistral = new Mistral({
 });
 
 async function run() {
-  await mistral.audio.sessions.close({
+  await mistral.audio.sessions.delete({
     sessionId: "ce48313c-2e04-4918-9c23-e227a406a9e0",
+  });
+
+
+}
+
+run();
+```
+
+### Standalone function
+
+The standalone function version of this method:
+
+```typescript
+import { MistralCore } from "@mistralai/mistralai/core.js";
+import { audioSessionsDelete } from "@mistralai/mistralai/funcs/audioSessionsDelete.js";
+
+// Use `MistralCore` for best tree-shaking performance.
+// You can create one instance of it to use across an application.
+const mistral = new MistralCore({
+  apiKey: process.env["MISTRAL_API_KEY"] ?? "",
+});
+
+async function run() {
+  const res = await audioSessionsDelete(mistral, {
+    sessionId: "ce48313c-2e04-4918-9c23-e227a406a9e0",
+  });
+  if (res.ok) {
+    const { value: result } = res;
+    
+  } else {
+    console.log("audioSessionsDelete failed:", res.error);
+  }
+}
+
+run();
+```
+
+### Parameters
+
+| Parameter                                                                                                                                                                      | Type                                                                                                                                                                           | Required                                                                                                                                                                       | Description                                                                                                                                                                    |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `request`                                                                                                                                                                      | [operations.DeleteSessionV1AudioSessionsSessionIdDeleteRequest](../../models/operations/deletesessionv1audiosessionssessioniddeleterequest.md)                                 | :heavy_check_mark:                                                                                                                                                             | The request object to use for the request.                                                                                                                                     |
+| `options`                                                                                                                                                                      | RequestOptions                                                                                                                                                                 | :heavy_minus_sign:                                                                                                                                                             | Used to set various options for making HTTP requests.                                                                                                                          |
+| `options.fetchOptions`                                                                                                                                                         | [RequestInit](https://developer.mozilla.org/en-US/docs/Web/API/Request/Request#options)                                                                                        | :heavy_minus_sign:                                                                                                                                                             | Options that are passed to the underlying HTTP request. This can be used to inject extra headers for examples. All `Request` options, except `method` and `body`, are allowed. |
+| `options.retries`                                                                                                                                                              | [RetryConfig](../../lib/utils/retryconfig.md)                                                                                                                                  | :heavy_minus_sign:                                                                                                                                                             | Enables retrying HTTP requests under certain failure conditions.                                                                                                               |
+
+### Response
+
+**Promise\<void\>**
+
+### Errors
+
+| Error Type                 | Status Code                | Content Type               |
+| -------------------------- | -------------------------- | -------------------------- |
+| errors.HTTPValidationError | 422                        | application/json           |
+| errors.SDKError            | 4XX, 5XX                   | \*/\*                      |
+
+## close
+
+Close an audio agent session: the agent leaves and a phone call hangs up.
+
+The session stays readable. Closing a closed session succeeds.
+
+### Example Usage
+
+<!-- UsageSnippet language="typescript" operationID="audio_v1_sessions_close" method="post" path="/v1/audio/sessions/{session_id}/close" -->
+```typescript
+import { Mistral } from "@mistralai/mistralai";
+
+const mistral = new Mistral({
+  apiKey: process.env["MISTRAL_API_KEY"] ?? "",
+});
+
+async function run() {
+  await mistral.audio.sessions.close({
+    sessionId: "192bef4f-ad7b-4a99-80c0-f549af92f90c",
   });
 
 
@@ -275,7 +354,7 @@ const mistral = new MistralCore({
 
 async function run() {
   const res = await audioSessionsClose(mistral, {
-    sessionId: "ce48313c-2e04-4918-9c23-e227a406a9e0",
+    sessionId: "192bef4f-ad7b-4a99-80c0-f549af92f90c",
   });
   if (res.ok) {
     const { value: result } = res;
@@ -292,7 +371,7 @@ run();
 
 | Parameter                                                                                                                                                                      | Type                                                                                                                                                                           | Required                                                                                                                                                                       | Description                                                                                                                                                                    |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `request`                                                                                                                                                                      | [operations.DeleteSessionV1AudioSessionsSessionIdDeleteRequest](../../models/operations/deletesessionv1audiosessionssessioniddeleterequest.md)                                 | :heavy_check_mark:                                                                                                                                                             | The request object to use for the request.                                                                                                                                     |
+| `request`                                                                                                                                                                      | [operations.AudioV1SessionsCloseRequest](../../models/operations/audiov1sessionscloserequest.md)                                                                               | :heavy_check_mark:                                                                                                                                                             | The request object to use for the request.                                                                                                                                     |
 | `options`                                                                                                                                                                      | RequestOptions                                                                                                                                                                 | :heavy_minus_sign:                                                                                                                                                             | Used to set various options for making HTTP requests.                                                                                                                          |
 | `options.fetchOptions`                                                                                                                                                         | [RequestInit](https://developer.mozilla.org/en-US/docs/Web/API/Request/Request#options)                                                                                        | :heavy_minus_sign:                                                                                                                                                             | Options that are passed to the underlying HTTP request. This can be used to inject extra headers for examples. All `Request` options, except `method` and `body`, are allowed. |
 | `options.retries`                                                                                                                                                              | [RetryConfig](../../lib/utils/retryconfig.md)                                                                                                                                  | :heavy_minus_sign:                                                                                                                                                             | Enables retrying HTTP requests under certain failure conditions.                                                                                                               |

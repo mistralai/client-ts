@@ -28,9 +28,11 @@ import { Result } from "../types/fp.js";
  * Get Budget
  *
  * @remarks
- * Return the organization's API and Vibe budgets for the current billing period.
+ * Return the API and Vibe budgets for the current billing period.
  *
- * Requires the `see_org_inference_usage` permission.
+ * With the `see_org_inference_usage` permission, the organization's budgets. Without it, the user's own on a plan
+ * with seats, once each seat's month applies: each budget is the month of the seat they hold, as on a plan without
+ * seats. A user with no seat, or none to show yet, gets a 403.
  */
 export function betaBillingGetBudget(
   client: MistralCore,

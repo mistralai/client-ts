@@ -9,28 +9,60 @@ import {
   SystemParamOperator$outboundSchema,
 } from "./systemparamoperator.js";
 
-export type MetadataFilterValue = number | string | boolean;
+export type MetadataFilterValue1 = number | string | boolean;
+
+export type MetadataFilterValue2 =
+  | number
+  | string
+  | boolean
+  | Array<number | string | boolean>;
 
 export type MetadataFilter = {
   key: string;
   operator: SystemParamOperator;
-  value: number | string | boolean;
+  value: number | string | boolean | Array<number | string | boolean>;
 };
 
 /** @internal */
-export type MetadataFilterValue$Outbound = number | string | boolean;
+export type MetadataFilterValue1$Outbound = number | string | boolean;
 
 /** @internal */
-export const MetadataFilterValue$outboundSchema: z.ZodType<
-  MetadataFilterValue$Outbound,
-  MetadataFilterValue
+export const MetadataFilterValue1$outboundSchema: z.ZodType<
+  MetadataFilterValue1$Outbound,
+  MetadataFilterValue1
 > = smartUnion([z.number(), z.string(), z.boolean()]);
 
-export function metadataFilterValueToJSON(
-  metadataFilterValue: MetadataFilterValue,
+export function metadataFilterValue1ToJSON(
+  metadataFilterValue1: MetadataFilterValue1,
 ): string {
   return JSON.stringify(
-    MetadataFilterValue$outboundSchema.parse(metadataFilterValue),
+    MetadataFilterValue1$outboundSchema.parse(metadataFilterValue1),
+  );
+}
+
+/** @internal */
+export type MetadataFilterValue2$Outbound =
+  | number
+  | string
+  | boolean
+  | Array<number | string | boolean>;
+
+/** @internal */
+export const MetadataFilterValue2$outboundSchema: z.ZodType<
+  MetadataFilterValue2$Outbound,
+  MetadataFilterValue2
+> = smartUnion([
+  z.number(),
+  z.string(),
+  z.boolean(),
+  z.array(smartUnion([z.number(), z.string(), z.boolean()])),
+]);
+
+export function metadataFilterValue2ToJSON(
+  metadataFilterValue2: MetadataFilterValue2,
+): string {
+  return JSON.stringify(
+    MetadataFilterValue2$outboundSchema.parse(metadataFilterValue2),
   );
 }
 
@@ -38,7 +70,7 @@ export function metadataFilterValueToJSON(
 export type MetadataFilter$Outbound = {
   key: string;
   operator: string;
-  value: number | string | boolean;
+  value: number | string | boolean | Array<number | string | boolean>;
 };
 
 /** @internal */
@@ -48,7 +80,12 @@ export const MetadataFilter$outboundSchema: z.ZodType<
 > = z.object({
   key: z.string(),
   operator: SystemParamOperator$outboundSchema,
-  value: smartUnion([z.number(), z.string(), z.boolean()]),
+  value: smartUnion([
+    z.number(),
+    z.string(),
+    z.boolean(),
+    z.array(smartUnion([z.number(), z.string(), z.boolean()])),
+  ]),
 });
 
 export function metadataFilterToJSON(metadataFilter: MetadataFilter): string {

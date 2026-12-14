@@ -15,3 +15,12 @@ const value: number = 1284.03;
 const value: string = "<value>";
 ```
 
+### `string[]`
+
+```typescript
+const value: string[] = [
+  "<value 1>",
+  "<value 2>",
+];
+```
+

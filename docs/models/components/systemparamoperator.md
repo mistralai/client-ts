@@ -11,5 +11,5 @@ let value: SystemParamOperator = "contains";
 ## Values
 
 ```typescript
-"eq" | "contains" | "gt" | "gte" | "lt" | "lte"
+"eq" | "contains" | "gt" | "gte" | "lt" | "lte" | "in"
 ```

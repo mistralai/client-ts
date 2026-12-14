@@ -11,12 +11,32 @@ let value: GetBudgetResponse = {
     initialBudget: 300,
     currency: "EUR",
     resetAt: new Date("2026-08-01T00:00:00Z"),
+    windows: [
+      {
+        name: "week",
+        countsFor: "user",
+        amount: 2578.08,
+        used: 851.64,
+        usagePercentage: 40,
+        resetsAt: new Date("2026-12-14T09:00:00Z"),
+      },
+    ],
   },
   apiBudget: {
     usagePercentage: 42.5,
     initialBudget: 300,
     currency: "EUR",
     resetAt: new Date("2026-08-01T00:00:00Z"),
+    windows: [
+      {
+        name: "week",
+        countsFor: "user",
+        amount: 2578.08,
+        used: 851.64,
+        usagePercentage: 40,
+        resetsAt: new Date("2026-12-14T09:00:00Z"),
+      },
+    ],
   },
 };
 ```

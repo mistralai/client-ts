@@ -4,6 +4,7 @@
 
 import * as z from "zod/v4";
 import { remap as remap$ } from "../../lib/primitives.js";
+import { ClosedEnum } from "../../types/enums.js";
 import {
   GoalStatusFilterGroup,
   GoalStatusFilterGroup$Outbound,
@@ -35,6 +36,17 @@ import {
   TagFilter$outboundSchema,
 } from "./tagfilter.js";
 
+export const EvaluationRunFilterInputStatus = {
+  Pending: "pending",
+  Running: "running",
+  Completed: "completed",
+  Failed: "failed",
+  Cancelled: "cancelled",
+} as const;
+export type EvaluationRunFilterInputStatus = ClosedEnum<
+  typeof EvaluationRunFilterInputStatus
+>;
+
 export type EvaluationRunFilterInput = {
   runIds?: Array<string> | null | undefined;
   evaluationIds?: Array<string> | null | undefined;
@@ -46,7 +58,20 @@ export type EvaluationRunFilterInput = {
   goalFilters?: GoalStatusFilterGroup | null | undefined;
   system?: SystemFilter | null | undefined;
   metadata?: MetadataFilterGroup | null | undefined;
+  /**
+   * Keep runs whose lifecycle status is one of these values.
+   */
+  statuses?: Array<EvaluationRunFilterInputStatus> | null | undefined;
+  /**
+   * Keep runs updated at or after this time (inclusive). A run's `updated_at` moves on a status change, a record upload, an edit or a rescore, not on heartbeats, so combined with `statuses=['completed', 'failed']` it finds the runs that ended since then. A time without a timezone is read as UTC.
+   */
+  updatedSince?: Date | null | undefined;
 };
+
+/** @internal */
+export const EvaluationRunFilterInputStatus$outboundSchema: z.ZodEnum<
+  typeof EvaluationRunFilterInputStatus
+> = z.enum(EvaluationRunFilterInputStatus);
 
 /** @internal */
 export type EvaluationRunFilterInput$Outbound = {
@@ -60,6 +85,8 @@ export type EvaluationRunFilterInput$Outbound = {
   goal_filters?: GoalStatusFilterGroup$Outbound | null | undefined;
   system?: SystemFilter$Outbound | null | undefined;
   metadata?: MetadataFilterGroup$Outbound | null | undefined;
+  statuses?: Array<string> | null | undefined;
+  updated_since?: string | null | undefined;
 };
 
 /** @internal */
@@ -77,6 +104,9 @@ export const EvaluationRunFilterInput$outboundSchema: z.ZodType<
   goalFilters: z.nullable(GoalStatusFilterGroup$outboundSchema).optional(),
   system: z.nullable(SystemFilter$outboundSchema).optional(),
   metadata: z.nullable(MetadataFilterGroup$outboundSchema).optional(),
+  statuses: z.nullable(z.array(EvaluationRunFilterInputStatus$outboundSchema))
+    .optional(),
+  updatedSince: z.nullable(z.date().transform(v => v.toISOString())).optional(),
 }).transform((v) => {
   return remap$(v, {
     runIds: "run_ids",
@@ -85,6 +115,7 @@ export const EvaluationRunFilterInput$outboundSchema: z.ZodType<
     projectIds: "project_ids",
     scoreFilters: "score_filters",
     goalFilters: "goal_filters",
+    updatedSince: "updated_since",
   });
 });
 

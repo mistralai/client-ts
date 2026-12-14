@@ -16,6 +16,7 @@ import {
   TriggersOwnerType,
   TriggersOwnerType$inboundSchema,
 } from "./triggersownertype.js";
+import { TriggerState, TriggerState$inboundSchema } from "./triggerstate.js";
 import { Webhook, Webhook$inboundSchema } from "./webhook.js";
 
 export type Trigger = {
@@ -30,6 +31,19 @@ export type Trigger = {
   action: TriggerAction;
   filters: string | null;
   title: string;
+  /**
+   * What this trigger is for. Null when not set
+   */
+  description?: string | null | undefined;
+  /**
+   * Optional key-value metadata for this trigger, at most 16 KiB as JSON.
+   */
+  metadata?: { [k: string]: any } | undefined;
+  state?: TriggerState | undefined;
+  /**
+   * When the trigger was deactivated. Null while it is active
+   */
+  deactivatedAt?: Date | null | undefined;
 };
 
 /** @internal */
@@ -45,6 +59,12 @@ export const Trigger$inboundSchema: z.ZodType<Trigger, unknown> = z.object({
   action: TriggerAction$inboundSchema,
   filters: z.nullable(z.string()),
   title: z.string(),
+  description: z.nullable(z.string()).optional(),
+  metadata: z.record(z.string(), z.any()).optional(),
+  state: TriggerState$inboundSchema.optional(),
+  deactivated_at: z.nullable(
+    z.iso.datetime({ offset: true }).transform(v => new Date(v)),
+  ).optional(),
 }).transform((v) => {
   return remap$(v, {
     "creator_id": "creatorId",
@@ -53,6 +73,7 @@ export const Trigger$inboundSchema: z.ZodType<Trigger, unknown> = z.object({
     "customer_id": "customerId",
     "owner_type": "ownerType",
     "event_source": "eventSource",
+    "deactivated_at": "deactivatedAt",
   });
 });
 

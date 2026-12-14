@@ -3,6 +3,7 @@
  */
 
 import { ClientSDK } from "../lib/sdks.js";
+import { ApiKeys } from "./apikeys.js";
 import { BetaAgents } from "./betaagents.js";
 import { Billing } from "./billing.js";
 import { Connectors } from "./connectors.js";
@@ -32,6 +33,11 @@ export class Beta extends ClientSDK {
   private _serviceAccounts?: ServiceAccounts;
   get serviceAccounts(): ServiceAccounts {
     return (this._serviceAccounts ??= new ServiceAccounts(this._options));
+  }
+
+  private _apiKeys?: ApiKeys;
+  get apiKeys(): ApiKeys {
+    return (this._apiKeys ??= new ApiKeys(this._options));
   }
 
   private _conversations?: Conversations;

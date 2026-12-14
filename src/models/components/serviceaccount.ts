@@ -7,6 +7,11 @@ import { remap as remap$ } from "../../lib/primitives.js";
 import { safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
+import { PrincipalType, PrincipalType$inboundSchema } from "./principaltype.js";
+import {
+  ServiceAccountKind,
+  ServiceAccountKind$inboundSchema,
+} from "./serviceaccountkind.js";
 
 export type ServiceAccount = {
   id: string;
@@ -15,9 +20,22 @@ export type ServiceAccount = {
   organizationId: string;
   workspaceId: string;
   description: string | null;
+  /**
+   * Immutable kind of a service account, set at creation.
+   */
+  kind: ServiceAccountKind;
   createdAt: Date;
   updatedAt: Date;
   deletedAt: Date | null;
+  suspendedAt: Date | null;
+  /**
+   * ID of the user or service account (see owner_type) who sponsored the service account, if any. Recorded at creation and not updated afterwards, so it may name a user who has since left the organization or a service account that has since been deleted.
+   */
+  ownerId: string | null;
+  /**
+   * Whether owner_id names a user or a service account; null when there is no owner.
+   */
+  ownerType: PrincipalType | null;
 };
 
 /** @internal */
@@ -29,11 +47,17 @@ export const ServiceAccount$inboundSchema: z.ZodType<ServiceAccount, unknown> =
     organization_id: z.string(),
     workspace_id: z.string(),
     description: z.nullable(z.string()),
+    kind: ServiceAccountKind$inboundSchema,
     created_at: z.iso.datetime({ offset: true }).transform(v => new Date(v)),
     updated_at: z.iso.datetime({ offset: true }).transform(v => new Date(v)),
     deleted_at: z.nullable(
       z.iso.datetime({ offset: true }).transform(v => new Date(v)),
     ),
+    suspended_at: z.nullable(
+      z.iso.datetime({ offset: true }).transform(v => new Date(v)),
+    ),
+    owner_id: z.nullable(z.string()),
+    owner_type: z.nullable(PrincipalType$inboundSchema),
   }).transform((v) => {
     return remap$(v, {
       "customer_id": "customerId",
@@ -42,6 +66,9 @@ export const ServiceAccount$inboundSchema: z.ZodType<ServiceAccount, unknown> =
       "created_at": "createdAt",
       "updated_at": "updatedAt",
       "deleted_at": "deletedAt",
+      "suspended_at": "suspendedAt",
+      "owner_id": "ownerId",
+      "owner_type": "ownerType",
     });
   });
 

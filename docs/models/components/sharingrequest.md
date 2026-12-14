@@ -8,7 +8,7 @@ import { SharingRequest } from "@mistralai/mistralai/models/components";
 let value: SharingRequest = {
   level: "Viewer",
   shareWithUuid: "b869a39c-743d-4e04-8477-79ba21beb8d2",
-  shareWithType: "Workspace",
+  shareWithType: "Group",
 };
 ```
 

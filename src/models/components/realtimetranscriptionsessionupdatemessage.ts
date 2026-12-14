@@ -15,6 +15,9 @@ import {
 
 export type RealtimeTranscriptionSessionUpdateMessage = {
   type?: "session.update" | undefined;
+  /**
+   * An invalid update returns an error event and keeps the previous config; the session stays open.
+   */
   session: RealtimeTranscriptionSessionUpdatePayload;
 };
 

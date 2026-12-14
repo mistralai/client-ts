@@ -1,5 +1,6 @@
 import { Buffer } from "node:buffer";
 import WebSocket from "ws";
+import * as components from "../../models/components/index.js";
 import {
   TranscriptionStreamDone,
   TranscriptionStreamDone$inboundSchema,
@@ -55,6 +56,11 @@ import {
 
 const WS_CLOSING = 2;
 const WS_CLOSED = 3;
+// Flush is in the preview SDK only: the public one has no models for it yet.
+const HAS_FLUSH = "RealtimeTranscriptionInputAudioFlushNow$outboundSchema" in components;
+
+/** Every word spoken before `flushNow()` has been sent. */
+export type TranscriptionFlushDoneEvent = { type: "transcription.flush_done" };
 
 export type KnownRealtimeEvent =
   | RealtimeTranscriptionSessionCreated
@@ -64,6 +70,7 @@ export type KnownRealtimeEvent =
   | TranscriptionStreamSegmentDelta
   | TranscriptionStreamTextDelta
   | TranscriptionStreamDone
+  | TranscriptionFlushDoneEvent
   | TurnDetectionStartEvent
   | TurnDetectionEagerEndEvent
   | TurnDetectionResumeEvent
@@ -76,6 +83,8 @@ export type RealtimeSessionOptions = {
   language?: string | undefined;
   speakerReferences?: Record<string, string> | undefined;
   turnDetection?: TurnDetectionConfig | undefined;
+  /** Preview SDK only. */
+  verbatim?: boolean | undefined;
 };
 
 export type UnknownRealtimeEvent = {
@@ -266,6 +275,21 @@ export class RealtimeConnection implements AsyncIterable<RealtimeEvent> {
     await this.sendJson({ type: "input_audio.flush" });
   }
 
+  /**
+   * Asks for every word spoken so far, keeping the audio open. A
+   * `transcription.flush_done` event follows those words. Preview SDK only.
+   */
+  async flushNow(): Promise<void> {
+    if (!HAS_FLUSH) {
+      throw new Error("flushNow is only available in the preview SDK");
+    }
+    if (this.isClosed) {
+      throw new Error("Connection is closed");
+    }
+
+    await this.sendJson({ type: "input_audio.flush_now" });
+  }
+
   async updateSession(
     audioFormat?: AudioFormat | undefined,
     options: RealtimeSessionOptions = {},
@@ -282,12 +306,17 @@ export class RealtimeConnection implements AsyncIterable<RealtimeEvent> {
       language: options.language,
       speakerReferences: options.speakerReferences,
       turnDetection: options.turnDetection,
+      verbatim: options.verbatim,
     };
     if (Object.values(fields).every((value) => value == null)) {
       throw new Error("At least one session field must be provided");
     }
     const session = RealtimeTranscriptionSessionUpdatePayload$outboundSchema
       .parse(fields);
+    // The public SDK's payload has no preview fields and its schema drops them.
+    if (options.verbatim != null && !("verbatim" in session)) {
+      throw new Error("verbatim: only available in the preview SDK");
+    }
 
     await this.sendJson({ type: "session.update", session });
     if (audioFormat) {
@@ -422,6 +451,11 @@ function parseRealtimeEvent(payload: unknown): RealtimeEvent {
       payload,
       msgType,
     );
+  }
+
+  // The same event in both SDKs, so the types match what the parser returns.
+  if (msgType === "transcription.flush_done") {
+    return { type: msgType };
   }
 
   if (msgType === "turn.start") {

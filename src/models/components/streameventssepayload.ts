@@ -102,7 +102,8 @@ export type StreamEventSsePayloadData =
 
 export type StreamEventSsePayload = {
   stream: string;
-  timestamp?: Date | undefined;
+  timestampUnixNano?: number | undefined;
+  timestamp?: Date | null | undefined;
   data:
     | WorkflowExecutionStartedResponse
     | WorkflowExecutionCompletedResponse
@@ -166,8 +167,10 @@ export const StreamEventSsePayload$inboundSchema: z.ZodType<
   unknown
 > = z.object({
   stream: z.string(),
-  timestamp: z.iso.datetime({ offset: true }).transform(v => new Date(v))
-    .optional(),
+  timestamp_unix_nano: z.int().optional(),
+  timestamp: z.nullable(
+    z.iso.datetime({ offset: true }).transform(v => new Date(v)),
+  ).optional(),
   data: smartUnion([
     WorkflowExecutionStartedResponse$inboundSchema,
     WorkflowExecutionCompletedResponse$inboundSchema,
@@ -192,6 +195,7 @@ export const StreamEventSsePayload$inboundSchema: z.ZodType<
   broker_sequence: z.int(),
 }).transform((v) => {
   return remap$(v, {
+    "timestamp_unix_nano": "timestampUnixNano",
     "workflow_context": "workflowContext",
     "broker_sequence": "brokerSequence",
   });

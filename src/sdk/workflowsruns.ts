@@ -5,6 +5,8 @@
 import { workflowsRunsGetRun } from "../funcs/workflowsRunsGetRun.js";
 import { workflowsRunsGetRunHistory } from "../funcs/workflowsRunsGetRunHistory.js";
 import { workflowsRunsListRuns } from "../funcs/workflowsRunsListRuns.js";
+import { workflowsRunsStreamRunHistory } from "../funcs/workflowsRunsStreamRunHistory.js";
+import { EventStream } from "../lib/event-streams.js";
 import { ClientSDK, RequestOptions } from "../lib/sdks.js";
 import * as components from "../models/components/index.js";
 import * as operations from "../models/operations/index.js";
@@ -53,6 +55,20 @@ export class WorkflowsRuns extends ClientSDK {
     options?: RequestOptions,
   ): Promise<any> {
     return unwrapAsync(workflowsRunsGetRunHistory(
+      this,
+      request,
+      options,
+    ));
+  }
+
+  /**
+   * Stream Run History
+   */
+  async streamRunHistory(
+    request: operations.StreamRunHistoryRequest,
+    options?: RequestOptions,
+  ): Promise<EventStream<operations.StreamRunHistoryResponseBody>> {
+    return unwrapAsync(workflowsRunsStreamRunHistory(
       this,
       request,
       options,

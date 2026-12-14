@@ -8,7 +8,9 @@ import { betaServiceAccountsGet } from "../funcs/betaServiceAccountsGet.js";
 import { betaServiceAccountsList } from "../funcs/betaServiceAccountsList.js";
 import { betaServiceAccountsListAssignableRoles } from "../funcs/betaServiceAccountsListAssignableRoles.js";
 import { betaServiceAccountsListRoles } from "../funcs/betaServiceAccountsListRoles.js";
+import { betaServiceAccountsResume } from "../funcs/betaServiceAccountsResume.js";
 import { betaServiceAccountsSetRoles } from "../funcs/betaServiceAccountsSetRoles.js";
+import { betaServiceAccountsSuspend } from "../funcs/betaServiceAccountsSuspend.js";
 import { betaServiceAccountsUpdate } from "../funcs/betaServiceAccountsUpdate.js";
 import { ClientSDK, RequestOptions } from "../lib/sdks.js";
 import * as components from "../models/components/index.js";
@@ -45,7 +47,8 @@ export class ServiceAccounts extends ClientSDK {
    * admin (`organization_admin`) role instead.
    *
    * ``q`` narrows the list to accounts whose name or description contains it. ``order``
-   * sorts by creation time (ascending by default).
+   * sorts by creation time (ascending by default). ``kind`` narrows the list to one
+   * kind of service account; omitted, every kind is returned.
    */
   async list(
     request: operations.ListServiceAccountsV1ServiceAccountsGetRequest,
@@ -137,6 +140,46 @@ export class ServiceAccounts extends ClientSDK {
     options?: RequestOptions,
   ): Promise<void> {
     return unwrapAsync(betaServiceAccountsDelete(
+      this,
+      request,
+      options,
+    ));
+  }
+
+  /**
+   * Suspend Service Account
+   *
+   * @remarks
+   * Suspend a service account so it can no longer authenticate, until it is resumed.
+   *
+   * Requires the Workspace admin (`workspace_admin`) role.
+   */
+  async suspend(
+    request:
+      operations.SuspendServiceAccountV1ServiceAccountsServiceAccountIdSuspendPostRequest,
+    options?: RequestOptions,
+  ): Promise<components.ServiceAccount> {
+    return unwrapAsync(betaServiceAccountsSuspend(
+      this,
+      request,
+      options,
+    ));
+  }
+
+  /**
+   * Resume Service Account
+   *
+   * @remarks
+   * Resume a suspended service account so it can authenticate again.
+   *
+   * Requires the Workspace admin (`workspace_admin`) role.
+   */
+  async resume(
+    request:
+      operations.ResumeServiceAccountV1ServiceAccountsServiceAccountIdResumePostRequest,
+    options?: RequestOptions,
+  ): Promise<components.ServiceAccount> {
+    return unwrapAsync(betaServiceAccountsResume(
       this,
       request,
       options,

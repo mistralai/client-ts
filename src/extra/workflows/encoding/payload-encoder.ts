@@ -55,6 +55,31 @@ const ENCRYPTED_PATCH_TYPE = "__encrypted__";
 
 const textEncoder = new TextEncoder();
 
+const ENCRYPTED_FIELD_MARKERS = [ENCRYPTED_STR_FIELD_TYPE];
+// JSON can spell a character of a marker as a \u escape. Standard encoders
+// never do, so a payload that does is parsed rather than trusted to hold no
+// marker.
+const ESCAPED_MARKER_CHARACTER = new RegExp(
+  [...new Set(ENCRYPTED_FIELD_MARKERS.join(""))]
+    .sort()
+    .map((character) =>
+      `\\\\u${character.charCodeAt(0).toString(16).padStart(4, "0")}`
+    )
+    .join("|"),
+  "i",
+);
+
+/**
+ * Whether `data` may hold an encrypted field, which only a payload holding a
+ * marker, spelled out or with escapes, can. Markers and escapes are ASCII, and
+ * a UTF-8 decoder keeps every ASCII byte as is, even in invalid input.
+ */
+function mayHoldEncryptedFields(data: Uint8Array): boolean {
+  const text = new TextDecoder("utf-8").decode(data);
+  return ENCRYPTED_FIELD_MARKERS.some((marker) => text.includes(marker))
+    || ESCAPED_MARKER_CHARACTER.test(text);
+}
+
 export type EncodedPayloadContent = {
   data: Uint8Array;
   encodingOptions: EncodedPayloadOption[];
@@ -350,6 +375,7 @@ export class PayloadEncoder {
   async #partiallyEncryptFields(
     data: Uint8Array,
   ): Promise<[Uint8Array, boolean]> {
+    if (!mayHoldEncryptedFields(data)) return [data, false];
     const obj = PayloadEncoder.#parseOrUndefined(data);
     if (obj === undefined) return [data, false];
 

@@ -8,8 +8,8 @@ import { ScoreFilter } from "@mistralai/mistralai/models/components";
 let value: ScoreFilter = {
   evaluatorName: "<value>",
   metric: "<value>",
-  operator: "lt",
-  value: 1949.67,
+  operator: "lte",
+  value: "<value>",
 };
 ```
 

@@ -3,8 +3,12 @@
  */
 
 import { betaObservabilityEvaluationsScorersCreate } from "../funcs/betaObservabilityEvaluationsScorersCreate.js";
+import { betaObservabilityEvaluationsScorersDelete } from "../funcs/betaObservabilityEvaluationsScorersDelete.js";
 import { betaObservabilityEvaluationsScorersGet } from "../funcs/betaObservabilityEvaluationsScorersGet.js";
+import { betaObservabilityEvaluationsScorersGetTemplate } from "../funcs/betaObservabilityEvaluationsScorersGetTemplate.js";
+import { betaObservabilityEvaluationsScorersGetVersion } from "../funcs/betaObservabilityEvaluationsScorersGetVersion.js";
 import { betaObservabilityEvaluationsScorersList } from "../funcs/betaObservabilityEvaluationsScorersList.js";
+import { betaObservabilityEvaluationsScorersListTemplates } from "../funcs/betaObservabilityEvaluationsScorersListTemplates.js";
 import { betaObservabilityEvaluationsScorersUpdate } from "../funcs/betaObservabilityEvaluationsScorersUpdate.js";
 import { ClientSDK, RequestOptions } from "../lib/sdks.js";
 import * as components from "../models/components/index.js";
@@ -64,6 +68,63 @@ export class Scorers extends ClientSDK {
     options?: RequestOptions,
   ): Promise<components.Scorer> {
     return unwrapAsync(betaObservabilityEvaluationsScorersUpdate(
+      this,
+      request,
+      options,
+    ));
+  }
+
+  /**
+   * Delete a scorer
+   */
+  async delete(
+    request:
+      operations.DeleteScorerV1ObservabilityScorersScorerSlugDeleteRequest,
+    options?: RequestOptions,
+  ): Promise<void> {
+    return unwrapAsync(betaObservabilityEvaluationsScorersDelete(
+      this,
+      request,
+      options,
+    ));
+  }
+
+  /**
+   * Get one version of a scorer
+   */
+  async getVersion(
+    request:
+      operations.GetScorerVersionV1ObservabilityScorersScorerSlugVersionsVersionGetRequest,
+    options?: RequestOptions,
+  ): Promise<components.ScorerVersion> {
+    return unwrapAsync(betaObservabilityEvaluationsScorersGetVersion(
+      this,
+      request,
+      options,
+    ));
+  }
+
+  /**
+   * List Mistral scorer templates
+   */
+  async listTemplates(
+    options?: RequestOptions,
+  ): Promise<components.ListScorerTemplatesResponse> {
+    return unwrapAsync(betaObservabilityEvaluationsScorersListTemplates(
+      this,
+      options,
+    ));
+  }
+
+  /**
+   * Get a Mistral scorer template by slug
+   */
+  async getTemplate(
+    request:
+      operations.GetScorerTemplateV1ObservabilityScorerTemplatesSlugGetRequest,
+    options?: RequestOptions,
+  ): Promise<components.ScorerTemplate> {
+    return unwrapAsync(betaObservabilityEvaluationsScorersGetTemplate(
       this,
       request,
       options,

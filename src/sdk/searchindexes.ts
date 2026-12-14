@@ -5,6 +5,7 @@
 import { betaContextSearchIndexesCreate } from "../funcs/betaContextSearchIndexesCreate.js";
 import { betaContextSearchIndexesDelete } from "../funcs/betaContextSearchIndexesDelete.js";
 import { betaContextSearchIndexesDeleteDocuments } from "../funcs/betaContextSearchIndexesDeleteDocuments.js";
+import { betaContextSearchIndexesDeleteDocumentsByFilter } from "../funcs/betaContextSearchIndexesDeleteDocumentsByFilter.js";
 import { betaContextSearchIndexesGenerateIndexSummary } from "../funcs/betaContextSearchIndexesGenerateIndexSummary.js";
 import { betaContextSearchIndexesGet } from "../funcs/betaContextSearchIndexesGet.js";
 import { betaContextSearchIndexesGetChunk } from "../funcs/betaContextSearchIndexesGetChunk.js";
@@ -17,6 +18,7 @@ import { betaContextSearchIndexesRead } from "../funcs/betaContextSearchIndexesR
 import { betaContextSearchIndexesSearch } from "../funcs/betaContextSearchIndexesSearch.js";
 import { betaContextSearchIndexesSetIndexSummary } from "../funcs/betaContextSearchIndexesSetIndexSummary.js";
 import { betaContextSearchIndexesUpdate } from "../funcs/betaContextSearchIndexesUpdate.js";
+import { betaContextSearchIndexesUpdateDocument } from "../funcs/betaContextSearchIndexesUpdateDocument.js";
 import { JsonLStream } from "../lib/jsonl.js";
 import { ClientSDK, RequestOptions } from "../lib/sdks.js";
 import * as components from "../models/components/index.js";
@@ -147,6 +149,42 @@ export class SearchIndexes extends ClientSDK {
     options?: RequestOptions,
   ): Promise<components.DeleteDocumentsResponse> {
     return unwrapAsync(betaContextSearchIndexesDeleteDocuments(
+      this,
+      request,
+      options,
+    ));
+  }
+
+  /**
+   * Delete the documents of a search index that match a filter
+   *
+   * @remarks
+   * Deletes every document with at least one chunk matching `filter`, in `document_id` order, up to 1000 documents per request. The filter takes the same form as a search filter. While `has_more` is true, send the request again to delete the next documents.
+   */
+  async deleteDocumentsByFilter(
+    request:
+      operations.DeleteDocumentsByFilterV1ContextSearchIndexesIndexNameDocumentsDeletePostRequest,
+    options?: RequestOptions,
+  ): Promise<components.DeleteDocumentsByFilterResponse> {
+    return unwrapAsync(betaContextSearchIndexesDeleteDocumentsByFilter(
+      this,
+      request,
+      options,
+    ));
+  }
+
+  /**
+   * Update a document's fields in a managed index
+   *
+   * @remarks
+   * Sets the given document fields on every chunk of the document, leaving its content, embeddings and other fields as they are. Only fields the index's `document_fields` declare can be set; any other field fails the request with 422, and nothing is written. Ingesting the document again replaces all its chunks, so it drops the values set here unless it carries them.
+   */
+  async updateDocument(
+    request:
+      operations.UpdateDocumentV1ContextSearchIndexesIndexNameDocumentsDocumentIdPatchRequest,
+    options?: RequestOptions,
+  ): Promise<components.UpdateDocumentResponse> {
+    return unwrapAsync(betaContextSearchIndexesUpdateDocument(
       this,
       request,
       options,

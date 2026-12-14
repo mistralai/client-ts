@@ -7,6 +7,7 @@ import { remap as remap$ } from "../../lib/primitives.js";
 import { safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
+import { BudgetWindow, BudgetWindow$inboundSchema } from "./budgetwindow.js";
 
 export type BudgetDetail = {
   /**
@@ -29,6 +30,10 @@ export type BudgetDetail = {
    * Whether pay-as-you-go overage is enabled for this budget type. Only meaningful for the Vibe budget.
    */
   paygEnabled: boolean;
+  /**
+   * The budget's windows: its billing period (`month`), then, on the Vibe budget for a user whose plan applies them, their own windows inside it (`week`, `5h`).
+   */
+  windows?: Array<BudgetWindow> | undefined;
 };
 
 /** @internal */
@@ -39,6 +44,7 @@ export const BudgetDetail$inboundSchema: z.ZodType<BudgetDetail, unknown> = z
     currency: z.nullable(z.string()).optional(),
     reset_at: z.iso.datetime({ offset: true }).transform(v => new Date(v)),
     payg_enabled: z.boolean().default(false),
+    windows: z.array(BudgetWindow$inboundSchema).optional(),
   }).transform((v) => {
     return remap$(v, {
       "usage_percentage": "usagePercentage",

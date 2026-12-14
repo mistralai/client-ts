@@ -11,6 +11,7 @@ export const ScoreOperator = {
   Lt: "lt",
   Lte: "lte",
   Eq: "eq",
+  In: "in",
 } as const;
 export type ScoreOperator = ClosedEnum<typeof ScoreOperator>;
 

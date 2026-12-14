@@ -37,7 +37,7 @@ export function betaObservabilityEvaluationsRunsGet(
   options?: RequestOptions,
 ): APIPromise<
   Result<
-    components.EvaluationRunV2Response,
+    components.EvaluationRunV2WithRefsResponse,
     | errors.ObservabilityError
     | MistralError
     | ResponseValidationError
@@ -64,7 +64,7 @@ async function $do(
 ): Promise<
   [
     Result<
-      components.EvaluationRunV2Response,
+      components.EvaluationRunV2WithRefsResponse,
       | errors.ObservabilityError
       | MistralError
       | ResponseValidationError
@@ -158,7 +158,7 @@ async function $do(
   };
 
   const [result] = await M.match<
-    components.EvaluationRunV2Response,
+    components.EvaluationRunV2WithRefsResponse,
     | errors.ObservabilityError
     | MistralError
     | ResponseValidationError
@@ -169,7 +169,7 @@ async function $do(
     | UnexpectedClientError
     | SDKValidationError
   >(
-    M.json(200, components.EvaluationRunV2Response$inboundSchema),
+    M.json(200, components.EvaluationRunV2WithRefsResponse$inboundSchema),
     M.jsonErr(
       [400, 404, 408, 409, 422],
       errors.ObservabilityError$inboundSchema,

@@ -7,8 +7,8 @@ import { SystemParamFilter } from "@mistralai/mistralai/models/components";
 
 let value: SystemParamFilter = {
   key: "<key>",
-  operator: "contains",
-  value: true,
+  operator: "gt",
+  value: [],
 };
 ```
 
@@ -18,4 +18,4 @@ let value: SystemParamFilter = {
 | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | `key`                                                                            | *string*                                                                         | :heavy_check_mark:                                                               | N/A                                                                              |
 | `operator`                                                                       | [components.SystemParamOperator](../../models/components/systemparamoperator.md) | :heavy_check_mark:                                                               | N/A                                                                              |
-| `value`                                                                          | *components.SystemParamFilterValue*                                              | :heavy_check_mark:                                                               | N/A                                                                              |
+| `value`                                                                          | *components.SystemParamFilterValue2*                                             | :heavy_check_mark:                                                               | N/A                                                                              |

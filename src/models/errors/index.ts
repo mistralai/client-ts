@@ -3,10 +3,15 @@
  */
 
 export * from "./connectorerrorresponse.js";
+export * from "./createindexv1contextsearchindexespost.js";
+export * from "./documentnotfoundresponseerror.js";
 export * from "./httpclienterrors.js";
 export * from "./httpvalidationerror.js";
+export * from "./indexnotfoundresponseerror.js";
+export * from "./indexrefusedresponseerror.js";
 export * from "./mistralerror.js";
 export * from "./observabilityerror.js";
 export * from "./responsevalidationerror.js";
 export * from "./sdkerror.js";
 export * from "./sdkvalidationerror.js";
+export * from "./updatedocumentv1contextsearchindexesindexnamedocumentsdocumentidpatch.js";

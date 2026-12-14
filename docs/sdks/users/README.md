@@ -87,7 +87,7 @@ reads only the user and never scopes by the active org.
 
 ### Example Usage
 
-<!-- UsageSnippet language="typescript" operationID="users_api_list_organizations" method="get" path="/v1/users/me/organizations" -->
+<!-- UsageSnippet language="typescript" operationID="users_api_list_organizations" method="get" path="/v1/users/me/organizations" example="example0" -->
 ```typescript
 import { Mistral } from "@mistralai/mistralai";
 
@@ -157,12 +157,17 @@ run();
 
 ## listWorkspaces
 
-List every workspace the authenticated user is a member of, across all
-their organizations, each tagged with the organization it belongs to.
+List every workspace the authenticated user can act in, across all their
+organizations, each tagged with the organization it belongs to.
+
+Access is the same rule the auth middleware enforces on a request that
+names a workspace: an organization admin reaches every workspace in that
+organization, anyone else reaches the ones held directly or through a
+group, including grants inherited from an ancestor group.
 
 ### Example Usage
 
-<!-- UsageSnippet language="typescript" operationID="users_api_list_workspaces" method="get" path="/v1/users/me/workspaces" -->
+<!-- UsageSnippet language="typescript" operationID="users_api_list_workspaces" method="get" path="/v1/users/me/workspaces" example="example0" -->
 ```typescript
 import { Mistral } from "@mistralai/mistralai";
 

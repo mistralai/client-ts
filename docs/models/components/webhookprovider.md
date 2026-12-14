@@ -13,5 +13,5 @@ let value: WebhookProvider = "whatsapp";
 ## Values
 
 ```typescript
-"slack" | "github" | "notion" | "lucca" | "linear" | "microsoft" | "ashby" | "whatsapp" | "rootly" | "custom" | Unrecognized<string>
+"slack" | "github" | "notion" | "lucca" | "linear" | "microsoft" | "ashby" | "whatsapp" | "rootly" | "google_pubsub" | "custom" | Unrecognized<string>
 ```
