@@ -423,6 +423,14 @@ We have dedicated SDKs for the following providers:
 * [updatePayload](docs/sdks/datasetsrecords/README.md#updatepayload) - Update a dataset record payload
 * [updateProperties](docs/sdks/datasetsrecords/README.md#updateproperties) - Update dataset record properties
 
+### [Beta.Observability.Destinations](docs/sdks/destinations/README.md)
+
+* [create](docs/sdks/destinations/README.md#create) - Create a destination
+* [list](docs/sdks/destinations/README.md#list) - List destinations
+* [get](docs/sdks/destinations/README.md#get) - Get a destination
+* [update](docs/sdks/destinations/README.md#update) - Update a destination
+* [delete](docs/sdks/destinations/README.md#delete) - Delete a destination
+
 ### [Beta.Observability.Evaluations](docs/sdks/evaluations/README.md)
 
 * [createPipeline](docs/sdks/evaluations/README.md#createpipeline) - Create a pipeline
@@ -984,6 +992,10 @@ async function run() {
       // Depending on the method different errors may be thrown
       if (error instanceof errors.HTTPValidationError) {
         console.log(error.data$.detail); // ValidationError[]
+        console.log(error.data$.object); // string
+        console.log(error.data$.message); // string
+        console.log(error.data$.type); // string
+        console.log(error.data$.code); // components.HTTPValidationErrorCode
       }
     }
   }
@@ -1010,12 +1022,12 @@ run();
 
 
 **Inherit from [`MistralError`](./src/models/errors/mistralerror.ts)**:
-* [`HTTPValidationError`](./src/models/errors/httpvalidationerror.ts): Status code `422`. Applicable to 197 of 316 methods.*
-* [`ObservabilityError`](./src/models/errors/observabilityerror.ts): Bad Request - Invalid request parameters or data. Applicable to 67 of 316 methods.*
-* [`ConnectorErrorResponse`](./src/models/errors/connectorerrorresponse.ts): Applicable to 4 of 316 methods.*
-* [`DocumentNotFoundResponseError`](./src/models/errors/documentnotfoundresponseerror.ts): The index holds no document with this id. Status code `404`. Applicable to 1 of 316 methods.*
-* [`IndexNotFoundResponseError`](./src/models/errors/indexnotfoundresponseerror.ts): The index does not exist, or the caller may not see it. Status code `404`. Applicable to 1 of 316 methods.*
-* [`IndexRefusedResponseError`](./src/models/errors/indexrefusedresponseerror.ts): The index refused the request; the detail says why. Applicable to 1 of 316 methods.*
+* [`HTTPValidationError`](./src/models/errors/httpvalidationerror.ts): Status code `422`. Applicable to 197 of 321 methods.*
+* [`ObservabilityError`](./src/models/errors/observabilityerror.ts): Bad Request - Invalid request parameters or data. Applicable to 72 of 321 methods.*
+* [`ConnectorErrorResponse`](./src/models/errors/connectorerrorresponse.ts): Applicable to 4 of 321 methods.*
+* [`DocumentNotFoundResponseError`](./src/models/errors/documentnotfoundresponseerror.ts): The index holds no document with this id. Status code `404`. Applicable to 1 of 321 methods.*
+* [`IndexNotFoundResponseError`](./src/models/errors/indexnotfoundresponseerror.ts): The index does not exist, or the caller may not see it. Status code `404`. Applicable to 1 of 321 methods.*
+* [`IndexRefusedResponseError`](./src/models/errors/indexrefusedresponseerror.ts): The index refused the request; the detail says why. Applicable to 1 of 321 methods.*
 * [`ResponseValidationError`](./src/models/errors/responsevalidationerror.ts): Type mismatch between the data returned from the server and the structure expected by the SDK. See `error.rawValue` for the raw value and `error.pretty()` for a nicely formatted multi-line string.
 
 </details>
@@ -1329,6 +1341,11 @@ To read more about standalone functions, check [FUNCTIONS.md](./FUNCTIONS.md).
 - [`betaObservabilityDatasetsRecordsUpdatePayload`](docs/sdks/datasetsrecords/README.md#updatepayload) - Update a dataset record payload
 - [`betaObservabilityDatasetsRecordsUpdateProperties`](docs/sdks/datasetsrecords/README.md#updateproperties) - Update dataset record properties
 - [`betaObservabilityDatasetsUpdate`](docs/sdks/datasets/README.md#update) - Patch dataset
+- [`betaObservabilityDestinationsCreate`](docs/sdks/destinations/README.md#create) - Create a destination
+- [`betaObservabilityDestinationsDelete`](docs/sdks/destinations/README.md#delete) - Delete a destination
+- [`betaObservabilityDestinationsGet`](docs/sdks/destinations/README.md#get) - Get a destination
+- [`betaObservabilityDestinationsList`](docs/sdks/destinations/README.md#list) - List destinations
+- [`betaObservabilityDestinationsUpdate`](docs/sdks/destinations/README.md#update) - Update a destination
 - [`betaObservabilityEvaluationsCreatePipeline`](docs/sdks/evaluations/README.md#createpipeline) - Create a pipeline
 - [`betaObservabilityEvaluationsDeletePipeline`](docs/sdks/evaluations/README.md#deletepipeline) - Delete a pipeline
 - [`betaObservabilityEvaluationsGet`](docs/sdks/evaluations/README.md#get) - Get evaluation by slug

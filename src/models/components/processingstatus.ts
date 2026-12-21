@@ -7,11 +7,19 @@ import { remap as remap$ } from "../../lib/primitives.js";
 import { safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
+import {
+  DocumentProcessErrorCode,
+  DocumentProcessErrorCode$inboundSchema,
+} from "./documentprocesserrorcode.js";
 import { ProcessStatus, ProcessStatus$inboundSchema } from "./processstatus.js";
 
 export type ProcessingStatus = {
   documentId: string;
   processStatus: ProcessStatus;
+  /**
+   * Why processing failed, when the cause is outside the document. Set only when `process_status` is `error`.
+   */
+  processErrorCode?: DocumentProcessErrorCode | null | undefined;
   /**
    * @deprecated field: This will be removed in a future release, please migrate away from it as soon as possible.
    */
@@ -25,11 +33,14 @@ export const ProcessingStatus$inboundSchema: z.ZodType<
 > = z.object({
   document_id: z.string(),
   process_status: ProcessStatus$inboundSchema,
+  process_error_code: z.nullable(DocumentProcessErrorCode$inboundSchema)
+    .optional(),
   processing_status: z.string(),
 }).transform((v) => {
   return remap$(v, {
     "document_id": "documentId",
     "process_status": "processStatus",
+    "process_error_code": "processErrorCode",
     "processing_status": "processingStatus",
   });
 });

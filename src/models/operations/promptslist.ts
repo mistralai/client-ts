@@ -30,6 +30,10 @@ export type PromptsListRequest = {
    * REST-friendly alias for sort.direction. Supported values: asc, desc.
    */
   sortDirectionQueryParameter1?: string | undefined;
+  /**
+   * Case-insensitive substring match against the prompt name, title, description and content. Blank values do not filter.
+   */
+  search?: string | undefined;
 };
 
 export type PromptsListResponse = {
@@ -46,6 +50,7 @@ export type PromptsListRequest$Outbound = {
   "sort.directionQueryParameter"?: string | undefined;
   sort_by?: string | undefined;
   sort_directionQueryParameter1?: string | undefined;
+  search?: string | undefined;
 };
 
 /** @internal */
@@ -62,6 +67,7 @@ export const PromptsListRequest$outboundSchema: z.ZodType<
     .optional(),
   sortBy: z.string().optional(),
   sortDirectionQueryParameter1: z.string().optional(),
+  search: z.string().optional(),
 }).transform((v) => {
   return remap$(v, {
     sortField: "sort.field",

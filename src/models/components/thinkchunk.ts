@@ -35,9 +35,6 @@ export type ThinkChunk = {
    * Signature to replay some reasoning blocks across turns.
    */
   signature?: string | null | undefined;
-  /**
-   * Whether the thinking chunk is closed or not. Currently only used for prefixing.
-   */
   closed?: boolean | undefined;
 };
 

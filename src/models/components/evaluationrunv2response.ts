@@ -23,6 +23,10 @@ import {
   RunOptimizationRef,
   RunOptimizationRef$inboundSchema,
 } from "./runoptimizationref.js";
+import {
+  RunProgressSnapshot,
+  RunProgressSnapshot$inboundSchema,
+} from "./runprogresssnapshot.js";
 import { SystemV2, SystemV2$inboundSchema } from "./systemv2.js";
 
 export type EvaluationRunV2Response = {
@@ -40,6 +44,22 @@ export type EvaluationRunV2Response = {
   numGenerations: number;
   runInfo?: { [k: string]: any } | null | undefined;
   status: string;
+  /**
+   * Timestamp of the most recent liveness heartbeat while the run is in flight. Null when the client never sent a heartbeat.
+   */
+  lastHeartbeatAt?: Date | null | undefined;
+  /**
+   * Expected total number of input records in this run. Null for runs created before this counter existed.
+   */
+  inputRecordCount?: number | null | undefined;
+  /**
+   * Short machine-readable reason when a run settled abnormally (for example 'heartbeat_timeout' when cancelled by the staleness reaper).
+   */
+  statusReason?: string | null | undefined;
+  /**
+   * Ephemeral live progress snapshot reported by the running worker (generation counters and up to 50 currently active records). Cleared once the run reaches a terminal status.
+   */
+  progressSnapshot?: RunProgressSnapshot | null | undefined;
   /**
    * Records whose results were uploaded so far, failed or not. Null for runs created before this counter existed.
    */
@@ -81,6 +101,12 @@ export const EvaluationRunV2Response$inboundSchema: z.ZodType<
   num_generations: z.int(),
   run_info: z.nullable(z.record(z.string(), z.any())).optional(),
   status: z.string().default("completed"),
+  last_heartbeat_at: z.nullable(
+    z.iso.datetime({ offset: true }).transform(v => new Date(v)),
+  ).optional(),
+  input_record_count: z.nullable(z.int()).optional(),
+  status_reason: z.nullable(z.string()).optional(),
+  progress_snapshot: z.nullable(RunProgressSnapshot$inboundSchema).optional(),
   record_count: z.nullable(z.int()).optional(),
   failed_record_count: z.nullable(z.int()).optional(),
   dataset_id: z.nullable(z.string()).optional(),
@@ -106,6 +132,10 @@ export const EvaluationRunV2Response$inboundSchema: z.ZodType<
     "metadata_": "metadata",
     "num_generations": "numGenerations",
     "run_info": "runInfo",
+    "last_heartbeat_at": "lastHeartbeatAt",
+    "input_record_count": "inputRecordCount",
+    "status_reason": "statusReason",
+    "progress_snapshot": "progressSnapshot",
     "record_count": "recordCount",
     "failed_record_count": "failedRecordCount",
     "dataset_id": "datasetId",

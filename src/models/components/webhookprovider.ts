@@ -17,6 +17,7 @@ export const WebhookProvider = {
   Whatsapp: "whatsapp",
   Rootly: "rootly",
   GooglePubsub: "google_pubsub",
+  Gitlab: "gitlab",
   Custom: "custom",
 } as const;
 export type WebhookProvider = OpenEnum<typeof WebhookProvider>;

@@ -21,9 +21,19 @@ export type AmazonConnectContact = {
   instanceId?: string | null | undefined;
   contactArn?: string | null | undefined;
   contactId?: string | null | undefined;
-  callerNumber?: string | null | undefined;
-  calledNumber?: string | null | undefined;
   channel?: string | null | undefined;
+  /**
+   * Deprecated: no longer recorded, always null.
+   *
+   * @deprecated field: This will be removed in a future release, please migrate away from it as soon as possible.
+   */
+  callerNumber?: string | null | undefined;
+  /**
+   * Deprecated: no longer recorded, always null.
+   *
+   * @deprecated field: This will be removed in a future release, please migrate away from it as soon as possible.
+   */
+  calledNumber?: string | null | undefined;
 };
 
 /** @internal */
@@ -37,9 +47,9 @@ export const AmazonConnectContact$inboundSchema: z.ZodType<
   instance_id: z.nullable(z.string()).optional(),
   contact_arn: z.nullable(z.string()).optional(),
   contact_id: z.nullable(z.string()).optional(),
+  channel: z.nullable(z.string()).optional(),
   caller_number: z.nullable(z.string()).optional(),
   called_number: z.nullable(z.string()).optional(),
-  channel: z.nullable(z.string()).optional(),
 }).transform((v) => {
   return remap$(v, {
     "context_id": "contextId",

@@ -5,11 +5,20 @@
 import * as z from "zod/v4";
 import { remap as remap$ } from "../../lib/primitives.js";
 import { smartUnion } from "../../types/smartUnion.js";
+import {
+  ModerationContentChunk,
+  ModerationContentChunk$Outbound,
+  ModerationContentChunk$outboundSchema,
+} from "./moderationcontentchunk.js";
 
 /**
- * Text to moderate.
+ * Text or content chunks to moderate: one input, or a batch of inputs.
  */
-export type ModerationRequestInputs = string | Array<string>;
+export type ModerationRequestInputs =
+  | string
+  | Array<string>
+  | Array<ModerationContentChunk>
+  | Array<Array<ModerationContentChunk>>;
 
 export type ModerationRequest = {
   /**
@@ -22,19 +31,32 @@ export type ModerationRequest = {
    */
   queries?: { [k: string]: string } | null | undefined;
   /**
-   * Text to moderate.
+   * Text or content chunks to moderate: one input, or a batch of inputs.
    */
-  inputs: string | Array<string>;
+  inputs:
+    | string
+    | Array<string>
+    | Array<ModerationContentChunk>
+    | Array<Array<ModerationContentChunk>>;
 };
 
 /** @internal */
-export type ModerationRequestInputs$Outbound = string | Array<string>;
+export type ModerationRequestInputs$Outbound =
+  | string
+  | Array<string>
+  | Array<ModerationContentChunk$Outbound>
+  | Array<Array<ModerationContentChunk$Outbound>>;
 
 /** @internal */
 export const ModerationRequestInputs$outboundSchema: z.ZodType<
   ModerationRequestInputs$Outbound,
   ModerationRequestInputs
-> = smartUnion([z.string(), z.array(z.string())]);
+> = smartUnion([
+  z.string(),
+  z.array(z.string()),
+  z.array(ModerationContentChunk$outboundSchema),
+  z.array(z.array(z.lazy(() => ModerationContentChunk$outboundSchema))),
+]);
 
 export function moderationRequestInputsToJSON(
   moderationRequestInputs: ModerationRequestInputs,
@@ -49,7 +71,11 @@ export type ModerationRequest$Outbound = {
   model: string;
   metadata?: { [k: string]: any } | null | undefined;
   queries?: { [k: string]: string } | null | undefined;
-  input: string | Array<string>;
+  input:
+    | string
+    | Array<string>
+    | Array<ModerationContentChunk$Outbound>
+    | Array<Array<ModerationContentChunk$Outbound>>;
 };
 
 /** @internal */
@@ -60,7 +86,12 @@ export const ModerationRequest$outboundSchema: z.ZodType<
   model: z.string(),
   metadata: z.nullable(z.record(z.string(), z.any())).optional(),
   queries: z.nullable(z.record(z.string(), z.string())).optional(),
-  inputs: smartUnion([z.string(), z.array(z.string())]),
+  inputs: smartUnion([
+    z.string(),
+    z.array(z.string()),
+    z.array(ModerationContentChunk$outboundSchema),
+    z.array(z.array(z.lazy(() => ModerationContentChunk$outboundSchema))),
+  ]),
 }).transform((v) => {
   return remap$(v, {
     inputs: "input",

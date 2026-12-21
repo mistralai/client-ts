@@ -12,6 +12,7 @@ export const AuthenticationType = {
   None: "none",
   GithubApp: "github_app",
   SlackApp: "slack_app",
+  LinearApp: "linear_app",
 } as const;
 export type AuthenticationType = OpenEnum<typeof AuthenticationType>;
 

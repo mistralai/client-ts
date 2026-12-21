@@ -133,6 +133,9 @@ async function $do(
   if (payload.language !== undefined) {
     appendForm(body, "language", payload.language);
   }
+  if (payload.languages !== undefined) {
+    appendForm(body, "languages", payload.languages);
+  }
   if (payload.speaker_references !== undefined) {
     appendForm(
       body,

@@ -181,7 +181,7 @@ async function $do(
   >(
     M.json(200, z.any()),
     M.jsonErr(422, errors.HTTPValidationError$inboundSchema),
-    M.fail([400, 403, 404, "4XX"]),
+    M.fail([400, 403, 404, 409, "4XX"]),
     M.fail([500, 503, "5XX"]),
   )(response, req, { extraFields: responseFields });
   if (!result.ok) {

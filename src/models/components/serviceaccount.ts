@@ -36,6 +36,10 @@ export type ServiceAccount = {
    * Whether owner_id names a user or a service account; null when there is no owner.
    */
   ownerType: PrincipalType | null;
+  /**
+   * Workspace role UUIDs the service account holds, when the caller may see them.
+   */
+  roleIds?: Array<string> | null | undefined;
 };
 
 /** @internal */
@@ -58,6 +62,7 @@ export const ServiceAccount$inboundSchema: z.ZodType<ServiceAccount, unknown> =
     ),
     owner_id: z.nullable(z.string()),
     owner_type: z.nullable(PrincipalType$inboundSchema),
+    role_ids: z.nullable(z.array(z.string())).optional(),
   }).transform((v) => {
     return remap$(v, {
       "customer_id": "customerId",
@@ -69,6 +74,7 @@ export const ServiceAccount$inboundSchema: z.ZodType<ServiceAccount, unknown> =
       "suspended_at": "suspendedAt",
       "owner_id": "ownerId",
       "owner_type": "ownerType",
+      "role_ids": "roleIds",
     });
   });
 

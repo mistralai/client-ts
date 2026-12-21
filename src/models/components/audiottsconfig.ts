@@ -7,11 +7,17 @@ import { remap as remap$ } from "../../lib/primitives.js";
 import { safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
+import {
+  IPAPhoneme,
+  IPAPhoneme$inboundSchema,
+  IPAPhoneme$outboundSchema,
+} from "./ipaphoneme.js";
 
 export type AudioTTSConfig = {
   model?: string | undefined;
   voiceId?: string | undefined;
   expressiveness?: number | null | undefined;
+  phonemeHints?: { [k: string]: Array<IPAPhoneme> } | null | undefined;
 };
 
 /** @internal */
@@ -20,9 +26,13 @@ export const AudioTTSConfig$inboundSchema: z.ZodType<AudioTTSConfig, unknown> =
     model: z.string().optional(),
     voice_id: z.string().optional(),
     expressiveness: z.nullable(z.number()).optional(),
+    phoneme_hints: z.nullable(
+      z.record(z.string(), z.array(IPAPhoneme$inboundSchema)),
+    ).optional(),
   }).transform((v) => {
     return remap$(v, {
       "voice_id": "voiceId",
+      "phoneme_hints": "phonemeHints",
     });
   });
 /** @internal */
@@ -30,6 +40,7 @@ export type AudioTTSConfig$Outbound = {
   model?: string | undefined;
   voice_id?: string | undefined;
   expressiveness?: number | null | undefined;
+  phoneme_hints?: { [k: string]: Array<string> } | null | undefined;
 };
 
 /** @internal */
@@ -40,9 +51,13 @@ export const AudioTTSConfig$outboundSchema: z.ZodType<
   model: z.string().optional(),
   voiceId: z.string().optional(),
   expressiveness: z.nullable(z.number()).optional(),
+  phonemeHints: z.nullable(
+    z.record(z.string(), z.array(IPAPhoneme$outboundSchema)),
+  ).optional(),
 }).transform((v) => {
   return remap$(v, {
     voiceId: "voice_id",
+    phonemeHints: "phoneme_hints",
   });
 });
 

@@ -260,6 +260,7 @@ run();
 Retrieve a service account.
 
 Requires the `see_all_workspace_service_accounts` or `read_workspace_service_account` permission.
+Only the former returns the account's `role_ids`.
 
 ### Example Usage
 
@@ -335,6 +336,7 @@ run();
 
 Update a service account.
 
+`role_ids`, when set, becomes the account's full set of workspace roles.
 Requires the Workspace admin (`workspace_admin`) role.
 
 ### Example Usage

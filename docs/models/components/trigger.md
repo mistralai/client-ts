@@ -18,7 +18,7 @@ let value: Trigger = {
     organizationId: "052fcc2e-cf42-4b38-a3b7-de89b7014f38",
     workspaceId: "4ada8db3-a5ab-435a-b7d3-40f811647534",
     ownerType: "workspace",
-    provider: "ashby",
+    provider: "whatsapp",
     name: "<value>",
     url: "https://chubby-draft.com/",
     httpMethod: "<value>",

@@ -3,14 +3,20 @@
  */
 
 import * as z from "zod/v4";
+import { remap as remap$ } from "../../lib/primitives.js";
 
 export type UpdateServiceAccountRequest = {
   description?: string | null | undefined;
+  /**
+   * Workspace role UUIDs that become the service account's full set of roles; omit to keep them.
+   */
+  roleIds?: Array<string> | null | undefined;
 };
 
 /** @internal */
 export type UpdateServiceAccountRequest$Outbound = {
   description?: string | null | undefined;
+  role_ids?: Array<string> | null | undefined;
 };
 
 /** @internal */
@@ -19,6 +25,11 @@ export const UpdateServiceAccountRequest$outboundSchema: z.ZodType<
   UpdateServiceAccountRequest
 > = z.object({
   description: z.nullable(z.string()).optional(),
+  roleIds: z.nullable(z.array(z.string())).optional(),
+}).transform((v) => {
+  return remap$(v, {
+    roleIds: "role_ids",
+  });
 });
 
 export function updateServiceAccountRequestToJSON(

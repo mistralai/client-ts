@@ -6,9 +6,9 @@ import {
   RealtimeTranscriptionSessionUpdatePayload$outboundSchema,
 } from "../../src/models/components/realtimetranscriptionsessionupdatepayload.js";
 
-// verbatim is in the preview SDK only.
-const HAS_VERBATIM = "verbatim"
-  in RealtimeTranscriptionSessionUpdatePayload$outboundSchema.parse({ verbatim: true });
+// Models generated before Voxtral 3.1 have no languages.
+const HAS_LANGUAGES = "languages"
+  in RealtimeTranscriptionSessionUpdatePayload$outboundSchema.parse({ languages: ["en", "fr"] });
 
 vi.mock("ws", () => {
   class MockWebSocket {
@@ -497,6 +497,7 @@ describe("session options match the generated payload", () => {
     expressiveness: 1.5,
     phonemeHints: { Mistral: ["m", "i"] },
     watermarking: true,
+    language: "fr",
   } as const;
 
   it("covers every realtime speech session field in updateSession and connect", async () => {
@@ -532,7 +533,7 @@ describe("session options match the generated payload", () => {
         language: "en",
         speakerReferences: { alice: "UklGRg==" },
         turnDetection: {},
-        ...(HAS_VERBATIM ? { verbatim: true } : {}),
+        ...(HAS_LANGUAGES ? { languages: ["en", "fr"] } : {}),
       },
     );
 

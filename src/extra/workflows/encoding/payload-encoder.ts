@@ -50,6 +50,8 @@ import {
 import { BlobNotFoundError, withBlobStorage } from "./storage/blob-storage.js";
 
 const NONCE_SIZE = 12;
+/** Domain separation for the blob-name key derived from the encryption key. */
+const BLOB_KEY_HKDF_INFO = "mistralai-workflows/blob-key/v1";
 const AES_KEY_SIZES = new Set([16, 24, 32]);
 const ENCRYPTED_PATCH_TYPE = "__encrypted__";
 
@@ -221,6 +223,54 @@ class AesGcmKey {
   }
 }
 
+/**
+ * Names offloaded blobs after an HMAC-SHA256 of what was encrypted, under a key
+ * derived from the encryption key (HKDF-SHA256, RFC 5869, empty salt). Like
+ * Python's `PayloadEncoder._blob_key_hmac`, which it must match exactly.
+ *
+ * The same payload always gets the same name, although its ciphertext changes
+ * on every encoding, and the name does not fingerprint the plaintext.
+ */
+class BlobKeyHmac {
+  #key: Promise<CryptoKey> | undefined;
+
+  constructor(private readonly encryptionKey: Uint8Array<ArrayBuffer>) {}
+
+  async hexdigest(data: Uint8Array<ArrayBuffer>): Promise<string> {
+    this.#key ??= this.#derive();
+    const signature = await subtleCrypto().sign("HMAC", await this.#key, data);
+    return bytesToHex(new Uint8Array(signature));
+  }
+
+  async #derive(): Promise<CryptoKey> {
+    const subtle = subtleCrypto();
+    const ikm = await subtle.importKey(
+      "raw",
+      this.encryptionKey,
+      "HKDF",
+      false,
+      ["deriveBits"],
+    );
+    const bits = await subtle.deriveBits(
+      {
+        name: "HKDF",
+        hash: "SHA-256",
+        salt: new Uint8Array(0),
+        info: textEncoder.encode(BLOB_KEY_HKDF_INFO),
+      },
+      ikm,
+      256,
+    );
+    return subtle.importKey(
+      "raw",
+      bits,
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["sign"],
+    );
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Payload encoder
 // ---------------------------------------------------------------------------
@@ -262,6 +312,7 @@ export class PayloadEncoder {
   // has no effect, and the keys don't show up when the encoder is logged.
   readonly #mode: PayloadEncryptionMode | undefined;
   readonly #encryptorMain: AesGcmKey | undefined;
+  readonly #blobKeyHmac: BlobKeyHmac | undefined;
   readonly #encryptorSecondary: AesGcmKey | undefined;
   readonly #offloading: OffloadingConfig | undefined;
   readonly #compression: CompressionConfig | undefined;
@@ -274,7 +325,9 @@ export class PayloadEncoder {
     if (payloadEncryption) {
       const { mode, mainKey, secondaryKey } = payloadEncryption;
       this.#mode = mode;
-      this.#encryptorMain = new AesGcmKey(keyFromHex(mainKey));
+      const mainKeyBytes = keyFromHex(mainKey);
+      this.#encryptorMain = new AesGcmKey(mainKeyBytes);
+      this.#blobKeyHmac = new BlobKeyHmac(mainKeyBytes);
       if (secondaryKey) {
         this.#encryptorSecondary = new AesGcmKey(keyFromHex(secondaryKey));
       }
@@ -426,6 +479,7 @@ export class PayloadEncoder {
     data: Uint8Array,
     context: WorkflowContext | undefined,
     force: boolean,
+    blobNameSource?: Uint8Array,
   ): Promise<[Uint8Array, boolean]> {
     if (!force && data.length < offloading.minSizeBytes) return [data, false];
 
@@ -437,12 +491,25 @@ export class PayloadEncoder {
       return [data, false];
     }
 
-    // The content hash makes the key unique and the upload idempotent.
-    const digest = await subtleCrypto().digest(
-      "SHA-256",
-      new Uint8Array(data),
-    );
-    const blobKey = `sha256:${bytesToHex(new Uint8Array(digest))}`;
+    // The blob is named after a digest of `blobNameSource`, or of `data` when
+    // it is not given. `data` is encrypted when `blobNameSource` is set, and its
+    // ciphertext changes on every call (random nonce): naming the blob after it
+    // would upload the same payload again each time it is encoded, e.g. on
+    // every workflow replay. The name is keyed, so that it does not fingerprint
+    // the plaintext for whoever can list the bucket.
+    let blobKey: string;
+    if (blobNameSource !== undefined) {
+      const hmac = await this.#blobKeyHmac!.hexdigest(
+        new Uint8Array(blobNameSource),
+      );
+      blobKey = `hmac-sha256:${hmac}`;
+    } else {
+      const digest = await subtleCrypto().digest(
+        "SHA-256",
+        new Uint8Array(data),
+      );
+      blobKey = `sha256:${bytesToHex(new Uint8Array(digest))}`;
+    }
     const payloadKey = `${PayloadEncoder.blobStorageKeyPrefix(context)}/${blobKey}`;
     try {
       await withBlobStorage(offloading.storageConfig, async (storage) => {
@@ -534,22 +601,36 @@ export class PayloadEncoder {
     bytes = compressed;
     if (isCompressed) encodingOptions.push(EncodedPayloadOptions.Compressed);
 
+    // Full encryption runs before offloading so the blob storage only ever
+    // holds encrypted bytes. The blob is named after an HMAC of what was
+    // encrypted, not of the ciphertext: that keeps the name stable across
+    // encodings (Temporal encodes again on replay) without fingerprinting the
+    // plaintext.
+    let blobNameSource: Uint8Array | undefined;
+    if (this.#mode === "full") {
+      blobNameSource = bytes;
+      bytes = await this.#encrypt(new Uint8Array(bytes));
+      encodingOptions.push(EncodedPayloadOptions.Encrypted);
+    }
+
     if (allowOffloading && this.#offloading) {
       const [offloaded, isOffloaded] = await this.#handleOffloading(
         this.#offloading,
         bytes,
         context,
         forceOffload,
+        blobNameSource,
       );
       bytes = offloaded;
-      if (isOffloaded) encodingOptions.push(EncodedPayloadOptions.Offloaded);
-    }
-
-    // Full encryption is always the last transform. If the payload was
-    // offloaded, this encrypts the small blob reference, not the blob.
-    if (this.#mode === "full") {
-      bytes = await this.#encrypt(new Uint8Array(bytes));
-      encodingOptions.push(EncodedPayloadOptions.Encrypted);
+      if (isOffloaded) {
+        encodingOptions.push(EncodedPayloadOptions.Offloaded);
+        // Encrypt the blob reference as well, so a fully encrypted payload
+        // stays opaque to the control plane and to Temporal.
+        if (this.#mode === "full") {
+          bytes = await this.#encrypt(new Uint8Array(bytes));
+          encodingOptions.push(EncodedPayloadOptions.Encrypted);
+        }
+      }
     }
 
     return { data: bytes, encodingOptions };

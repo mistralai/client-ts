@@ -28,11 +28,11 @@ export type SpeechRequest = {
   stream?: boolean | undefined;
   promptCacheKey?: string | null | undefined;
   /**
-   * The preset or custom voice to use for generating the speech.
+   * The preset or custom voice to use for generating the speech. Cannot be combined with ref_audio.
    */
   voiceId?: string | null | undefined;
   /**
-   * The audio reference for generating the speech.
+   * The audio reference for generating the speech. Cannot be combined with voice_id.
    */
   refAudio?: string | null | undefined;
   /**
@@ -48,7 +48,9 @@ export type SpeechRequest = {
    */
   phonemeHints?: { [k: string]: Array<IPAPhoneme> } | null | undefined;
   /**
-   * Prior turns, oldest first, alternating and ending on a user turn: `input` is the assistant reply to it. Conditions delivery, not speaker: set `voice_id` to choose the speaker. Requires `voice_id` to be a preset voice whose `kind` is `pvc`. Cannot be combined with `ref_audio`.
+   * Deprecated: contextual TTS is no longer supported.
+   *
+   * @deprecated field: This will be removed in a future release, please migrate away from it as soon as possible.
    */
   conversationHistory?:
     | Array<SpeechAssistantTurn | SpeechUserTurn>
@@ -59,6 +61,14 @@ export type SpeechRequest = {
    * Set to true to mark this output: an audio watermark, plus C2PA content credentials on non-streamed WAV, MP3 and FLAC.
    */
   watermarking?: boolean | null | undefined;
+  /**
+   * Speak a custom professional voice localized to this language or accent, e.g. 'fr', 'en_gb'. Falls back to the voice's own profile when it has not been localized to it.
+   */
+  voiceLocale?: string | null | undefined;
+  /**
+   * Base language code to force the spoken language (for example 'en', 'hi', 'fr', 'zh', 'yue'). Must be supported by the target model.
+   */
+  language?: string | null | undefined;
   [additionalProperties: string]: unknown;
 };
 
@@ -101,6 +111,8 @@ export type SpeechRequest$Outbound = {
     | undefined;
   response_format?: string | undefined;
   watermarking?: boolean | null | undefined;
+  voice_locale?: string | null | undefined;
+  language?: string | null | undefined;
   [additionalProperties: string]: unknown;
 };
 
@@ -130,6 +142,8 @@ export const SpeechRequest$outboundSchema: z.ZodType<
   ).optional(),
   responseFormat: SpeechOutputFormat$outboundSchema.optional(),
   watermarking: z.nullable(z.boolean()).optional(),
+  voiceLocale: z.nullable(z.string()).optional(),
+  language: z.nullable(z.string()).optional(),
 }).catchall(z.any()).transform((v) => {
   return {
     ...remap$(v, {
@@ -139,6 +153,7 @@ export const SpeechRequest$outboundSchema: z.ZodType<
       phonemeHints: "phoneme_hints",
       conversationHistory: "conversation_history",
       responseFormat: "response_format",
+      voiceLocale: "voice_locale",
     }),
   };
 });

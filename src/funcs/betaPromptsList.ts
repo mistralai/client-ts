@@ -103,6 +103,7 @@ async function $do(
     "fields": payload?.fields,
     "pageSize": payload?.pageSize,
     "pageToken": payload?.pageToken,
+    "search": payload?.search,
     "sort_by": payload?.sort_by,
     "sort_direction": payload?.sort_directionQueryParameter1,
     "sort.direction": payload?.["sort.directionQueryParameter"],

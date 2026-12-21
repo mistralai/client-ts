@@ -31,8 +31,9 @@ import { Result } from "../types/fp.js";
  * Activate Trigger
  *
  * @remarks
- * Activate a trigger, whether a user deactivated it or it was deactivated after repeated failures.
+ * Activate a trigger, whether a user deactivated it or it was deactivated after repeated failures. Creator only.
  *
+ * Its runs act as its creator, so only the creator restarts them.
  * A deactivated scheduled trigger is scheduled again from now: runs missed while it was deactivated don't run. An
  * active trigger is returned unchanged.
  */
@@ -172,7 +173,7 @@ async function $do(
   >(
     M.json(200, components.Trigger$inboundSchema),
     M.jsonErr(422, errors.HTTPValidationError$inboundSchema),
-    M.fail([409, "4XX"]),
+    M.fail([403, 409, "4XX"]),
     M.fail("5XX"),
   )(response, req, { extraFields: responseFields });
   if (!result.ok) {

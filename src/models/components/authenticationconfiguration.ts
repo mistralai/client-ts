@@ -25,6 +25,10 @@ export type AuthenticationConfiguration = {
   status?: CredentialsStatus | null | undefined;
   isDefault: boolean;
   creatorId?: string | null | undefined;
+  /**
+   * The connector now requests OAuth2 scopes these credentials were not obtained with. Reconnecting obtains credentials for the current scopes.
+   */
+  scopesOutdated: boolean;
 };
 
 /** @internal */
@@ -39,11 +43,13 @@ export const AuthenticationConfiguration$inboundSchema: z.ZodType<
   status: z.nullable(CredentialsStatus$inboundSchema).optional(),
   is_default: z.boolean().default(false),
   creator_id: z.nullable(z.string()).optional(),
+  scopes_outdated: z.boolean().default(false),
 }).transform((v) => {
   return remap$(v, {
     "authentication_type": "authenticationType",
     "is_default": "isDefault",
     "creator_id": "creatorId",
+    "scopes_outdated": "scopesOutdated",
   });
 });
 

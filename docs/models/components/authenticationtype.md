@@ -13,5 +13,5 @@ let value: AuthenticationType = "oauth2";
 ## Values
 
 ```typescript
-"oauth2" | "bearer" | "none" | "github_app" | "slack_app" | Unrecognized<string>
+"oauth2" | "bearer" | "none" | "github_app" | "slack_app" | "linear_app" | Unrecognized<string>
 ```

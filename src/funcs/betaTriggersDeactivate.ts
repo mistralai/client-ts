@@ -33,6 +33,7 @@ import { Result } from "../types/fp.js";
  * @remarks
  * Deactivate a trigger: its events don't run its action, and its schedule doesn't run, until it is activated again.
  *
+ * Any workspace member who sees the trigger and holds the `activate_triggers` workspace permission may deactivate it.
  * A trigger already deactivated is returned unchanged, including one deactivated after repeated failures.
  */
 export function betaTriggersDeactivate(

@@ -19,6 +19,10 @@ export type BudgetDetail = {
    */
   initialBudget: number;
   /**
+   * Whether the plan includes the budget: `initial_budget`, its month's amount, is more than 0. False when it includes none: for the organization, no budget, not 0% used; for a member's own month, a cap of 0, used up from the start.
+   */
+  included: boolean;
+  /**
    * ISO 4217 currency code of the budget (e.g. EUR, USD). The applicable budget is lazily materialized for the requested period, so this is only null when no budget could be derived.
    */
   currency?: string | null | undefined;
@@ -31,7 +35,7 @@ export type BudgetDetail = {
    */
   paygEnabled: boolean;
   /**
-   * The budget's windows: its billing period (`month`), then, on the Vibe budget for a user whose plan applies them, their own windows inside it (`week`, `5h`).
+   * The budget's windows: its billing period (`month`), then, on the Vibe budget for a user whose plan applies them, their own windows inside it (`week`, `5h`). When `merged`, both budgets list the merged budget's.
    */
   windows?: Array<BudgetWindow> | undefined;
 };
@@ -41,6 +45,7 @@ export const BudgetDetail$inboundSchema: z.ZodType<BudgetDetail, unknown> = z
   .object({
     usage_percentage: z.number(),
     initial_budget: z.number(),
+    included: z.boolean(),
     currency: z.nullable(z.string()).optional(),
     reset_at: z.iso.datetime({ offset: true }).transform(v => new Date(v)),
     payg_enabled: z.boolean().default(false),

@@ -34,6 +34,7 @@ import { Result } from "../types/fp.js";
  * Retrieve a service account.
  *
  * Requires the `see_all_workspace_service_accounts` or `read_workspace_service_account` permission.
+ * Only the former returns the account's `role_ids`.
  */
 export function betaServiceAccountsGet(
   client: MistralCore,

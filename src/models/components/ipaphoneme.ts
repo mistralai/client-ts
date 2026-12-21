@@ -3,7 +3,8 @@
  */
 
 import * as z from "zod/v4";
-import { ClosedEnum } from "../../types/enums.js";
+import * as openEnums from "../../types/enums.js";
+import { OpenEnum } from "../../types/enums.js";
 
 /**
  * The IPA phone inventory usable in pronunciation hints.
@@ -104,12 +105,11 @@ export const IPAPhoneme = {
  * at the API boundary (pydantic rejects any phone outside this set). **Append-only**: never
  * reorder or remove entries, only add new phones (e.g. for future languages) at the end.
  */
-export type IPAPhoneme = ClosedEnum<typeof IPAPhoneme>;
+export type IPAPhoneme = OpenEnum<typeof IPAPhoneme>;
 
 /** @internal */
-export const IPAPhoneme$inboundSchema: z.ZodEnum<typeof IPAPhoneme> = z.enum(
-  IPAPhoneme,
-);
+export const IPAPhoneme$inboundSchema: z.ZodType<IPAPhoneme, unknown> =
+  openEnums.inboundSchema(IPAPhoneme);
 /** @internal */
-export const IPAPhoneme$outboundSchema: z.ZodEnum<typeof IPAPhoneme> =
-  IPAPhoneme$inboundSchema;
+export const IPAPhoneme$outboundSchema: z.ZodType<string, IPAPhoneme> =
+  openEnums.outboundSchema(IPAPhoneme);

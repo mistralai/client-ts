@@ -12,6 +12,10 @@ import { BudgetDetail, BudgetDetail$inboundSchema } from "./budgetdetail.js";
 export type GetBudgetResponse = {
   vibeBudget: BudgetDetail;
   apiBudget: BudgetDetail;
+  /**
+   * Whether API and Vibe usage draw one budget in this billing period. When true, the API and Vibe fields both report that one budget, windows included: show it once, and don't add the two.
+   */
+  merged: boolean;
 };
 
 /** @internal */
@@ -21,6 +25,7 @@ export const GetBudgetResponse$inboundSchema: z.ZodType<
 > = z.object({
   vibe_budget: BudgetDetail$inboundSchema,
   api_budget: BudgetDetail$inboundSchema,
+  merged: z.boolean().default(false),
 }).transform((v) => {
   return remap$(v, {
     "vibe_budget": "vibeBudget",

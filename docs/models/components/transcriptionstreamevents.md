@@ -8,8 +8,10 @@ import { TranscriptionStreamEvents } from "@mistralai/mistralai/models/component
 let value: TranscriptionStreamEvents = {
   event: "turn.end",
   data: {
-    type: "transcription.text.delta",
+    type: "transcription.segment",
     text: "<value>",
+    start: 208.46,
+    end: 4919.42,
   },
 };
 ```

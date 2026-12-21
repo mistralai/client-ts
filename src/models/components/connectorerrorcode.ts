@@ -15,6 +15,8 @@ export const ConnectorErrorCode = {
   ConnectorInAnotherWorkspace: "connector_in_another_workspace",
   ConnectionInAnotherWorkspace: "connection_in_another_workspace",
   SharedConnectorUrlsLocked: "shared_connector_urls_locked",
+  ServiceAccountShareNotSupported: "service_account_share_not_supported",
+  SharedCredentialsAmbiguous: "shared_credentials_ambiguous",
 } as const;
 export type ConnectorErrorCode = OpenEnum<typeof ConnectorErrorCode>;
 

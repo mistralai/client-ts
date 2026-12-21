@@ -228,14 +228,6 @@ async function $do(
     if (nextCursor.trim() === "") {
       return { next: () => null };
     }
-    const results = (responseData as { workflows: unknown }).workflows;
-    if (!Array.isArray(results) || !results.length) {
-      return { next: () => null };
-    }
-    const limit = request?.limit ?? 50;
-    if (results.length < limit) {
-      return { next: () => null };
-    }
 
     const nextVal = () =>
       workflowsGetWorkflows(
