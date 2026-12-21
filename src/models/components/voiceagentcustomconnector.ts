@@ -40,19 +40,30 @@ import {
   ToolConfiguration$outboundSchema,
 } from "./toolconfiguration.js";
 
-export type VoiceAgentCustomConnectorAuthorization =
-  | APIKeyAuth
-  | OAuth2TokenAuth
-  | discriminatedUnionTypes.Unknown<"type">;
-
 export type VoiceAgentCustomConnectorFiller =
   | GeneratedToolFiller
   | StaticToolFiller
   | discriminatedUnionTypes.Unknown<"type">;
 
+export type VoiceAgentCustomConnectorAuthorization =
+  | APIKeyAuth
+  | OAuth2TokenAuth
+  | discriminatedUnionTypes.Unknown<"type">;
+
 export type VoiceAgentCustomConnector = {
   type: "connector";
   connectorId: string;
+  toolConfiguration?: ToolConfiguration | null | undefined;
+  filler?:
+    | GeneratedToolFiller
+    | StaticToolFiller
+    | discriminatedUnionTypes.Unknown<"type">
+    | null
+    | undefined;
+  /**
+   * Maximum time in milliseconds the agent waits for each tool call on this connector. Applies to all tools of the connector. Defaults to 30000 when unset. Between 5000 and 60000.
+   */
+  timeoutMs?: number | null | undefined;
   /**
    * Deprecated: per-request connector credentials will be removed. Authenticate the connector through the Connectors API instead.
    *
@@ -64,54 +75,7 @@ export type VoiceAgentCustomConnector = {
     | discriminatedUnionTypes.Unknown<"type">
     | null
     | undefined;
-  toolConfiguration?: ToolConfiguration | null | undefined;
-  filler?:
-    | GeneratedToolFiller
-    | StaticToolFiller
-    | discriminatedUnionTypes.Unknown<"type">
-    | null
-    | undefined;
 };
-
-/** @internal */
-export const VoiceAgentCustomConnectorAuthorization$inboundSchema: z.ZodType<
-  VoiceAgentCustomConnectorAuthorization,
-  unknown
-> = discriminatedUnion("type", {
-  ["api-key"]: APIKeyAuth$inboundSchema,
-  ["oauth2-token"]: OAuth2TokenAuth$inboundSchema,
-});
-/** @internal */
-export type VoiceAgentCustomConnectorAuthorization$Outbound =
-  | APIKeyAuth$Outbound
-  | OAuth2TokenAuth$Outbound;
-
-/** @internal */
-export const VoiceAgentCustomConnectorAuthorization$outboundSchema: z.ZodType<
-  VoiceAgentCustomConnectorAuthorization$Outbound,
-  VoiceAgentCustomConnectorAuthorization
-> = z.union([APIKeyAuth$outboundSchema, OAuth2TokenAuth$outboundSchema]);
-
-export function voiceAgentCustomConnectorAuthorizationToJSON(
-  voiceAgentCustomConnectorAuthorization:
-    VoiceAgentCustomConnectorAuthorization,
-): string {
-  return JSON.stringify(
-    VoiceAgentCustomConnectorAuthorization$outboundSchema.parse(
-      voiceAgentCustomConnectorAuthorization,
-    ),
-  );
-}
-export function voiceAgentCustomConnectorAuthorizationFromJSON(
-  jsonString: string,
-): SafeParseResult<VoiceAgentCustomConnectorAuthorization, SDKValidationError> {
-  return safeParse(
-    jsonString,
-    (x) =>
-      VoiceAgentCustomConnectorAuthorization$inboundSchema.parse(JSON.parse(x)),
-    `Failed to parse 'VoiceAgentCustomConnectorAuthorization' from JSON`,
-  );
-}
 
 /** @internal */
 export const VoiceAgentCustomConnectorFiller$inboundSchema: z.ZodType<
@@ -155,18 +119,52 @@ export function voiceAgentCustomConnectorFillerFromJSON(
 }
 
 /** @internal */
+export const VoiceAgentCustomConnectorAuthorization$inboundSchema: z.ZodType<
+  VoiceAgentCustomConnectorAuthorization,
+  unknown
+> = discriminatedUnion("type", {
+  ["api-key"]: APIKeyAuth$inboundSchema,
+  ["oauth2-token"]: OAuth2TokenAuth$inboundSchema,
+});
+/** @internal */
+export type VoiceAgentCustomConnectorAuthorization$Outbound =
+  | APIKeyAuth$Outbound
+  | OAuth2TokenAuth$Outbound;
+
+/** @internal */
+export const VoiceAgentCustomConnectorAuthorization$outboundSchema: z.ZodType<
+  VoiceAgentCustomConnectorAuthorization$Outbound,
+  VoiceAgentCustomConnectorAuthorization
+> = z.union([APIKeyAuth$outboundSchema, OAuth2TokenAuth$outboundSchema]);
+
+export function voiceAgentCustomConnectorAuthorizationToJSON(
+  voiceAgentCustomConnectorAuthorization:
+    VoiceAgentCustomConnectorAuthorization,
+): string {
+  return JSON.stringify(
+    VoiceAgentCustomConnectorAuthorization$outboundSchema.parse(
+      voiceAgentCustomConnectorAuthorization,
+    ),
+  );
+}
+export function voiceAgentCustomConnectorAuthorizationFromJSON(
+  jsonString: string,
+): SafeParseResult<VoiceAgentCustomConnectorAuthorization, SDKValidationError> {
+  return safeParse(
+    jsonString,
+    (x) =>
+      VoiceAgentCustomConnectorAuthorization$inboundSchema.parse(JSON.parse(x)),
+    `Failed to parse 'VoiceAgentCustomConnectorAuthorization' from JSON`,
+  );
+}
+
+/** @internal */
 export const VoiceAgentCustomConnector$inboundSchema: z.ZodType<
   VoiceAgentCustomConnector,
   unknown
 > = z.object({
   type: z.literal("connector"),
   connector_id: z.string(),
-  authorization: z.nullable(
-    discriminatedUnion("type", {
-      ["api-key"]: APIKeyAuth$inboundSchema,
-      ["oauth2-token"]: OAuth2TokenAuth$inboundSchema,
-    }),
-  ).optional(),
   tool_configuration: z.nullable(ToolConfiguration$inboundSchema).optional(),
   filler: z.nullable(
     discriminatedUnion("type", {
@@ -174,25 +172,34 @@ export const VoiceAgentCustomConnector$inboundSchema: z.ZodType<
       static: StaticToolFiller$inboundSchema,
     }),
   ).optional(),
+  timeout_ms: z.nullable(z.int()).optional(),
+  authorization: z.nullable(
+    discriminatedUnion("type", {
+      ["api-key"]: APIKeyAuth$inboundSchema,
+      ["oauth2-token"]: OAuth2TokenAuth$inboundSchema,
+    }),
+  ).optional(),
 }).transform((v) => {
   return remap$(v, {
     "connector_id": "connectorId",
     "tool_configuration": "toolConfiguration",
+    "timeout_ms": "timeoutMs",
   });
 });
 /** @internal */
 export type VoiceAgentCustomConnector$Outbound = {
   type: "connector";
   connector_id: string;
-  authorization?:
-    | APIKeyAuth$Outbound
-    | OAuth2TokenAuth$Outbound
-    | null
-    | undefined;
   tool_configuration?: ToolConfiguration$Outbound | null | undefined;
   filler?:
     | GeneratedToolFiller$Outbound
     | StaticToolFiller$Outbound
+    | null
+    | undefined;
+  timeout_ms?: number | null | undefined;
+  authorization?:
+    | APIKeyAuth$Outbound
+    | OAuth2TokenAuth$Outbound
     | null
     | undefined;
 };
@@ -204,9 +211,6 @@ export const VoiceAgentCustomConnector$outboundSchema: z.ZodType<
 > = z.object({
   type: z.literal("connector"),
   connectorId: z.string(),
-  authorization: z.nullable(
-    z.union([APIKeyAuth$outboundSchema, OAuth2TokenAuth$outboundSchema]),
-  ).optional(),
   toolConfiguration: z.nullable(ToolConfiguration$outboundSchema).optional(),
   filler: z.nullable(
     z.union([
@@ -214,10 +218,15 @@ export const VoiceAgentCustomConnector$outboundSchema: z.ZodType<
       StaticToolFiller$outboundSchema,
     ]),
   ).optional(),
+  timeoutMs: z.nullable(z.int()).optional(),
+  authorization: z.nullable(
+    z.union([APIKeyAuth$outboundSchema, OAuth2TokenAuth$outboundSchema]),
+  ).optional(),
 }).transform((v) => {
   return remap$(v, {
     connectorId: "connector_id",
     toolConfiguration: "tool_configuration",
+    timeoutMs: "timeout_ms",
   });
 });
 

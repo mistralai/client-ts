@@ -43,7 +43,7 @@ export type KeywordRetriever = {
   topK?: number | undefined;
   type: "keyword";
   /**
-   * The query string from which to match keywords: at most 20 whitespace-separated words.
+   * The query string from which to match keywords: at most 20 words, punctuation separating words as spaces do.
    */
   query: string;
   operator?: Operator | undefined;

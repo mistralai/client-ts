@@ -33,6 +33,9 @@ export type VoiceResponse = {
   id: string;
   createdAt: Date;
   userId: string | null;
+  /**
+   * Seconds cut from the end of the uploaded sample to fit the maximum reference duration. Only set in the create response. Null when nothing was cut, or when the upload does not state its duration.
+   */
   trimmedSeconds?: number | null | undefined;
   kind?: VoiceKind | undefined;
   type: VoiceResponseType;

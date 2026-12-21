@@ -1,50 +1,50 @@
 {
   "name": "@mistralai/mistralai",
-  "version": "4.2.0",
+  "version": "4.3.0",
   "author": "Mistral AI",
   "description": "TypeScript client library for the Mistral AI API",
   "license": "Apache-2.0",
   "overrides": {
-    "@azure/msal-node": "7.1.0",
     "body-parser": "2.4.0",
     "fast-uri": "3.1.9",
-    "uuid": "11.1.1"
+    "uuid": "11.1.1",
+    "@azure/msal-node": "7.1.0"
   },
   "peerDependenciesMeta": {
-    "@opentelemetry/api": {
-      "optional": true
-    },
     "@opentelemetry/exporter-trace-otlp-http": {
-      "optional": true
-    },
-    "@opentelemetry/sdk-trace-base": {
       "optional": true
     },
     "livekit-client": {
       "optional": true
     },
-    "@aws-sdk/client-s3": {
-      "optional": true
-    },
-    "@azure/storage-blob": {
-      "optional": true
-    },
     "@google-cloud/storage": {
-      "optional": true
-    },
-    "@hpcc-js/wasm-zstd": {
       "optional": true
     },
     "@livekit/rtc-node": {
       "optional": true
     },
+    "@msgpack/msgpack": {
+      "optional": true
+    },
+    "@opentelemetry/api": {
+      "optional": true
+    },
     "@opentelemetry/resources": {
+      "optional": true
+    },
+    "@opentelemetry/sdk-trace-base": {
+      "optional": true
+    },
+    "@aws-sdk/client-s3": {
       "optional": true
     },
     "@azure/identity": {
       "optional": true
     },
-    "@msgpack/msgpack": {
+    "@azure/storage-blob": {
+      "optional": true
+    },
+    "@hpcc-js/wasm-zstd": {
       "optional": true
     }
   },

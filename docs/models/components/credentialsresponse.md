@@ -9,7 +9,7 @@ let value: CredentialsResponse = {
   credentials: [
     {
       name: "<value>",
-      authenticationType: "github_app",
+      authenticationType: "slack_app",
       scope: "user",
     },
   ],

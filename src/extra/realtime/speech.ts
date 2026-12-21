@@ -62,6 +62,8 @@ export type RealtimeSpeechSessionOptions = {
   /** Replaces the session's hints; an empty object clears them. */
   phonemeHints?: Record<string, IPAPhoneme[]> | undefined;
   watermarking?: boolean | undefined;
+  /** Base language code that forces the spoken language, such as "en" or "fr". */
+  language?: string | undefined;
 };
 
 export type RealtimeSpeechConnectOptions = Readonly<
@@ -260,6 +262,7 @@ export class RealtimeSpeechConnection implements AsyncIterable<RealtimeSpeechEve
       expressiveness: options.expressiveness,
       phonemeHints: options.phonemeHints,
       watermarking: options.watermarking,
+      language: options.language,
     };
     if (Object.values(fields).every((value) => value == null)) {
       throw new Error("At least one session field must be provided");
@@ -396,6 +399,7 @@ export class RealtimeSpeech extends ClientSDK {
         expressiveness: options.expressiveness,
         phonemeHints: options.phonemeHints,
         watermarking: options.watermarking,
+        language: options.language,
       };
       if (Object.values(sessionOptions).some((value) => value != null)) {
         await connection.updateSession(sessionOptions);

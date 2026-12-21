@@ -1,3 +1,4 @@
+import { createHash, createHmac, hkdfSync } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { encode as msgpackEncode, decode as msgpackDecode } from "@msgpack/msgpack";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -271,6 +272,71 @@ describe("PayloadEncoder offloading", () => {
 
     expect(second).toEqual(first);
     expect(blobStorage.uploads).toBe(1);
+  });
+
+  describe("with full encryption", () => {
+    const fullEncryption = (mainKey = KEY): WorkflowEncodingConfig => ({
+      ...offloading(),
+      payloadEncryption: { mode: "full", mainKey },
+    });
+
+    /** The blob name, computed with node:crypto instead of the encoder's Web Crypto. */
+    const expectedBlobKey = (plaintext: Uint8Array, mainKey = KEY) => {
+      const hmacKey = hkdfSync(
+        "sha256",
+        Buffer.from(mainKey, "hex"),
+        Buffer.alloc(0),
+        "mistralai-workflows/blob-key/v1",
+        32,
+      );
+      const digest = createHmac("sha256", Buffer.from(hmacKey)).update(plaintext)
+        .digest("hex");
+      return `temporal-payload/ns/exec/hmac-sha256:${digest}`;
+    };
+
+    it("names the blob after an HMAC of the plaintext", async () => {
+      const encoder = new PayloadEncoder(fullEncryption());
+
+      const encoded = await encoder.encodeNetworkInput({ data: "plain value" }, CONTEXT);
+      const [[blobKey, blob]] = [...blobStorage.blobs];
+
+      const plaintext = await encoder.decodePayloadContent(blob!, [
+        EncodedPayloadOptions.Encrypted,
+      ]);
+      expect(encoded.encoding_options).toEqual([
+        EncodedPayloadOptions.Encrypted,
+        EncodedPayloadOptions.Offloaded,
+        EncodedPayloadOptions.Encrypted,
+      ]);
+      expect(blobKey).toBe(expectedBlobKey(plaintext));
+      expect(blobKey).not.toContain(createHash("sha256").update(plaintext).digest("hex"));
+      expect(blobKey).not.toContain(createHash("sha256").update(blob!).digest("hex"));
+    });
+
+    it("uploads the same payload once although its ciphertext changes", async () => {
+      const encoder = new PayloadEncoder(fullEncryption());
+
+      const first = await encoder.encodeNetworkInput({ data: "plain value" }, CONTEXT);
+      const second = await encoder.encodeNetworkInput({ data: "plain value" }, CONTEXT);
+      await encoder.encodeNetworkInput({ data: "other value" }, CONTEXT);
+
+      expect(second.b64payload).not.toBe(first.b64payload);
+      expect(blobStorage.uploads).toBe(2);
+      expect(blobStorage.blobs.size).toBe(2);
+      await expect(encoder.decodeNetworkResult(second)).resolves.toEqual({
+        data: "plain value",
+      });
+    });
+
+    it("names the blob after the encryption key", async () => {
+      const input = { data: "plain value" };
+
+      await new PayloadEncoder(fullEncryption()).encodeNetworkInput(input, CONTEXT);
+      await new PayloadEncoder(fullEncryption("11".repeat(32)))
+        .encodeNetworkInput(input, CONTEXT);
+
+      expect(blobStorage.blobs.size).toBe(2);
+    });
   });
 
   it("offloads at 1 MiB by default", async () => {

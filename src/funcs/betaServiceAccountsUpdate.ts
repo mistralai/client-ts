@@ -33,6 +33,7 @@ import { Result } from "../types/fp.js";
  * @remarks
  * Update a service account.
  *
+ * `role_ids`, when set, becomes the account's full set of workspace roles.
  * Requires the Workspace admin (`workspace_admin`) role.
  */
 export function betaServiceAccountsUpdate(

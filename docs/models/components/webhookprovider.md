@@ -5,7 +5,7 @@
 ```typescript
 import { WebhookProvider } from "@mistralai/mistralai/models/components";
 
-let value: WebhookProvider = "whatsapp";
+let value: WebhookProvider = "rootly";
 
 // Open enum: unrecognized values are captured as Unrecognized<string>
 ```
@@ -13,5 +13,5 @@ let value: WebhookProvider = "whatsapp";
 ## Values
 
 ```typescript
-"slack" | "github" | "notion" | "lucca" | "linear" | "microsoft" | "ashby" | "whatsapp" | "rootly" | "google_pubsub" | "custom" | Unrecognized<string>
+"slack" | "github" | "notion" | "lucca" | "linear" | "microsoft" | "ashby" | "whatsapp" | "rootly" | "google_pubsub" | "gitlab" | "custom" | Unrecognized<string>
 ```

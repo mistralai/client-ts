@@ -41,7 +41,7 @@ export type RealtimeSpeechSessionUpdatePayload = {
    */
   responseFormat?: SpeechOutputFormat | null | undefined;
   /**
-   * Higher values make the delivery more expressive. Minimum 1.0.
+   * Higher values make the delivery more expressive. Between 1.0 and 4.0.
    */
   expressiveness?: number | null | undefined;
   /**
@@ -52,6 +52,10 @@ export type RealtimeSpeechSessionUpdatePayload = {
    * Pronunciation hints mapping a (case-sensitive) word to its ordered list of IPA phones. Replaces the current hints; an empty object clears them.
    */
   phonemeHints?: { [k: string]: Array<IPAPhoneme> } | null | undefined;
+  /**
+   * Base language code to force the spoken language (for example 'en', 'hi', 'fr', 'zh', 'yue'). Must be supported by the target model.
+   */
+  language?: string | null | undefined;
 };
 
 /** @internal */
@@ -69,6 +73,7 @@ export const RealtimeSpeechSessionUpdatePayload$inboundSchema: z.ZodType<
   phoneme_hints: z.nullable(
     z.record(z.string(), z.array(IPAPhoneme$inboundSchema)),
   ).optional(),
+  language: z.nullable(z.string()).optional(),
 }).transform((v) => {
   return remap$(v, {
     "ref_audio": "refAudio",
@@ -86,6 +91,7 @@ export type RealtimeSpeechSessionUpdatePayload$Outbound = {
   expressiveness?: number | null | undefined;
   watermarking?: boolean | null | undefined;
   phoneme_hints?: { [k: string]: Array<string> } | null | undefined;
+  language?: string | null | undefined;
 };
 
 /** @internal */
@@ -103,6 +109,7 @@ export const RealtimeSpeechSessionUpdatePayload$outboundSchema: z.ZodType<
   phonemeHints: z.nullable(
     z.record(z.string(), z.array(IPAPhoneme$outboundSchema)),
   ).optional(),
+  language: z.nullable(z.string()).optional(),
 }).transform((v) => {
   return remap$(v, {
     refAudio: "ref_audio",

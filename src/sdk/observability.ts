@@ -4,6 +4,7 @@
 
 import { ClientSDK } from "../lib/sdks.js";
 import { Datasets } from "./datasets.js";
+import { Destinations } from "./destinations.js";
 import { Evaluations } from "./evaluations.js";
 import { Logs } from "./logs.js";
 import { Spans } from "./spans.js";
@@ -33,5 +34,10 @@ export class Observability extends ClientSDK {
   private _spans?: Spans;
   get spans(): Spans {
     return (this._spans ??= new Spans(this._options));
+  }
+
+  private _destinations?: Destinations;
+  get destinations(): Destinations {
+    return (this._destinations ??= new Destinations(this._options));
   }
 }

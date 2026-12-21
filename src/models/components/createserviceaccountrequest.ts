@@ -13,7 +13,7 @@ export type CreateServiceAccountRequest = {
   workspaceId: string;
   description?: string | null | undefined;
   /**
-   * Workspace role UUIDs to assign. Omitted or empty lists default to member, which grants no role permissions. Workspace-wide sharing may still grant access.
+   * Workspace role UUIDs to assign; omit them to get member, which grants no role permissions.
    */
   roleIds?: Array<string> | undefined;
 };

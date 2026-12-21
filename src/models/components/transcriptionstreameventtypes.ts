@@ -11,6 +11,7 @@ export const TranscriptionStreamEventTypes = {
   TranscriptionSegment: "transcription.segment",
   TranscriptionTextDelta: "transcription.text.delta",
   TranscriptionDone: "transcription.done",
+  TranscriptionFlushDone: "transcription.flush_done",
   TurnStart: "turn.start",
   TurnEagerEnd: "turn.eager_end",
   TurnResume: "turn.resume",

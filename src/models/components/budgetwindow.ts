@@ -10,25 +10,29 @@ import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 
 export type BudgetWindow = {
   /**
-   * The window: `month` for the budget's billing period, or a window inside it, such as `week` or `5h`. A name this list doesn't show today may come later.
+   * The window: `month` for the budget's billing period (a member's own month included, there), `member_month` for a member's own month in the list of the organization's seats, or a window inside the month, such as `week` or `5h`. A name this list doesn't show today may come later.
    */
   name: string;
   /**
-   * Whose usage the window counts: `customer` (the organization), `seat` (the seat the user asking holds, on a plan with seats) or `user` (the user asking, alone).
+   * Whose usage the window counts: `customer` (the organization), `member` (one member's own usage while they hold a seat, on a plan with seats: the user asking, or the member listed) or `user` (the user asking, alone).
    */
   countsFor: string;
   /**
    * What the budget pays at most in the window, in the budget currency.
    */
-  amount: number;
+  amount: number | null;
   /**
    * What the budget has paid in the window, in the budget currency.
    */
-  used: number;
+  used: number | null;
   /**
    * Percentage of the window's amount used (0-100).
    */
   usagePercentage: number;
+  /**
+   * Whether the plan includes an amount in the window: more than 0, shown or not. False when it includes none: on the organization's month, no budget, not 0% used; on a member's or user's own window, a cap of 0, used up from the start.
+   */
+  included: boolean;
   /**
    * When the window resets. Null for a user's window that starts with their next request.
    */
@@ -40,9 +44,10 @@ export const BudgetWindow$inboundSchema: z.ZodType<BudgetWindow, unknown> = z
   .object({
     name: z.string(),
     counts_for: z.string(),
-    amount: z.number(),
-    used: z.number(),
+    amount: z.nullable(z.number()),
+    used: z.nullable(z.number()),
     usage_percentage: z.number(),
+    included: z.boolean(),
     resets_at: z.nullable(
       z.iso.datetime({ offset: true }).transform(v => new Date(v)),
     ),

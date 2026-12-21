@@ -15,6 +15,14 @@ export type AudioSpeechCapabilities = {
   modes?: Array<string> | undefined;
   instruction: boolean;
   /**
+   * Accepts `expressiveness` in the speech request.
+   */
+  expressiveness: boolean;
+  /**
+   * Accepts `phoneme_hints` in the speech request.
+   */
+  phonemeHints: boolean;
+  /**
    * Accepted `response_format` values.
    */
   responseFormats?: Array<string> | undefined;
@@ -27,9 +35,12 @@ export const AudioSpeechCapabilities$inboundSchema: z.ZodType<
 > = z.object({
   modes: z.array(z.string()).optional(),
   instruction: z.boolean().default(false),
+  expressiveness: z.boolean().default(false),
+  phoneme_hints: z.boolean().default(false),
   response_formats: z.array(z.string()).optional(),
 }).transform((v) => {
   return remap$(v, {
+    "phoneme_hints": "phonemeHints",
     "response_formats": "responseFormats",
   });
 });

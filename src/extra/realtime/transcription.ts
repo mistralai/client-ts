@@ -81,9 +81,9 @@ export class RealtimeTranscription extends ClientSDK {
         diarize: options.diarize,
         contextBias: options.contextBias,
         language: options.language,
+        languages: options.languages,
         speakerReferences: options.speakerReferences,
         turnDetection: options.turnDetection,
-        verbatim: options.verbatim,
       };
       if (
         options.audioFormat != null

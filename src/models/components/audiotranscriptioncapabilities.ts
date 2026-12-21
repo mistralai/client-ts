@@ -32,6 +32,10 @@ export type AudioTranscriptionCapabilities = {
    */
   languages?: Array<string> | undefined;
   /**
+   * Accepts several candidate languages in the request's `languages` parameter.
+   */
+  multiLanguage: boolean;
+  /**
    * Realtime only: inclusive ranges of accepted target streaming delays.
    */
   streamingDelaysMs?: Array<StreamingDelayRange> | undefined;
@@ -48,12 +52,14 @@ export const AudioTranscriptionCapabilities$inboundSchema: z.ZodType<
   turn_detection: z.boolean().default(false),
   timestamp_granularities: z.array(z.string()).optional(),
   languages: z.array(z.string()).optional(),
+  multi_language: z.boolean().default(false),
   streaming_delays_ms: z.array(StreamingDelayRange$inboundSchema).optional(),
 }).transform((v) => {
   return remap$(v, {
     "context_bias": "contextBias",
     "turn_detection": "turnDetection",
     "timestamp_granularities": "timestampGranularities",
+    "multi_language": "multiLanguage",
     "streaming_delays_ms": "streamingDelaysMs",
   });
 });

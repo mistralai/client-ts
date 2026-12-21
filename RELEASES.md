@@ -1759,3 +1759,86 @@ Based on:
 - [typescript v4.2.0] .
 ### Releases
 - [NPM v4.2.0] https://www.npmjs.com/package/@mistralai/mistralai/v/4.2.0 - .
+
+## 2026-12-21 18:16:39
+### Generated SDK baseline differences
+The published SDK or generator baseline differs from the baseline used by the OpenAPI changelog.
+
+<details>
+<summary>Generated surface details</summary>
+
+#### Stable compatibility changes
+Removed from the stable API surface (1):
+- `RealtimeSessionOptions.verbatim`
+#### Beta surface changes
+Changed types or signatures in beta (4):
+- `BudgetWindow.amount: number -> number | null`
+- `BudgetWindow.used: number -> number | null`
+- `ModerationRequest.inputs: string | Array<string> -> | string | Array<string> | Array<ModerationContentChunk> | Array<Array<ModerationContentChunk>>`
+- `TranscriptionStreamEvents.data: | TranscriptionStreamDone | TranscriptionStreamLanguage | TranscriptionStreamSegmentDelta | TranscriptionStreamTextDelta | TurnDetectionEagerEndEvent | TurnDetectionEndEvent | TurnDetectionResumeEvent | TurnDetectionStartEvent | discriminatedUnionTypes.Unknown<"type"> -> | TranscriptionStreamDone | TranscriptionStreamFlushDone | TranscriptionStreamLanguage | TranscriptionStreamSegmentDelta | TranscriptionStreamTextDelta | TurnDetectionEagerEndEvent | TurnDetectionEndEvent | TurnDetectionResumeEvent | TurnDetectionStartEvent | discriminatedUnionTypes.Unknown<"type">`
+
+Now required on an existing beta model (7):
+- `AudioSpeechCapabilities.expressiveness`
+- `AudioSpeechCapabilities.phonemeHints`
+- `AudioTranscriptionCapabilities.multiLanguage`
+- `AuthenticationConfiguration.scopesOutdated`
+- `BudgetDetail.included`
+- `BudgetWindow.included`
+- `GetBudgetResponse.merged`
+</details>
+
+### API changes
+#### Beta API changes
+
+- Changed fields `amount` and `used` in `sdk.beta.billing.getBudget()`.
+
+#### Added operations
+
+Beta:
+
+- `sdk.beta.observability.destinations.list()`
+- `sdk.beta.observability.destinations.create()`
+- `sdk.beta.observability.destinations.get()`
+- `sdk.beta.observability.destinations.update()`
+- `sdk.beta.observability.destinations.delete()`
+
+#### Schema changes
+
+- Added response fields `merged` and `included` in `sdk.beta.billing.getBudget()`.
+- Added request field `search` in `sdk.beta.prompts.list()`.
+- Added response field `roleIds` across beta serviceAccounts (6 operations).
+- Added fields `code`, `message`, `object`, `param`, and `type` across beta serviceAccounts, beta conversations, beta agents, beta libraries, beta libraries documents, beta libraries accesses, beta connectors, beta RAG ingestionPipelineConfigurations, beta context searchIndexes, beta triggers, beta webhooks, audio speech, audio voices, audio sessions, audio agents, models, realtime sessions, chat, FIM, agents, embeddings, classifiers, ocr, workflows, workflows executions, workflows metrics, workflows runs, workflows schedules, workflows events, workflows deployments, events (199 operations).
+- Added request field `roleIds` in `sdk.beta.serviceAccounts.update()`.
+- Added response field `processErrorCode` across beta libraries documents (6 operations).
+- Added response fields `inputRecordCount`, `lastHeartbeatAt`, `progressSnapshot`, and `statusReason` in `sdk.beta.observability.evaluations.runs.search()`, `sdk.beta.observability.evaluations.runs.searchAll()`, `sdk.beta.observability.evaluations.runs.get()`, and `sdk.beta.observability.evaluations.optimizations.listTrials()`.
+- Added request field `statuses` in `sdk.beta.observability.evaluations.runs.computeStatistics()` and `sdk.beta.observability.evaluations.records.search()`.
+- Added response field `scopesOutdated` across beta connectors (7 operations).
+- Added response enum value `linearApp` across beta connectors (8 operations).
+- Changed response variant `mcp` in `sdk.beta.connectors.list()`.
+- Added enum values `serviceAccountShareNotSupported` and `sharedCredentialsAmbiguous` in `sdk.beta.connectors.create()`, `sdk.beta.connectors.createCredentials()`, `sdk.beta.connectors.updateCredentials()`, and `sdk.beta.connectors.update()`.
+- Added request enum value `linearApp` across beta connectors (5 operations).
+- Added field `status[409]` in `sdk.beta.context.searchIndexes.generateIndexSummary()`, `sdk.beta.context.searchIndexes.setIndexSummary()`, and `sdk.beta.webhooks.delete()`.
+- Added response enum value `gitlab` across beta triggers, beta webhooks (8 operations).
+- Added field `status[403]` in `sdk.beta.triggers.activate()`.
+- Added request enum value `gitlab` in `sdk.beta.webhooks.create()`.
+- Added request fields `language` and `voiceLocale` in `sdk.audio.speech.complete()`.
+- Added request field `languages` in `sdk.audio.transcriptions.complete()` and `sdk.audio.transcriptions.stream()`.
+- Added response variant `transcription.flush_done` in `sdk.audio.transcriptions.stream()`.
+- Added response enum value `transcription.flushDone` in `sdk.audio.transcriptions.stream()`.
+- Added request field `timeoutMs` in `sdk.audio.sessions.create()`, `sdk.audio.sessions.update()`, `sdk.audio.agents.create()`, and `sdk.audio.agents.update()`.
+- Added request field `phonemeHints` in `sdk.audio.sessions.create()`, `sdk.audio.agents.create()`, and `sdk.audio.agents.update()`.
+- Changed response field `bridgeMetadata` in `sdk.audio.sessions.get()`, `sdk.audio.sessions.update()`, and `sdk.audio.agents.listSessions()`.
+- Added response field `timeoutMs` across audio agents (5 operations).
+- Added response field `phonemeHints` across audio agents, models (7 operations).
+- Changed request field `configuration` in `sdk.audio.agents.update()`.
+- Added response fields `expressiveness`, `multiLanguage`, `maxImages`, and `reasoningEfforts` in `sdk.models.list()` and `sdk.models.retrieve()`.
+- Added request variants `Array<Array<ModerationContentChunk>>` and `Array<ModerationContentChunk>` in `sdk.classifiers.moderate()`.
+
+### Changes
+Based on:
+- OpenAPI Doc
+- Speakeasy CLI 1.807.0 (2.956.1) https://github.com/speakeasy-api/speakeasy
+### Generated
+- [typescript v4.3.0] .
+### Releases
+- [NPM v4.3.0] https://www.npmjs.com/package/@mistralai/mistralai/v/4.3.0 - .

@@ -35,8 +35,8 @@ export class Billing extends ClientSDK {
    * Return the API and Vibe budgets for the current billing period.
    *
    * With the `see_org_inference_usage` permission, the organization's budgets. Without it, the user's own on a plan
-   * with seats, once each seat's month applies: each budget is the month of the seat they hold, as on a plan without
-   * seats. A user with no seat, or none to show yet, gets a 403.
+   * with seats, once each member's month applies: each budget is their own month while they hold a seat, as on a plan
+   * without seats. A user with no seat, or none to show yet, gets a 403.
    */
   async getBudget(
     security: operations.BillingApiPublicGetBudgetSecurity,

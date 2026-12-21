@@ -45,6 +45,10 @@ export type RealtimeTranscriptionSessionUpdatePayload = {
    */
   language?: string | null | undefined;
   /**
+   * BCP 47 language tags of the candidate languages when the input audio is known to be in one of them. Exclusive with language. Set before audio starts.
+   */
+  languages?: Array<string> | null | undefined;
+  /**
    * Reference audio for known speakers, keyed by speaker name. Predicted speakers are matched against these references. Requires diarize. Set before sending audio.
    */
   speakerReferences?: { [k: string]: string } | null | undefined;
@@ -64,6 +68,7 @@ export const RealtimeTranscriptionSessionUpdatePayload$inboundSchema: z.ZodType<
   diarize: z.nullable(z.boolean()).optional(),
   context_bias: z.nullable(z.array(z.string())).optional(),
   language: z.nullable(z.string()).optional(),
+  languages: z.nullable(z.array(z.string())).optional(),
   speaker_references: z.nullable(z.record(z.string(), z.string())).optional(),
   turn_detection: z.nullable(TurnDetectionConfig$inboundSchema).optional(),
 }).transform((v) => {
@@ -82,6 +87,7 @@ export type RealtimeTranscriptionSessionUpdatePayload$Outbound = {
   diarize?: boolean | null | undefined;
   context_bias?: Array<string> | null | undefined;
   language?: string | null | undefined;
+  languages?: Array<string> | null | undefined;
   speaker_references?: { [k: string]: string } | null | undefined;
   turn_detection?: TurnDetectionConfig$Outbound | null | undefined;
 };
@@ -97,6 +103,7 @@ export const RealtimeTranscriptionSessionUpdatePayload$outboundSchema:
     diarize: z.nullable(z.boolean()).optional(),
     contextBias: z.nullable(z.array(z.string())).optional(),
     language: z.nullable(z.string()).optional(),
+    languages: z.nullable(z.array(z.string())).optional(),
     speakerReferences: z.nullable(z.record(z.string(), z.string())).optional(),
     turnDetection: z.nullable(TurnDetectionConfig$outboundSchema).optional(),
   }).transform((v) => {

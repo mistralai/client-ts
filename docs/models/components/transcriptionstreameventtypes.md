@@ -13,5 +13,5 @@ let value: TranscriptionStreamEventTypes = "turn.eager_end";
 ## Values
 
 ```typescript
-"transcription.language" | "transcription.segment" | "transcription.text.delta" | "transcription.done" | "turn.start" | "turn.eager_end" | "turn.resume" | "turn.end" | Unrecognized<string>
+"transcription.language" | "transcription.segment" | "transcription.text.delta" | "transcription.done" | "transcription.flush_done" | "turn.start" | "turn.eager_end" | "turn.resume" | "turn.end" | Unrecognized<string>
 ```

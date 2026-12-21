@@ -15,6 +15,14 @@ const value: components.TranscriptionStreamDone = {
 };
 ```
 
+### `components.TranscriptionStreamFlushDone`
+
+```typescript
+const value: components.TranscriptionStreamFlushDone = {
+  type: "transcription.flush_done",
+};
+```
+
 ### `components.TranscriptionStreamLanguage`
 
 ```typescript

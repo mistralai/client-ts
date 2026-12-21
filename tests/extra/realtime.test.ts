@@ -4,10 +4,13 @@ import { RealtimeTranscriptionWSError } from "../../src/extra/realtime/errors.js
 import * as wsMock from "ws";
 import * as components from "../../src/models/components/index.js";
 
-// Flush and verbatim are in the preview SDK only: each side runs where it applies.
+// Models generated before Voxtral 3.1 have no flush or languages, so each side runs
+// where it applies.
 const HAS_FLUSH = "RealtimeTranscriptionInputAudioFlushNow$outboundSchema" in components;
-const HAS_VERBATIM = "verbatim"
-  in components.RealtimeTranscriptionSessionUpdatePayload$outboundSchema.parse({ verbatim: true });
+const HAS_LANGUAGES = "languages"
+  in components.RealtimeTranscriptionSessionUpdatePayload$outboundSchema.parse({
+    languages: ["en", "fr"],
+  });
 
 vi.mock("ws", () => {
   class MockWebSocket {
@@ -347,7 +350,7 @@ describe("RealtimeConnection.updateSession", () => {
   });
 });
 
-describe("Preview-only transcription features", () => {
+describe("Voxtral 3.1 transcription features", () => {
   function newConnection() {
     const { MockWebSocket } = getMockModule();
     const ws = new MockWebSocket();
@@ -365,10 +368,10 @@ describe("Preview-only transcription features", () => {
     ]);
   });
 
-  it.skipIf(HAS_FLUSH)("flushNow needs the preview SDK", async () => {
+  it.skipIf(HAS_FLUSH)("flushNow needs a newer SDK", async () => {
     const { ws, connection } = newConnection();
 
-    await expect(connection.flushNow()).rejects.toThrow("only available in the preview SDK");
+    await expect(connection.flushNow()).rejects.toThrow("not available in this SDK version");
     expect(ws.sent).toEqual([]);
   });
 
@@ -384,22 +387,22 @@ describe("Preview-only transcription features", () => {
     await donePromise;
   });
 
-  it.runIf(HAS_VERBATIM)("sends verbatim", async () => {
+  it.runIf(HAS_LANGUAGES)("sends languages", async () => {
     const { ws, connection } = newConnection();
 
-    await connection.updateSession(undefined, { verbatim: true });
+    await connection.updateSession(undefined, { languages: ["en", "fr"] });
 
     expect(ws.sent.map((message) => JSON.parse(message))).toEqual([
-      { type: "session.update", session: { verbatim: true } },
+      { type: "session.update", session: { languages: ["en", "fr"] } },
     ]);
   });
 
-  it.skipIf(HAS_VERBATIM)("verbatim needs the preview SDK", async () => {
+  it.skipIf(HAS_LANGUAGES)("languages needs a newer SDK", async () => {
     const { ws, connection } = newConnection();
 
-    await expect(connection.updateSession(undefined, { verbatim: true })).rejects.toThrow(
-      "verbatim: only available in the preview SDK",
-    );
+    await expect(
+      connection.updateSession(undefined, { languages: ["en", "fr"] }),
+    ).rejects.toThrow("languages: not available in this SDK version");
     expect(ws.sent).toEqual([]);
   });
 });

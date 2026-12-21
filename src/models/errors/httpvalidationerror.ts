@@ -8,10 +8,19 @@ import { MistralError } from "./mistralerror.js";
 
 export type HTTPValidationErrorData = {
   detail?: Array<components.ValidationError> | undefined;
+  object?: string | undefined;
+  message?: string | undefined;
+  type?: string | undefined;
+  code?: components.HTTPValidationErrorCode | undefined;
+  param?: string | null | undefined;
 };
 
 export class HTTPValidationError extends MistralError {
   detail?: Array<components.ValidationError> | undefined;
+  object?: string | undefined;
+  type?: string | undefined;
+  code?: components.HTTPValidationErrorCode | undefined;
+  param?: string | null | undefined;
 
   /** The original data that was passed to this error instance. */
   data$: HTTPValidationErrorData;
@@ -20,12 +29,14 @@ export class HTTPValidationError extends MistralError {
     err: HTTPValidationErrorData,
     httpMeta: { response: Response; request: Request; body: string },
   ) {
-    const message = "message" in err && typeof err.message === "string"
-      ? err.message
-      : `API error occurred: ${JSON.stringify(err)}`;
+    const message = err.message || `API error occurred: ${JSON.stringify(err)}`;
     super(message, httpMeta);
     this.data$ = err;
     if (err.detail != null) this.detail = err.detail;
+    if (err.object != null) this.object = err.object;
+    if (err.type != null) this.type = err.type;
+    if (err.code != null) this.code = err.code;
+    if (err.param != null) this.param = err.param;
 
     this.name = "HTTPValidationError";
   }
@@ -37,6 +48,11 @@ export const HTTPValidationError$inboundSchema: z.ZodType<
   unknown
 > = z.object({
   detail: z.array(components.ValidationError$inboundSchema).optional(),
+  object: z.string().optional(),
+  message: z.string().default(""),
+  type: z.string().optional(),
+  code: components.HTTPValidationErrorCode$inboundSchema.optional(),
+  param: z.nullable(z.string()).optional(),
   request$: z.custom<Request>(x => x instanceof Request),
   response$: z.custom<Response>(x => x instanceof Response),
   body$: z.string(),

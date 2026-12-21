@@ -8,28 +8,28 @@ import { ClosedEnum } from "../../types/enums.js";
 import * as components from "../components/index.js";
 
 /**
- * Field to sort by. When omitted, active and managed deployments are grouped first, then sorted by created_at. When set, results are sorted purely by the specified field with no grouping.
+ * Field to sort by. When omitted or `updated_at`, active and managed deployments are grouped first, then sorted by created_at. `created_at` sorts by creation time with no grouping.
  */
 export const ListDeploymentsV1WorkflowsDeploymentsGetOrderBy = {
   UpdatedAt: "updated_at",
   CreatedAt: "created_at",
 } as const;
 /**
- * Field to sort by. When omitted, active and managed deployments are grouped first, then sorted by created_at. When set, results are sorted purely by the specified field with no grouping.
+ * Field to sort by. When omitted or `updated_at`, active and managed deployments are grouped first, then sorted by created_at. `created_at` sorts by creation time with no grouping.
  */
 export type ListDeploymentsV1WorkflowsDeploymentsGetOrderBy = ClosedEnum<
   typeof ListDeploymentsV1WorkflowsDeploymentsGetOrderBy
 >;
 
 /**
- * Sort direction. Applied to order_by when set, or within each activity group when omitted.
+ * Sort direction. Applied to created_at, within each activity group unless order_by is `created_at`.
  */
 export const ListDeploymentsV1WorkflowsDeploymentsGetOrder = {
   Asc: "asc",
   Desc: "desc",
 } as const;
 /**
- * Sort direction. Applied to order_by when set, or within each activity group when omitted.
+ * Sort direction. Applied to created_at, within each activity group unless order_by is `created_at`.
  */
 export type ListDeploymentsV1WorkflowsDeploymentsGetOrder = ClosedEnum<
   typeof ListDeploymentsV1WorkflowsDeploymentsGetOrder
@@ -59,11 +59,11 @@ export type ListDeploymentsV1WorkflowsDeploymentsGetRequest = {
    */
   search?: string | null | undefined;
   /**
-   * Field to sort by. When omitted, active and managed deployments are grouped first, then sorted by created_at. When set, results are sorted purely by the specified field with no grouping.
+   * Field to sort by. When omitted or `updated_at`, active and managed deployments are grouped first, then sorted by created_at. `created_at` sorts by creation time with no grouping.
    */
   orderBy?: ListDeploymentsV1WorkflowsDeploymentsGetOrderBy | null | undefined;
   /**
-   * Sort direction. Applied to order_by when set, or within each activity group when omitted.
+   * Sort direction. Applied to created_at, within each activity group unless order_by is `created_at`.
    */
   order?: ListDeploymentsV1WorkflowsDeploymentsGetOrder | undefined;
   /**

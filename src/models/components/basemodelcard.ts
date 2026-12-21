@@ -36,6 +36,14 @@ export type BaseModelCard = {
   name?: string | null | undefined;
   description?: string | null | undefined;
   maxContextLength: number;
+  /**
+   * The most images one request may hold; null when the model takes no images or its limit is unknown.
+   */
+  maxImages?: number | null | undefined;
+  /**
+   * API-level reasoning_effort values accepted by this model, ordered from lowest to highest; null when not applicable or unknown, empty when the model reasons without accepting reasoning_effort.
+   */
+  reasoningEfforts?: Array<string> | null | undefined;
   aliases?: Array<string> | undefined;
   deprecation?: Date | null | undefined;
   deprecationReplacementModel?: string | null | undefined;
@@ -62,6 +70,8 @@ export const BaseModelCard$inboundSchema: z.ZodType<BaseModelCard, unknown> = z
     name: z.nullable(z.string()).optional(),
     description: z.nullable(z.string()).optional(),
     max_context_length: z.int().default(32768),
+    max_images: z.nullable(z.int()).optional(),
+    reasoning_efforts: z.nullable(z.array(z.string())).optional(),
     aliases: z.array(z.string()).optional(),
     deprecation: z.nullable(
       z.iso.datetime({ offset: true }).transform(v => new Date(v)),
@@ -82,6 +92,8 @@ export const BaseModelCard$inboundSchema: z.ZodType<BaseModelCard, unknown> = z
     return remap$(v, {
       "owned_by": "ownedBy",
       "max_context_length": "maxContextLength",
+      "max_images": "maxImages",
+      "reasoning_efforts": "reasoningEfforts",
       "deprecation_replacement_model": "deprecationReplacementModel",
       "default_model_temperature": "defaultModelTemperature",
       "billing_model_name": "billingModelName",

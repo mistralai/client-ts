@@ -33,6 +33,7 @@ export type RealtimeSpeechSession = {
   expressiveness: number;
   watermarking?: boolean | undefined;
   phonemeHints?: { [k: string]: Array<IPAPhoneme> } | null | undefined;
+  language?: string | null | undefined;
 };
 
 /** @internal */
@@ -51,6 +52,7 @@ export const RealtimeSpeechSession$inboundSchema: z.ZodType<
   phoneme_hints: z.nullable(
     z.record(z.string(), z.array(IPAPhoneme$inboundSchema)),
   ).optional(),
+  language: z.nullable(z.string()).optional(),
 }).transform((v) => {
   return remap$(v, {
     "request_id": "requestId",
@@ -71,6 +73,7 @@ export type RealtimeSpeechSession$Outbound = {
   expressiveness: number;
   watermarking: boolean;
   phoneme_hints?: { [k: string]: Array<string> } | null | undefined;
+  language?: string | null | undefined;
 };
 
 /** @internal */
@@ -89,6 +92,7 @@ export const RealtimeSpeechSession$outboundSchema: z.ZodType<
   phonemeHints: z.nullable(
     z.record(z.string(), z.array(IPAPhoneme$outboundSchema)),
   ).optional(),
+  language: z.nullable(z.string()).optional(),
 }).transform((v) => {
   return remap$(v, {
     requestId: "request_id",

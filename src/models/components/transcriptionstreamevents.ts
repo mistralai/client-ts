@@ -17,6 +17,10 @@ import {
   TranscriptionStreamEventTypes$inboundSchema,
 } from "./transcriptionstreameventtypes.js";
 import {
+  TranscriptionStreamFlushDone,
+  TranscriptionStreamFlushDone$inboundSchema,
+} from "./transcriptionstreamflushdone.js";
+import {
   TranscriptionStreamLanguage,
   TranscriptionStreamLanguage$inboundSchema,
 } from "./transcriptionstreamlanguage.js";
@@ -47,6 +51,7 @@ import {
 
 export type TranscriptionStreamEventsData =
   | TranscriptionStreamDone
+  | TranscriptionStreamFlushDone
   | TranscriptionStreamLanguage
   | TranscriptionStreamSegmentDelta
   | TranscriptionStreamTextDelta
@@ -60,6 +65,7 @@ export type TranscriptionStreamEvents = {
   event: TranscriptionStreamEventTypes;
   data:
     | TranscriptionStreamDone
+    | TranscriptionStreamFlushDone
     | TranscriptionStreamLanguage
     | TranscriptionStreamSegmentDelta
     | TranscriptionStreamTextDelta
@@ -76,6 +82,7 @@ export const TranscriptionStreamEventsData$inboundSchema: z.ZodType<
   unknown
 > = discriminatedUnion("type", {
   ["transcription.done"]: TranscriptionStreamDone$inboundSchema,
+  ["transcription.flush_done"]: TranscriptionStreamFlushDone$inboundSchema,
   ["transcription.language"]: TranscriptionStreamLanguage$inboundSchema,
   ["transcription.segment"]: TranscriptionStreamSegmentDelta$inboundSchema,
   ["transcription.text.delta"]: TranscriptionStreamTextDelta$inboundSchema,
@@ -115,6 +122,7 @@ export const TranscriptionStreamEvents$inboundSchema: z.ZodType<
     }
   }).pipe(discriminatedUnion("type", {
     ["transcription.done"]: TranscriptionStreamDone$inboundSchema,
+    ["transcription.flush_done"]: TranscriptionStreamFlushDone$inboundSchema,
     ["transcription.language"]: TranscriptionStreamLanguage$inboundSchema,
     ["transcription.segment"]: TranscriptionStreamSegmentDelta$inboundSchema,
     ["transcription.text.delta"]: TranscriptionStreamTextDelta$inboundSchema,

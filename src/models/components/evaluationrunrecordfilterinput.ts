@@ -20,6 +20,10 @@ import {
   GoalStatusFilterGroup$outboundSchema,
 } from "./goalstatusfiltergroup.js";
 import {
+  RecordExecutionStatus,
+  RecordExecutionStatus$outboundSchema,
+} from "./recordexecutionstatus.js";
+import {
   ScoreFilterGroup,
   ScoreFilterGroup$Outbound,
   ScoreFilterGroup$outboundSchema,
@@ -37,6 +41,10 @@ export type EvaluationRunRecordFilterInput = {
   outputFilters?: ContentSearchFilterGroup | null | undefined;
   scoreFilters?: ScoreFilterGroup | null | undefined;
   goalFilters?: GoalStatusFilterGroup | null | undefined;
+  /**
+   * Keep records whose execution status is one of these values.
+   */
+  statuses?: Array<RecordExecutionStatus> | null | undefined;
   sort?: FieldSortInput | ScoreSortInput | null | undefined;
 };
 
@@ -59,6 +67,7 @@ export type EvaluationRunRecordFilterInput$Outbound = {
   output_filters?: ContentSearchFilterGroup$Outbound | null | undefined;
   score_filters?: ScoreFilterGroup$Outbound | null | undefined;
   goal_filters?: GoalStatusFilterGroup$Outbound | null | undefined;
+  statuses?: Array<string> | null | undefined;
   sort?: FieldSortInput$Outbound | ScoreSortInput$Outbound | null | undefined;
 };
 
@@ -71,6 +80,8 @@ export const EvaluationRunRecordFilterInput$outboundSchema: z.ZodType<
   outputFilters: z.nullable(ContentSearchFilterGroup$outboundSchema).optional(),
   scoreFilters: z.nullable(ScoreFilterGroup$outboundSchema).optional(),
   goalFilters: z.nullable(GoalStatusFilterGroup$outboundSchema).optional(),
+  statuses: z.nullable(z.array(RecordExecutionStatus$outboundSchema))
+    .optional(),
   sort: z.nullable(
     z.union([FieldSortInput$outboundSchema, ScoreSortInput$outboundSchema]),
   ).optional(),

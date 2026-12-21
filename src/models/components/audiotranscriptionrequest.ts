@@ -29,6 +29,10 @@ export type AudioTranscriptionRequest = {
    * Language of the audio, e.g. 'en'. Providing the language can boost accuracy.
    */
   language?: string | null | undefined;
+  /**
+   * BCP 47 language tags of the candidate languages when the audio is known to be in one of them. Exclusive with language.
+   */
+  languages?: Array<string> | null | undefined;
   temperature?: number | null | undefined;
   stream?: false | undefined;
   diarize?: boolean | undefined;
@@ -50,6 +54,7 @@ export type AudioTranscriptionRequest$Outbound = {
   file_url?: string | null | undefined;
   file_id?: string | null | undefined;
   language?: string | null | undefined;
+  languages?: Array<string> | null | undefined;
   temperature?: number | null | undefined;
   stream: false;
   diarize: boolean;
@@ -68,6 +73,7 @@ export const AudioTranscriptionRequest$outboundSchema: z.ZodType<
   fileUrl: z.nullable(z.string()).optional(),
   fileId: z.nullable(z.string()).optional(),
   language: z.nullable(z.string()).optional(),
+  languages: z.nullable(z.array(z.string())).optional(),
   temperature: z.nullable(z.number()).optional(),
   stream: z.literal(false).default(false as const),
   diarize: z.boolean().default(false),

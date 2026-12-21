@@ -7,6 +7,10 @@ import { remap as remap$ } from "../../lib/primitives.js";
 import { safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
+import {
+  DocumentProcessErrorCode,
+  DocumentProcessErrorCode$inboundSchema,
+} from "./documentprocesserrorcode.js";
 import { ProcessStatus, ProcessStatus$inboundSchema } from "./processstatus.js";
 
 export type Document = {
@@ -25,6 +29,10 @@ export type Document = {
   lastProcessedAt?: Date | null | undefined;
   numberOfPages?: number | null | undefined;
   processStatus: ProcessStatus;
+  /**
+   * Why processing failed, when the cause is outside the document. Set only when `process_status` is `error`.
+   */
+  processErrorCode?: DocumentProcessErrorCode | null | undefined;
   uploadedById: string | null;
   uploadedByType: string;
   /**
@@ -64,6 +72,8 @@ export const Document$inboundSchema: z.ZodType<Document, unknown> = z.object({
   ).optional(),
   number_of_pages: z.nullable(z.int()).optional(),
   process_status: ProcessStatus$inboundSchema,
+  process_error_code: z.nullable(DocumentProcessErrorCode$inboundSchema)
+    .optional(),
   uploaded_by_id: z.nullable(z.string()),
   uploaded_by_type: z.string(),
   tokens_processing_main_content: z.nullable(z.int()).optional(),
@@ -83,6 +93,7 @@ export const Document$inboundSchema: z.ZodType<Document, unknown> = z.object({
     "last_processed_at": "lastProcessedAt",
     "number_of_pages": "numberOfPages",
     "process_status": "processStatus",
+    "process_error_code": "processErrorCode",
     "uploaded_by_id": "uploadedById",
     "uploaded_by_type": "uploadedByType",
     "tokens_processing_main_content": "tokensProcessingMainContent",

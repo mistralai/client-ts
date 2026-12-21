@@ -28,6 +28,7 @@ export type RealtimeTranscriptionSession = {
   diarize?: boolean | null | undefined;
   contextBias?: Array<string> | null | undefined;
   language?: string | null | undefined;
+  languages?: Array<string> | null | undefined;
   speakerReferences?: Array<string> | null | undefined;
   turnDetection?: TurnDetectionConfig | null | undefined;
 };
@@ -44,6 +45,7 @@ export const RealtimeTranscriptionSession$inboundSchema: z.ZodType<
   diarize: z.nullable(z.boolean()).optional(),
   context_bias: z.nullable(z.array(z.string())).optional(),
   language: z.nullable(z.string()).optional(),
+  languages: z.nullable(z.array(z.string())).optional(),
   speaker_references: z.nullable(z.array(z.string())).optional(),
   turn_detection: z.nullable(TurnDetectionConfig$inboundSchema).optional(),
 }).transform((v) => {
@@ -65,6 +67,7 @@ export type RealtimeTranscriptionSession$Outbound = {
   diarize?: boolean | null | undefined;
   context_bias?: Array<string> | null | undefined;
   language?: string | null | undefined;
+  languages?: Array<string> | null | undefined;
   speaker_references?: Array<string> | null | undefined;
   turn_detection?: TurnDetectionConfig$Outbound | null | undefined;
 };
@@ -81,6 +84,7 @@ export const RealtimeTranscriptionSession$outboundSchema: z.ZodType<
   diarize: z.nullable(z.boolean()).optional(),
   contextBias: z.nullable(z.array(z.string())).optional(),
   language: z.nullable(z.string()).optional(),
+  languages: z.nullable(z.array(z.string())).optional(),
   speakerReferences: z.nullable(z.array(z.string())).optional(),
   turnDetection: z.nullable(TurnDetectionConfig$outboundSchema).optional(),
 }).transform((v) => {
