@@ -262,6 +262,16 @@ describe("RealtimeSpeechConnection", () => {
     ]);
   });
 
+  it("sends voiceLocale as voice_locale", async () => {
+    const { ws, connection } = newConnection();
+
+    await connection.updateSession({ voiceId: "my-voice", voiceLocale: "fr" });
+
+    expect(sent(ws)).toEqual([
+      { type: "session.update", session: { voice: "my-voice", voice_locale: "fr" } },
+    ]);
+  });
+
   it("rejects an empty update", async () => {
     const { ws, connection } = newConnection();
 
@@ -491,6 +501,7 @@ describe("session options match the generated payload", () => {
 
   const ALL_SPEECH_OPTIONS = {
     voiceId: "v",
+    voiceLocale: "fr",
     refAudio: "UklGRg==",
     responseFormat: "pcm",
     streamingMode: "responsive",

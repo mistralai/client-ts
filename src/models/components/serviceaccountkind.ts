@@ -12,6 +12,7 @@ import { OpenEnum } from "../../types/enums.js";
 export const ServiceAccountKind = {
   Service: "service",
   Agent: "agent",
+  App: "app",
 } as const;
 /**
  * Immutable kind of a service account, set at creation.

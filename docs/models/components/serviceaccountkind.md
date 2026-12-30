@@ -15,5 +15,5 @@ let value: ServiceAccountKind = "agent";
 ## Values
 
 ```typescript
-"service" | "agent" | Unrecognized<string>
+"service" | "agent" | "app" | Unrecognized<string>
 ```

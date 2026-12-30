@@ -12,7 +12,7 @@ let value: ServiceAccount = {
   organizationId: "4756bfbd-65d6-4fb0-82e6-6684db147a63",
   workspaceId: "408924b8-f9e3-47b9-b378-a3c0d47337b1",
   description: "dismal per birth yippee likewise while surprisingly ouch",
-  kind: "agent",
+  kind: "app",
   createdAt: new Date("2024-01-31T11:06:49.634Z"),
   updatedAt: new Date("2026-06-09T16:32:15.219Z"),
   deletedAt: new Date("2026-12-02T04:07:09.575Z"),

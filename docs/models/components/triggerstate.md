@@ -13,5 +13,5 @@ let value: TriggerState = "deactivated_by_user";
 ## Values
 
 ```typescript
-"active" | "deactivated_by_user" | "deactivated_after_repeated_failures" | Unrecognized<string>
+"active" | "deactivated_by_user" | "deactivated_after_repeated_failures" | "deactivated_by_mistral" | Unrecognized<string>
 ```

@@ -55,6 +55,8 @@ type QueueItem =
 
 export type RealtimeSpeechSessionOptions = {
   voiceId?: string | undefined;
+  /** Language or accent of a custom professional voice, such as "fr" or "en_gb". */
+  voiceLocale?: string | undefined;
   refAudio?: string | undefined;
   responseFormat?: SpeechOutputFormat | undefined;
   streamingMode?: RealtimeSpeechStreamingMode | undefined;
@@ -256,6 +258,7 @@ export class RealtimeSpeechConnection implements AsyncIterable<RealtimeSpeechEve
 
     const fields = {
       voice: options.voiceId,
+      voiceLocale: options.voiceLocale,
       refAudio: options.refAudio,
       responseFormat: options.responseFormat,
       streamingMode: options.streamingMode,
@@ -393,6 +396,7 @@ export class RealtimeSpeech extends ClientSDK {
 
       const sessionOptions: RealtimeSpeechSessionOptions = {
         voiceId: options.voiceId,
+        voiceLocale: options.voiceLocale,
         refAudio: options.refAudio,
         responseFormat: options.responseFormat,
         streamingMode: options.streamingMode,

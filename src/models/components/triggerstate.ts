@@ -10,6 +10,7 @@ export const TriggerState = {
   Active: "active",
   DeactivatedByUser: "deactivated_by_user",
   DeactivatedAfterRepeatedFailures: "deactivated_after_repeated_failures",
+  DeactivatedByMistral: "deactivated_by_mistral",
 } as const;
 export type TriggerState = OpenEnum<typeof TriggerState>;
 

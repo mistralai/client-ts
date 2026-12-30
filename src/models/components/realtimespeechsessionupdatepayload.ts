@@ -56,6 +56,10 @@ export type RealtimeSpeechSessionUpdatePayload = {
    * Base language code to force the spoken language (for example 'en', 'hi', 'fr', 'zh', 'yue'). Must be supported by the target model.
    */
   language?: string | null | undefined;
+  /**
+   * Speak a custom professional voice localized to this language or accent, e.g. 'fr', 'en_gb'. Falls back to the voice's own profile when it has not been localized to it.
+   */
+  voiceLocale?: string | null | undefined;
 };
 
 /** @internal */
@@ -74,12 +78,14 @@ export const RealtimeSpeechSessionUpdatePayload$inboundSchema: z.ZodType<
     z.record(z.string(), z.array(IPAPhoneme$inboundSchema)),
   ).optional(),
   language: z.nullable(z.string()).optional(),
+  voice_locale: z.nullable(z.string()).optional(),
 }).transform((v) => {
   return remap$(v, {
     "ref_audio": "refAudio",
     "streaming_mode": "streamingMode",
     "response_format": "responseFormat",
     "phoneme_hints": "phonemeHints",
+    "voice_locale": "voiceLocale",
   });
 });
 /** @internal */
@@ -92,6 +98,7 @@ export type RealtimeSpeechSessionUpdatePayload$Outbound = {
   watermarking?: boolean | null | undefined;
   phoneme_hints?: { [k: string]: Array<string> } | null | undefined;
   language?: string | null | undefined;
+  voice_locale?: string | null | undefined;
 };
 
 /** @internal */
@@ -110,12 +117,14 @@ export const RealtimeSpeechSessionUpdatePayload$outboundSchema: z.ZodType<
     z.record(z.string(), z.array(IPAPhoneme$outboundSchema)),
   ).optional(),
   language: z.nullable(z.string()).optional(),
+  voiceLocale: z.nullable(z.string()).optional(),
 }).transform((v) => {
   return remap$(v, {
     refAudio: "ref_audio",
     streamingMode: "streaming_mode",
     responseFormat: "response_format",
     phonemeHints: "phoneme_hints",
+    voiceLocale: "voice_locale",
   });
 });
 
