@@ -1842,3 +1842,20 @@ Based on:
 - [typescript v4.3.0] .
 ### Releases
 - [NPM v4.3.0] https://www.npmjs.com/package/@mistralai/mistralai/v/4.3.0 - .
+
+## 2026-12-30 23:36:03
+### API changes
+#### Schema changes
+
+- Added request enum value `app` in `sdk.beta.serviceAccounts.list()`.
+- Added response enum value `app` across beta serviceAccounts (6 operations).
+- Added response enum value `deactivatedByMistral` across beta triggers (5 operations).
+
+### Changes
+Based on:
+- OpenAPI Doc
+- Speakeasy CLI 1.807.0 (2.956.1) https://github.com/speakeasy-api/speakeasy
+### Generated
+- [typescript v4.4.0] .
+### Releases
+- [NPM v4.4.0] https://www.npmjs.com/package/@mistralai/mistralai/v/4.4.0 - .
